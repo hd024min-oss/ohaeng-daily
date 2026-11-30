@@ -120,7 +120,7 @@
                         <div class="flex gap-2">
                             <div class="relative flex-1">
                                 <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
-                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 배, 무, 씀바귀, 양갈비)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 배, 무, 오리고기, 양갈비)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
                             </div>
                             <button id="btn-analyze-food" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
                                 판독
@@ -135,11 +135,11 @@
                         <div class="flex flex-wrap gap-1.5">
                             <button type="button" data-quick-food="배 (과일 생식)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍐 배</button>
                             <button type="button" data-quick-food="무 (생무 · 뿌리채소)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥕 무</button>
+                            <button type="button" data-quick-food="오리고기 (압육 · 수금)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🦆 오리고기</button>
                             <button type="button" data-quick-food="씀바귀 (고채 · 봄나물)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌱 씀바귀</button>
                             <button type="button" data-quick-food="감귤 (귤)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍊 감귤</button>
                             <button type="button" data-quick-food="생 양고기 · 양갈비 (프렌치랙)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍖 생 양갈비</button>
                             <button type="button" data-quick-food="생 소고기 (조리 전 원재료)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥩 생 소고기</button>
-                            <button type="button" data-quick-food="소고기 미역국" data-quick-mode="cooked" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥣 소고기 미역국</button>
                         </div>
                     </div>
                 </div>
@@ -267,7 +267,7 @@
                     <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-toss mx-auto animate-spin-fast"></div>
                     <div>
                         <p class="text-[14px] font-bold text-ink">공간과 지형의 오행을 측정하고 있어요</p>
-                        <p class="text-[12px] text-sub mt-0.5">수계·산세·상권 밀도를 종합 분석합니다</p>
+                        <p class="text-[12px] text-sub mt-0.5">행정동 좌표·수계·산세·상권 밀도를 종합 분석합니다</p>
                     </div>
                 </div>
 
@@ -362,7 +362,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = "ohaeng_daily_v13_state";
+        const STORAGE_KEY = "ohaeng_daily_v14_state";
 
         const ELEMENTS = {
             wood:  { key: 'wood',  ko: '목', hanja: '木', label: '목(木)', color: '#10B981', soft: '#ECFDF5', text: '#047857' },
@@ -501,7 +501,6 @@
             toastTimer = setTimeout(() => el.classList.add('hidden'), withUndo ? 4500 : 2800);
         }
 
-        // 고해상도 이미지를 최대 800px / JPEG 0.82로 자동 리사이징해 용량 초과 방지
         function compressImageFile(file, maxDim = 800) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -689,6 +688,17 @@
                 cookingReason: '생무 상태일수록 매운맛(금)의 기운 소통 작용이 강하고, 익히면 단맛(토)이 부드럽게 살아납니다.',
                 tip: '육류나 기름진 음식을 드실 때 함께 곁들이면 체기를 내리고 오행 균형을 맞추는 데 탁월합니다.'
             },
+            '오리고기 (압육 · 수금)': {
+                name: '오리고기 (압육 · 수금)',
+                stateType: 'raw',
+                stateLabel: '식재료 · 서늘한 수금(水禽) 육류',
+                dominant: 'water',
+                ratios: { wood: 10, fire: 10, earth: 25, metal: 0, water: 55 },
+                summary: '물 위에서 생활하는 오리(압육)는 『동의보감』에서 성질이 서늘하고(凉性) 진액을 보충하며 속열을 내리는 대표 수(水 55%) 기운 육류로 분류됩니다.',
+                baseReason: '동의보감·본초 분류(수금 水禽): 자음·청열 수(水) 55% + 기육 보강 토(土) 25%',
+                cookingReason: '원재료 자체의 서늘한 수(水) 기운이 강하며, 구이로 익히면 온기 화(火)가 보태져 균형이 잡힙니다.',
+                tip: '화(火)가 많아 열이 뜨는 분께 최고의 보양식이며, 아랫배가 찬 분은 부추·마늘·생강을 곁들여 드세요.'
+            },
             '씀바귀 (고채 · 봄나물)': {
                 name: '씀바귀 (고채 · 봄나물)',
                 stateType: 'raw',
@@ -732,30 +742,20 @@
                 baseReason: '전통 오축 분류(소=토축): 비위 보강 토(土) 70% + 육즙 진액 수(水) 15% + 온기 화(火) 10%',
                 cookingReason: '조리 전 상태이므로 불(火)의 가열 변성이 더해지지 않은 순수 원재료 기준입니다.',
                 tip: '토(土) 기운이 부족해 쉽게 지치거나 소화력이 약한 분께 가장 안정적인 보양 식재료입니다.'
-            },
-            '소고기 미역국': {
-                name: '소고기 미역국',
-                stateType: 'cooked',
-                stateLabel: '요리 · 국·탕 습열 조리',
-                dominant: 'water',
-                ratios: { wood: 5, fire: 10, earth: 35, metal: 5, water: 45 },
-                summary: '바다의 짠맛과 냉성을 지닌 미역(수)과 비위를 보하는 소고기(토)를 맑은 국물로 끓여낸 대표 수(水 45%)·토(土 35%) 보양식입니다.',
-                baseReason: '미역(해조류 함미=수 55%) + 소고기(토 70%) 결합',
-                cookingReason: '맑은 탕(물과 함께 오래 끓임) 조리법이 적용되어 수(水) 기운이 한층 강화되었습니다.',
-                tip: '화(火) 기운이 강해 진액이 마르기 쉬운 체질에 훌륭한 균형 식단입니다.'
             }
         };
 
         const INGREDIENT_TOKENS = [
             { kw: ['배', '나주배', '신고배', '배숙'], ratios: { wood: 0, fire: 0, earth: 15, metal: 45, water: 40 }, note: '배(윤폐청열 금·수)' },
             { kw: ['무', '무생채', '깍두기', '동치미', '무국'], ratios: { wood: 10, fire: 0, earth: 25, metal: 50, water: 15 }, note: '무(신미 숙강·소화 금·토)' },
+            { kw: ['오리', '압육', '훈제오리', '오리로스', '오리탕'], ratios: { wood: 10, fire: 10, earth: 25, metal: 0, water: 55 }, note: '오리고기(동의보감 수금 凉性)' },
             { kw: ['씀바귀', '고채'], ratios: { wood: 40, fire: 35, earth: 5, metal: 0, water: 20 }, note: '씀바귀(고채 · 산야초)' },
             { kw: ['귤', '감귤', '한라봉', '천혜향', '오렌지', '레몬', '유자', '자몽'], ratios: { wood: 50, fire: 5, earth: 20, metal: 0, water: 25 }, note: '감귤류 과일(산미 목·과즙 수)' },
             { kw: ['양고기', '양갈비', '프렌치랙', '양꼬치'], ratios: { wood: 10, fire: 70, earth: 15, metal: 0, water: 5 }, note: '양고기(대열 온보 화축)' },
             { kw: ['소고기', '한우', '등심', '안심', '갈비', '차돌', '불고기', '육회'], ratios: { wood: 5, fire: 10, earth: 70, metal: 0, water: 15 }, note: '소고기(비위 보강 토축)' },
             { kw: ['돼지', '삼겹', '목살', '제육', '돈까스', '보쌈', '족발'], ratios: { wood: 5, fire: 5, earth: 25, metal: 5, water: 60 }, note: '돼지고기(자음 윤조 수축)' },
-            { kw: ['닭', '삼계', '치킨', '오리'], ratios: { wood: 35, fire: 35, earth: 20, metal: 0, water: 10 }, note: '가금류(발산·온보 목·화)' },
-            { kw: ['고등어', '연어', '갈치', '참치', '회', '초밥', '새우', '오징어', '낙지', '조개', '굴', '미역', '김'], ratios: { wood: 10, fire: 5, earth: 10, metal: 10, water: 65 }, note: '수산물·해조류(함미 수)' },
+            { kw: ['닭', '삼계', '치킨'], ratios: { wood: 35, fire: 35, earth: 20, metal: 0, water: 10 }, note: '닭고기(발산·온보 목·화)' },
+            { kw: ['방어', '고등어', '연어', '갈치', '참치', '광어', '회', '초밥', '새우', '오징어', '낙지', '조개', '굴', '미역', '김'], ratios: { wood: 10, fire: 5, earth: 15, metal: 5, water: 65 }, note: '수산물·해조류(함미 수)' },
             { kw: ['시금치', '상추', '배추', '깻잎', '나물', '샐러드', '브로콜리', '부추', '미나리', '쑥'], ratios: { wood: 60, fire: 5, earth: 15, metal: 5, water: 15 }, note: '녹색 엽채류(생발 목)' },
             { kw: ['고추', '마늘', '양파', '파', '생강', '도라지', '더덕', '카레'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '신미·뿌리 채소(발산 금)' },
             { kw: ['쌀', '밥', '현미', '보리', '감자', '고구마', '호박', '옥수수', '빵', '면', '국수', '떡', '두부', '콩'], ratios: { wood: 10, fire: 5, earth: 65, metal: 5, water: 15 }, note: '곡물·감미 식재료(토)' }
@@ -1005,15 +1005,15 @@
                         <p class="text-[12px] text-sub mt-0.5">한 번 저장하면 나만의 학습 DB에 등록되어 다음부터 즉시 판독됩니다.</p>
                     </div>
                     <div class="space-y-2.5">
-                        <input id="crowd-food-name" type="text" value="${escapeHtml(initialName)}" placeholder="예: 배, 무, 씀바귀, 생 양갈비" class="w-full px-3.5 py-3 rounded-2xl bg-canvas text-[13px] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
+                        <input id="crowd-food-name" type="text" value="${escapeHtml(initialName)}" placeholder="예: 배, 무, 오리고기, 생 양갈비" class="w-full px-3.5 py-3 rounded-2xl bg-canvas text-[13px] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
                         <div class="grid grid-cols-2 gap-2">
                             <select id="crowd-food-cat" class="px-3 py-2.5 rounded-xl bg-canvas text-[12.5px] font-bold text-ink focus:outline-none">
-                                <option value="root">배·무·뿌리/윤폐 채소 (금·수)</option>
+                                <option value="root">배·무·윤폐/소화 채소·과일 (금·수)</option>
                                 <option value="herb">산야초·나물·채소 (목·수)</option>
                                 <option value="fruit">감귤·새콤한 과일 (목·수)</option>
                                 <option value="beef">소고기·곡물류 (토)</option>
                                 <option value="lamb">양고기·닭고기 (화)</option>
-                                <option value="pork">돼지고기·해산물 (수)</option>
+                                <option value="pork">오리·돼지고기·해산물 (수)</option>
                             </select>
                             <select id="crowd-food-cook" class="px-3 py-2.5 rounded-xl bg-canvas text-[12.5px] font-bold text-ink focus:outline-none">
                                 <option value="raw">생식 · 조리 전</option>
@@ -1272,11 +1272,11 @@
             }
         };
 
-        function runLocationAnalysis(overridePlace = null) {
+        async function runLocationAnalysis(overridePlace = null, coords = null) {
             const inputEl = document.getElementById('loc-text-input');
             if (overridePlace !== null) inputEl.value = overridePlace;
             const place = inputEl.value.trim();
-            if (!place) {
+            if (!place && !coords) {
                 showToast('동네 이름이나 장소를 입력해 주세요.');
                 return;
             }
@@ -1286,65 +1286,89 @@
             resultEl.classList.add('hidden');
             loadingEl.classList.remove('hidden');
 
-            setTimeout(() => {
-                loadingEl.classList.add('hidden');
-                let found = LOCATION_PRESETS[place];
+            let found = null;
+
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'location',
+                        query: place,
+                        lat: coords?.lat ?? null,
+                        lng: coords?.lng ?? null
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.place && data.ratios) {
+                        found = data;
+                        inputEl.value = data.place;
+                    }
+                }
+            } catch (_) {}
+
+            if (!found) {
+                const targetName = place || (coords ? `현재 GPS 위치 (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : '현재 위치');
+                found = LOCATION_PRESETS[targetName];
                 if (!found) {
-                    const keyMatch = Object.keys(LOCATION_PRESETS).find(k => k.includes(place) || place.includes(k.split(' ').pop()));
+                    const keyMatch = Object.keys(LOCATION_PRESETS).find(k => k.includes(targetName) || targetName.includes(k.split(' ').pop()));
                     if (keyMatch) {
                         found = LOCATION_PRESETS[keyMatch];
-                    } else if (/바다|해변|강|호수|한강|제주|송도|한남/.test(place)) {
+                    } else if (/바다|해변|강|호수|한강|제주|송도|한남|여의도|마포|잠실/.test(targetName)) {
                         found = {
-                            place,
+                            place: targetName,
                             dominant: 'water',
                             ratios: { wood: 15, fire: 10, earth: 15, metal: 10, water: 50 },
-                            summary: `${place} 일대는 수계와 개방감이 살아 있어 유연한 사고와 재충전을 돕는 수(水 50%) 기운이 중심입니다.`,
+                            summary: `${targetName} 일대는 수계와 개방감이 살아 있어 유연한 사고와 재충전을 돕는 수(水 50%) 기운이 중심입니다.`,
                             goodFor: '휴식, 기획 브레인스토밍, 상열감 완화',
                             tip: '수변 바람이 서늘할 수 있으니 따뜻한 음료로 온기를 유지하세요.'
                         };
-                    } else if (/숲|공원|산|판교|분당|연남|망원/.test(place)) {
+                    } else if (/숲|공원|산|판교|분당|연남|망원|성수/.test(targetName)) {
                         found = {
-                            place,
+                            place: targetName,
                             dominant: 'wood',
                             ratios: { wood: 45, fire: 15, earth: 20, metal: 5, water: 15 },
-                            summary: `${place} 일대는 녹지와 생활 문화의 생동감이 어우러진 목(木 45%) 중심 공간입니다.`,
+                            summary: `${targetName} 일대는 녹지와 생활 문화의 생동감이 어우러진 목(木 45%) 중심 공간입니다.`,
                             goodFor: '창의적 작업, 산책, 정체된 기분 전환',
                             tip: '가벼운 도보 이동과 함께하면 순환 효과가 배가됩니다.'
                         };
                     } else {
                         found = {
-                            place,
+                            place: targetName,
                             dominant: 'earth',
                             ratios: { wood: 20, fire: 20, earth: 35, metal: 10, water: 15 },
-                            summary: `${place} 일대는 주거와 상권이 안정적으로 균형을 이루는 토(土 35%) 중심 생활 공간입니다.`,
+                            summary: `${targetName} 일대는 주거와 상권이 안정적으로 균형을 이루는 토(土 35%) 중심 생활 공간입니다.`,
                             goodFor: '일상 업무, 가족 식사, 안정적인 협업',
                             tip: '오늘 부족한 오행에 맞춰 인근 메뉴를 선택하면 공간 시너지가 높아집니다.'
                         };
                     }
                 }
+            }
 
-                found.ratios = normalizeRatios(found.ratios);
-                found.dominant = getDominantElement(found.ratios);
-                state.currentLocResult = found;
+            loadingEl.classList.add('hidden');
 
-                const activeProf = getActiveProfile();
-                const evalData = calcScoreForProfile(found.ratios, activeProf);
-                state.history.unshift({
-                    id: 'h_' + Date.now(),
-                    kind: 'location',
-                    title: found.place,
-                    sub: '공간·지형 오행 측정',
-                    dominant: found.dominant,
-                    ratios: found.ratios,
-                    score: evalData.score,
-                    profileName: activeProf.name,
-                    createdAt: new Date().toISOString()
-                });
-                state.history = state.history.slice(0, 40);
-                saveState();
+            found.ratios = normalizeRatios(found.ratios);
+            found.dominant = getDominantElement(found.ratios);
+            state.currentLocResult = found;
 
-                renderLocationResult(found);
-            }, 350);
+            const activeProf = getActiveProfile();
+            const evalData = calcScoreForProfile(found.ratios, activeProf);
+            state.history.unshift({
+                id: 'h_' + Date.now(),
+                kind: 'location',
+                title: found.place,
+                sub: '공간·지형 오행 측정',
+                dominant: found.dominant,
+                ratios: found.ratios,
+                score: evalData.score,
+                profileName: activeProf.name,
+                createdAt: new Date().toISOString()
+            });
+            state.history = state.history.slice(0, 40);
+            saveState();
+
+            renderLocationResult(found);
         }
 
         function renderLocationResult(res) {
@@ -1636,21 +1660,21 @@
             });
             document.getElementById('btn-detect-gps').addEventListener('click', () => {
                 if (!navigator.geolocation) {
-                    runLocationAnalysis('서울 성동구 성수동 서울숲');
+                    showToast('이 브라우저에서는 GPS를 지원하지 않아 동네명을 직접 입력해 주세요.');
                     return;
                 }
-                showToast('현재 위치를 확인하고 있어요...');
+                showToast('정밀 GPS로 현재 동네 위치를 확인하고 있어요...');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        const lat = pos.coords.latitude.toFixed(3);
-                        const lng = pos.coords.longitude.toFixed(3);
-                        runLocationAnalysis(`현재 GPS 위치 (${lat}, ${lng})`);
+                        runLocationAnalysis('', {
+                            lat: pos.coords.latitude,
+                            lng: pos.coords.longitude
+                        });
                     },
                     () => {
-                        showToast('브라우저 위치 권한이 제한되어 대표 지역으로 시뮬레이션합니다.');
-                        runLocationAnalysis('서울 성동구 성수동 서울숲');
+                        showToast('위치 권한이 차단되어 있습니다. 브라우저 설정에서 위치를 허용하거나 동네명을 입력해 주세요.');
                     },
-                    { timeout: 4000 }
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
                 );
             });
 
@@ -1764,7 +1788,7 @@
                         fruit: { label: '감귤·새콤한 과일', ratios: { wood: 50, fire: 5, earth: 20, metal: 0, water: 25 } },
                         beef:  { label: '소고기·곡물류', ratios: { wood: 5, fire: 10, earth: 65, metal: 5, water: 15 } },
                         lamb:  { label: '양고기·닭고기·온보류', ratios: { wood: 15, fire: 60, earth: 15, metal: 5, water: 5 } },
-                        pork:  { label: '돼지고기·해산물류', ratios: { wood: 5, fire: 5, earth: 20, metal: 10, water: 60 } }
+                        pork:  { label: '오리·돼지고기·해산물류', ratios: { wood: 5, fire: 5, earth: 20, metal: 10, water: 60 } }
                     };
                     const cookMap = {
                         raw:   { type: 'raw', label: '생식 · 조리 전 원재료', delta: { wood: 5, fire: -5, earth: 0, metal: 0, water: 0 } },
