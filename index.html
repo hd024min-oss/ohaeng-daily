@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>오행일상 · 음식·영양제·위치 판독기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        canvas: '#F2F4F6',
+                        ink: '#191F28',
+                        sub: '#4E5968',
+                        muted: '#8B95A1',
+                        toss: '#3182F6',
+                        tossSoft: '#E8F3FF',
+                        yukaGreen: '#00B074',
+                        yukaAmber: '#F59E0B',
+                        yukaRed: '#F04452'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #E5E8EB;
+            color: #191F28;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes spinFast {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast { animation: spinFast 0.75s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+    <div class="w-full max-w-md bg-canvas min-h-screen flex flex-col relative shadow-xl">
+
+        <!-- 상단 헤더 -->
+        <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-toss shrink-0"></span>
+                <h1 class="text-[18px] font-extrabold tracking-tight text-ink shrink-0">오행일상</h1>
+            </div>
+            <button id="btn-open-profiles" type="button" class="flex items-center gap-1.5 bg-white hover:bg-stone-50 active:scale-[0.98] transition px-3 py-1.5 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.05)] border border-stone-200/70 shrink-0">
+                <span id="header-profile-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="header-profile-name" class="text-[12.5px] font-bold text-ink">나 (본인)</span>
+                <span id="header-profile-need" class="text-[11px] font-bold text-toss">수 필요</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted"></i>
+            </button>
+        </header>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="flex-1 px-4 pb-24 space-y-3.5 overflow-y-auto">
+
+            <!-- 탭 1: 음식 · 식재료 스캔 -->
+            <section id="tab-food" class="space-y-3.5">
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-[18px] font-extrabold tracking-tight text-ink">무엇을 드시나요?</h2>
+                            <p class="text-[12px] text-sub mt-0.5">전통 본초·오미 DB + 비전 AI 즉시 판독</p>
+                        </div>
+                        <span id="active-need-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-tossSoft text-toss shrink-0">보완 목표 · 수(水)</span>
+                    </div>
+
+                    <!-- 분석 모드 세그먼트 -->
+                    <div class="grid grid-cols-3 gap-1 p-1 bg-canvas rounded-2xl">
+                        <button type="button" data-food-mode="auto" class="food-mode-btn py-2 rounded-xl text-[12px] font-bold transition bg-white text-ink shadow-sm">자동 판별</button>
+                        <button type="button" data-food-mode="raw" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">식재료(조리 전)</button>
+                        <button type="button" data-food-mode="cooked" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">요리(조리 후)</button>
+                    </div>
+
+                    <!-- 사진 스캔 드롭존 -->
+                    <div id="food-dropzone" class="relative rounded-2xl bg-canvas hover:bg-stone-200/60 transition overflow-hidden border border-transparent hover:border-stone-300">
+                        <input id="food-file-input" type="file" accept="image/*" class="hidden" />
+                        <label id="food-upload-empty" for="food-file-input" class="py-5 px-4 flex items-center gap-3.5 cursor-pointer select-none">
+                            <div class="w-12 h-12 rounded-2xl bg-toss text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <i data-lucide="camera" class="w-6 h-6"></i>
+                            </div>
+                            <div class="text-left min-w-0">
+                                <p class="text-[14px] font-bold text-ink">사진으로 바로 스캔하기</p>
+                                <p class="text-[12px] text-sub mt-0.5 truncate">음식, 나물, 과일, 육류 사진 즉시 자동 판독</p>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted ml-auto shrink-0"></i>
+                        </label>
+                        <div id="food-preview-box" class="hidden">
+                            <div class="relative">
+                                <img id="food-preview-img" src="" alt="음식 이미지" class="w-full h-44 object-cover" />
+                                <button id="btn-clear-food-photo" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition" title="사진 지우기">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                                    <label for="food-file-input" class="px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold cursor-pointer hover:bg-black/80">다른 사진</label>
+                                    <button id="btn-analyze-food-photo-now" type="button" class="px-3.5 py-1.5 rounded-full bg-toss hover:bg-blue-600 text-white text-[11.5px] font-bold shadow-md transition">
+                                        다시 판독하기 →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 텍스트 검색 + 실시간 자동완성 -->
+                    <div class="relative">
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 배, 무, 씀바귀, 양갈비)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                            </div>
+                            <button id="btn-analyze-food" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
+                                판독
+                            </button>
+                        </div>
+                        <div id="food-autocomplete" class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-20 bg-white rounded-2xl shadow-lg border border-stone-200/80 divide-y divide-stone-100 overflow-hidden"></div>
+                    </div>
+
+                    <!-- 빠른 비교 칩 -->
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-semibold text-muted">바로 테스트해 보기</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-quick-food="배 (과일 생식)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍐 배</button>
+                            <button type="button" data-quick-food="무 (생무 · 뿌리채소)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥕 무</button>
+                            <button type="button" data-quick-food="씀바귀 (고채 · 봄나물)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌱 씀바귀</button>
+                            <button type="button" data-quick-food="감귤 (귤)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍊 감귤</button>
+                            <button type="button" data-quick-food="생 양고기 · 양갈비 (프렌치랙)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍖 생 양갈비</button>
+                            <button type="button" data-quick-food="생 소고기 (조리 전 원재료)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥩 생 소고기</button>
+                            <button type="button" data-quick-food="소고기 미역국" data-quick-mode="cooked" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥣 소고기 미역국</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 로딩 상태 -->
+                <div id="food-loading" class="hidden bg-white rounded-[24px] p-6 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-toss mx-auto animate-spin-fast"></div>
+                    <div>
+                        <p id="food-loading-title" class="text-[14px] font-bold text-ink">AI 비전 · 본초 정밀 판독 중</p>
+                        <p id="food-loading-sub" class="text-[12px] text-sub mt-0.5">실제 이미지를 분석하고 전통 오미·조리 가중치를 대조합니다</p>
+                    </div>
+                </div>
+
+                <!-- 음식 판독 결과 영역 -->
+                <div id="food-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
+            </section>
+
+            <!-- 탭 2: 영양제 · 건강식품 체크 -->
+            <section id="tab-supplement" class="hidden space-y-3.5">
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-[18px] font-extrabold tracking-tight text-ink">영양제 · 건강식품 체크</h2>
+                            <p class="text-[12px] text-sub mt-0.5">유카식 부형제·첨가물 점검 + 체질 주의 알림</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-yukaGreen shrink-0">성분·체질 판독</span>
+                    </div>
+
+                    <div class="relative rounded-2xl bg-canvas hover:bg-stone-200/60 transition overflow-hidden border border-transparent hover:border-stone-300">
+                        <input id="supp-file-input" type="file" accept="image/*" class="hidden" />
+                        <label id="supp-upload-empty" for="supp-file-input" class="py-5 px-4 flex items-center gap-3.5 cursor-pointer select-none">
+                            <div class="w-12 h-12 rounded-2xl bg-yukaGreen text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <i data-lucide="scan-barcode" class="w-6 h-6"></i>
+                            </div>
+                            <div class="text-left min-w-0">
+                                <p class="text-[14px] font-bold text-ink">영양제 라벨 · 성분표 사진 첨부</p>
+                                <p class="text-[12px] text-sub mt-0.5 truncate">부형제·첨가물과 사주 과잉 장부 부담 점검</p>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted ml-auto shrink-0"></i>
+                        </label>
+                        <div id="supp-preview-box" class="hidden">
+                            <div class="relative">
+                                <img id="supp-preview-img" src="" alt="영양제 이미지" class="w-full h-44 object-cover" />
+                                <button id="btn-clear-supp-photo" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition" title="사진 지우기">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                                    <label for="supp-file-input" class="px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold cursor-pointer hover:bg-black/80">다른 라벨</label>
+                                    <button id="btn-analyze-supp-photo-now" type="button" class="px-3.5 py-1.5 rounded-full bg-yukaGreen hover:bg-emerald-600 text-white text-[11.5px] font-bold shadow-md transition">
+                                        이 라벨 점검하기 →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="supp-text-input" type="text" placeholder="제품명·성분 입력 (예: 마그네슘, 홍삼정, 오메가3)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-yukaGreen/40 focus:bg-white transition" />
+                        </div>
+                        <button id="btn-analyze-supp" type="button" class="px-5 py-3 rounded-2xl bg-yukaGreen hover:bg-emerald-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
+                            체크
+                        </button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-semibold text-muted">자주 찾는 영양제 · 선물 테스트</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-quick-supp="마그네슘 L-트레온산 (Magtein)" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">💊 마그네슘 L-트레온산</button>
+                            <button type="button" data-quick-supp="6년근 홍삼정 스틱" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🎁 6년근 홍삼정 스틱</button>
+                            <button type="button" data-quick-supp="고함량 활성 비타민B군" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">⚡ 고함량 비타민B군</button>
+                            <button type="button" data-quick-supp="밀크씨슬 실리마린" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌿 밀크씨슬</button>
+                            <button type="button" data-quick-supp="알티지(rTG) 오메가3" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🐟 알티지 오메가3</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="supp-loading" class="hidden bg-white rounded-[24px] p-7 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-yukaGreen mx-auto animate-spin-fast"></div>
+                    <div>
+                        <p class="text-[14px] font-bold text-ink">유효성분·첨가물과 체질 주의를 점검 중이에요</p>
+                        <p class="text-[12px] text-sub mt-0.5">부형제 여부 및 사주 과잉 장부 부담을 대조합니다</p>
+                    </div>
+                </div>
+
+                <div id="supp-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
+            </section>
+
+            <!-- 탭 3: 위치 기운 측정 -->
+            <section id="tab-location" class="hidden space-y-3.5">
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
+                    <div>
+                        <h2 class="text-[18px] font-extrabold tracking-tight text-ink">지금 계신 곳의 기운은?</h2>
+                        <p class="text-[12px] text-sub mt-0.5">지형 · 풍수 · 도시 밀도 기반 공간 오행 측정</p>
+                    </div>
+
+                    <button id="btn-detect-gps" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-tossSoft hover:bg-blue-100/80 active:scale-[0.99] transition flex items-center justify-center gap-2 text-toss font-bold text-[13.5px]">
+                        <i data-lucide="navigation" class="w-4 h-4"></i>
+                        <span>현재 위치 자동 측정</span>
+                    </button>
+
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="loc-text-input" type="text" placeholder="동네·장소 입력 (예: 성수동, 해운대, 판교)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                        </div>
+                        <button id="btn-analyze-loc" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
+                            측정
+                        </button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-semibold text-muted">주요 지역 바로 측정</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-quick-loc="서울 종로구 북촌·삼청동" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🏔️ 북촌·삼청동</button>
+                            <button type="button" data-quick-loc="부산 해운대구 마린시티" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌊 부산 해운대</button>
+                            <button type="button" data-quick-loc="서울 성동구 성수동 서울숲" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌳 성수·서울숲</button>
+                            <button type="button" data-quick-loc="서울 강남구 테헤란로" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🏙️ 강남 테헤란로</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loc-loading" class="hidden bg-white rounded-[24px] p-7 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-toss mx-auto animate-spin-fast"></div>
+                    <div>
+                        <p class="text-[14px] font-bold text-ink">공간과 지형의 오행을 측정하고 있어요</p>
+                        <p class="text-[12px] text-sub mt-0.5">수계·산세·상권 밀도를 종합 분석합니다</p>
+                    </div>
+                </div>
+
+                <div id="loc-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
+            </section>
+
+            <!-- 탭 4: 기록 · 밸런스 -->
+            <section id="tab-history" class="hidden space-y-3.5">
+                <div id="history-content" class="space-y-3.5"></div>
+            </section>
+        </main>
+
+        <!-- 하단 네비게이션 -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-stone-200/70 px-2 py-2 grid grid-cols-4 gap-1 z-30">
+            <button type="button" data-tab="food" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-ink font-bold transition">
+                <i data-lucide="scan-line" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">음식 스캔</span>
+            </button>
+            <button type="button" data-tab="supplement" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
+                <i data-lucide="pill" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">영양제 체크</span>
+            </button>
+            <button type="button" data-tab="location" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
+                <i data-lucide="map-pin" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">위치 기운</span>
+            </button>
+            <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
+                <i data-lucide="clock" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px]">기록 · 밸런스</span>
+            </button>
+        </nav>
+
+        <!-- 명식 전환 & 간편 추가 바텀시트 -->
+        <div id="profiles-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end justify-center">
+            <div class="w-full max-w-md bg-white rounded-t-[28px] p-5 pb-7 max-h-[88vh] overflow-y-auto space-y-4 animate-slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-[17px] font-extrabold text-ink">기준 명식 · 가족 관리</h3>
+                        <p class="text-[12px] text-sub mt-0.5">누구의 체질 기준으로 판독할지 선택하세요</p>
+                    </div>
+                    <button id="btn-close-profiles" type="button" class="w-8 h-8 rounded-full bg-canvas flex items-center justify-center text-sub hover:text-ink">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="modal-profile-list" class="space-y-2"></div>
+
+                <form id="form-add-profile" class="pt-3 border-t border-stone-100 space-y-3">
+                    <p class="text-[13px] font-extrabold text-ink">+ 가족 · 지인 명식 추가</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="new-prof-name" type="text" required placeholder="이름 (예: 김민수)" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
+                        <select id="new-prof-group" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-semibold text-ink focus:outline-none">
+                            <option value="가족">가족</option>
+                            <option value="친구·지인">친구·지인</option>
+                            <option value="직장·거래처">직장·거래처</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-sub mb-1">채워야 할 오행 (용신)</label>
+                            <select id="new-prof-need" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-toss focus:outline-none">
+                                <option value="wood">목(木) · 성장·순환</option>
+                                <option value="fire">화(火) · 온기·활력</option>
+                                <option value="earth" selected>토(土) · 안정·소화</option>
+                                <option value="metal">금(金) · 수렴·결단</option>
+                                <option value="water">수(水) · 진액·차분함</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-sub mb-1">과잉·주의 오행</label>
+                            <select id="new-prof-excess" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-yukaRed focus:outline-none">
+                                <option value="wood">목(木) 강함</option>
+                                <option value="fire" selected>화(火) 강함</option>
+                                <option value="earth">토(土) 강함</option>
+                                <option value="metal">금(金) 강함</option>
+                                <option value="water">수(水) 강함</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-ink hover:bg-stone-800 text-white text-[13px] font-bold transition">
+                        명식 저장하기
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-ink/95 text-white px-4 py-2.5 rounded-full text-[12.5px] font-semibold shadow-lg flex items-center gap-2.5 whitespace-nowrap">
+            <span id="toast-msg"></span>
+            <button id="toast-undo" type="button" class="hidden text-toss font-extrabold underline">되돌리기</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "ohaeng_daily_v12_state";
+
+        const ELEMENTS = {
+            wood:  { key: 'wood',  ko: '목', hanja: '木', label: '목(木)', color: '#10B981', soft: '#ECFDF5', text: '#047857' },
+            fire:  { key: 'fire',  ko: '화', hanja: '火', label: '화(火)', color: '#EF4444', soft: '#FEF2F2', text: '#B91C1C' },
+            earth: { key: 'earth', ko: '토', hanja: '土', label: '토(土)', color: '#D97706', soft: '#FFFBEB', text: '#B45309' },
+            metal: { key: 'metal', ko: '금', hanja: '金', label: '금(金)', color: '#64748B', soft: '#F1F5F9', text: '#334155' },
+            water: { key: 'water', ko: '수', hanja: '水', label: '수(水)', color: '#2563EB', soft: '#EFF6FF', text: '#1D4ED8' }
+        };
+        const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+        const DEFAULT_PROFILES = [
+            { id: 'p_me',     name: '나 (본인)', group: '가족',        needEl: 'water', excessEl: 'fire' },
+            { id: 'p_mom',    name: '어머니',    group: '가족',        needEl: 'water', excessEl: 'earth' },
+            { id: 'p_dad',    name: '아버지',    group: '가족',        needEl: 'wood',  excessEl: 'metal' },
+            { id: 'p_friend', name: '이지은',    group: '친구·지인',   needEl: 'fire',  excessEl: 'water' },
+            { id: 'p_team',   name: '박팀장',    group: '직장·거래처', needEl: 'earth', excessEl: 'wood' }
+        ];
+
+        let lastDeletedProfile = null;
+        let toastTimer = null;
+
+        let state = {
+            activeTab: 'food',
+            foodMode: 'auto',
+            activeProfileId: 'p_me',
+            profiles: [...DEFAULT_PROFILES],
+            history: [],
+            learnedFoods: {},
+            currentFoodResult: null,
+            currentSuppResult: null,
+            currentLocResult: null,
+            foodRankGroup: '전체',
+            locRankGroup: '전체',
+            foodCompanionIds: [],
+            locCompanionIds: [],
+            uploadedImageBase64: null,
+            uploadedImageMime: null,
+            uploadedImagePreviewUrl: null,
+            uploadedImageFileName: '',
+            suppImageBase64: null,
+            suppImageMime: null,
+            suppImagePreviewUrl: null,
+            suppImageFileName: ''
+        };
+
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) state.profiles = parsed.profiles;
+                if (parsed.activeProfileId && state.profiles.some(p => p.id === parsed.activeProfileId)) {
+                    state.activeProfileId = parsed.activeProfileId;
+                } else {
+                    state.activeProfileId = state.profiles[0].id;
+                }
+                if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 40);
+                if (parsed.learnedFoods && typeof parsed.learnedFoods === 'object') state.learnedFoods = parsed.learnedFoods;
+            } catch (_) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    activeProfileId: state.activeProfileId,
+                    profiles: state.profiles,
+                    history: state.history.map(h => ({ ...h, thumb: null })),
+                    learnedFoods: state.learnedFoods
+                }));
+            } catch (_) {}
+        }
+
+        function getActiveProfile() {
+            return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizeRatios(raw) {
+            const obj = {};
+            let sum = 0;
+            ELEMENT_KEYS.forEach(k => {
+                const v = Math.max(0, Number(raw?.[k]) || 0);
+                obj[k] = v;
+                sum += v;
+            });
+            if (sum <= 0) return { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
+            let acc = 0;
+            ELEMENT_KEYS.forEach((k, idx) => {
+                if (idx === ELEMENT_KEYS.length - 1) {
+                    obj[k] = Math.max(0, 100 - acc);
+                } else {
+                    obj[k] = Math.round((obj[k] / sum) * 100);
+                    acc += obj[k];
+                }
+            });
+            return obj;
+        }
+
+        function getDominantElement(ratios) {
+            let best = 'earth';
+            let maxVal = -1;
+            ELEMENT_KEYS.forEach(k => {
+                if ((ratios[k] || 0) > maxVal) {
+                    maxVal = ratios[k];
+                    best = k;
+                }
+            });
+            return best;
+        }
+
+        function formatShortTime(iso) {
+            if (!iso) return '방금';
+            try {
+                const d = new Date(iso);
+                return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            } catch (_) {
+                return '오늘';
+            }
+        }
+
+        function showToast(msg, withUndo = false) {
+            const el = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const undoBtn = document.getElementById('toast-undo');
+            msgEl.textContent = msg;
+            undoBtn.classList.toggle('hidden', !withUndo);
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), withUndo ? 4500 : 2400);
+        }
+
+        function calcScoreForProfile(ratios, profile) {
+            const needVal = ratios[profile.needEl] || 0;
+            const excessVal = ratios[profile.excessEl] || 0;
+            const domKey = getDominantElement(ratios);
+            let score = 58 + Math.round(needVal * 0.65) - Math.round(excessVal * 0.48);
+            if (domKey === profile.needEl) score += 8;
+            if (domKey === profile.excessEl && excessVal >= 45) score -= 10;
+            score = Math.max(28, Math.min(98, score));
+
+            let grade = '무난 · 균형';
+            let color = '#F59E0B';
+            let soft = '#FFFBEB';
+            let shortReason = `${ELEMENTS[profile.needEl].label} ${needVal}% 보완`;
+
+            if (score >= 78) {
+                grade = '매우 잘 맞음';
+                color = '#00B074';
+                soft = '#ECFDF5';
+                shortReason = `부족한 ${ELEMENTS[profile.needEl].label} ${needVal}% 집중 보완`;
+            } else if (score <= 52) {
+                grade = '주의 · 절제';
+                color = '#F04452';
+                soft = '#FEF2F2';
+                shortReason = `과잉 ${ELEMENTS[profile.excessEl].label} ${excessVal}% 가중 주의`;
+            }
+            return { score, grade, color, soft, shortReason };
+        }
+
+        function renderRatioBars(ratios) {
+            return ELEMENT_KEYS.map(k => {
+                const el = ELEMENTS[k];
+                const val = ratios[k] || 0;
+                return `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-11 text-[12px] font-bold shrink-0" style="color:${el.text};">${el.label}</span>
+                        <div class="flex-1 h-2.5 rounded-full bg-canvas overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width:${val}%; background-color:${el.color};"></div>
+                        </div>
+                        <span class="w-9 text-right text-[12px] font-extrabold text-ink shrink-0">${val}%</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRankingCard(ratios, groupFilter, companionIds, typePrefix) {
+            const groups = ['전체', '가족', '친구·지인', '직장·거래처'];
+            const filtered = state.profiles.filter(p => groupFilter === '전체' || p.group === groupFilter);
+            const ranked = filtered
+                .map(p => ({ profile: p, evalData: calcScoreForProfile(ratios, p) }))
+                .sort((a, b) => b.evalData.score - a.evalData.score);
+
+            const selectedCompanions = state.profiles.filter(p => companionIds.includes(p.id));
+            let companionBanner = '';
+            if (selectedCompanions.length > 0) {
+                const avg = Math.round(
+                    selectedCompanions.reduce((acc, p) => acc + calcScoreForProfile(ratios, p).score, 0) / selectedCompanions.length
+                );
+                companionBanner = `
+                    <div class="p-3 rounded-2xl bg-tossSoft/80 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold text-toss">선택한 동행 ${selectedCompanions.length}명 평균 궁합</p>
+                            <p class="text-[12px] font-semibold text-ink truncate mt-0.5">${selectedCompanions.map(p => escapeHtml(p.name)).join(', ')}</p>
+                        </div>
+                        <span class="text-[17px] font-black text-toss shrink-0">${avg}점</span>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-[15px] font-extrabold text-ink">저장된 명식 궁합 순위</h3>
+                            <p class="text-[11.5px] text-sub mt-0.5">함께 먹는 사람·가족 중 누구에게 가장 좋은지 비교</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        ${groups.map(g => `
+                            <button type="button" data-${typePrefix}-rank-grp="${g}" class="${typePrefix}-rank-grp-btn px-3 py-1.5 rounded-full text-[11.5px] font-bold shrink-0 transition ${groupFilter === g ? 'bg-ink text-white' : 'bg-canvas text-sub hover:bg-stone-200/70'}">${g}</button>
+                        `).join('')}
+                    </div>
+
+                    ${typePrefix === 'food' ? `
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-semibold text-muted">동석자 선택 (터치하여 합산 비교)</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${state.profiles.map(p => {
+                                    const picked = companionIds.includes(p.id);
+                                    return `<button type="button" data-food-comp="${escapeHtml(p.id)}" class="food-comp-btn px-2.5 py-1 rounded-full text-[11.5px] font-bold transition ${picked ? 'bg-toss text-white' : 'bg-canvas text-sub hover:bg-stone-200/70'}">${picked ? '✓ ' : '+ '}${escapeHtml(p.name)}</button>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${companionBanner}
+
+                    <div class="divide-y divide-stone-100">
+                        ${ranked.map((item, idx) => {
+                            const { profile, evalData } = item;
+                            return `
+                                <div class="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-toss text-white' : 'bg-canvas text-sub'}">${idx + 1}</span>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[13.5px] font-bold text-ink truncate">${escapeHtml(profile.name)}</span>
+                                                <span class="text-[10.5px] font-semibold text-muted">${escapeHtml(profile.group)}</span>
+                                            </div>
+                                            <p class="text-[11px] text-sub truncate">${escapeHtml(evalData.shortReason)}</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-[12px] font-extrabold shrink-0" style="background-color:${evalData.soft}; color:${evalData.color};">${evalData.score}점</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 2. 전통 본초·오미 마스터 DB (배·무 포함)
+        // ============================================================
+        const MASTER_FOOD_PRESETS = {
+            '배 (과일 생식)': {
+                name: '배 (과일 생식)',
+                stateType: 'raw',
+                stateLabel: '식재료 · 윤폐청열 과일',
+                dominant: 'metal',
+                ratios: { wood: 0, fire: 0, earth: 15, metal: 45, water: 40 },
+                summary: '맑고 서늘한 과즙이 풍부한 배는 폐와
