@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행일상 · 음식·영양제·위치 판독기</title>
+    <title>오행일상 · 음식·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <script>
@@ -157,79 +157,7 @@
                 <div id="food-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
             </section>
 
-            <!-- 탭 2: 영양제 · 건강식품 체크 -->
-            <section id="tab-supplement" class="hidden space-y-3.5">
-                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <h2 class="text-[18px] font-extrabold tracking-tight text-ink">영양제 · 건강식품 체크</h2>
-                            <p class="text-[12px] text-sub mt-0.5">유카식 부형제·첨가물 점검 + 체질 주의 알림</p>
-                        </div>
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-yukaGreen shrink-0">성분·체질 판독</span>
-                    </div>
-
-                    <div class="relative rounded-2xl bg-canvas hover:bg-stone-200/60 transition overflow-hidden border border-transparent hover:border-stone-300">
-                        <input id="supp-file-input" type="file" accept="image/*" class="hidden" />
-                        <label id="supp-upload-empty" for="supp-file-input" class="py-5 px-4 flex items-center gap-3.5 cursor-pointer select-none">
-                            <div class="w-12 h-12 rounded-2xl bg-yukaGreen text-white flex items-center justify-center shrink-0 shadow-sm">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8m4-8v8m4-8v8m4-8v8"/></svg>
-                            </div>
-                            <div class="text-left min-w-0">
-                                <p class="text-[14px] font-bold text-ink">영양제 라벨 · 성분표 사진 첨부</p>
-                                <p class="text-[12px] text-sub mt-0.5 truncate">부형제·첨가물과 사주 과잉 장부 부담 점검</p>
-                            </div>
-                            <svg class="w-4 h-4 text-muted ml-auto shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
-                        </label>
-                        <div id="supp-preview-box" class="hidden">
-                            <div class="relative">
-                                <img id="supp-preview-img" src="" alt="영양제 이미지" class="w-full h-44 object-cover" />
-                                <button id="btn-clear-supp-photo" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition" title="사진 지우기">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/></svg>
-                                </button>
-                                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                                    <label for="supp-file-input" class="px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold cursor-pointer hover:bg-black/80">다른 라벨</label>
-                                    <button id="btn-analyze-supp-photo-now" type="button" class="px-3.5 py-1.5 rounded-full bg-yukaGreen hover:bg-emerald-600 text-white text-[11.5px] font-bold shadow-md transition">
-                                        이 라벨 점검하기 →
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
-                            <input id="supp-text-input" type="text" placeholder="제품명·성분 입력 (예: 마그네슘, 홍삼정, 오메가3)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-yukaGreen/40 focus:bg-white transition" />
-                        </div>
-                        <button id="btn-analyze-supp" type="button" class="px-5 py-3 rounded-2xl bg-yukaGreen hover:bg-emerald-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
-                            체크
-                        </button>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <p class="text-[11px] font-semibold text-muted">자주 찾는 영양제 · 선물 테스트</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" data-quick-supp="마그네슘 L-트레온산 (Magtein)" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">💊 마그네슘 L-트레온산</button>
-                            <button type="button" data-quick-supp="6년근 홍삼정 스틱" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🎁 6년근 홍삼정 스틱</button>
-                            <button type="button" data-quick-supp="고함량 활성 비타민B군" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">⚡ 고함량 비타민B군</button>
-                            <button type="button" data-quick-supp="밀크씨슬 실리마린" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌿 밀크씨슬</button>
-                            <button type="button" data-quick-supp="알티지(rTG) 오메가3" class="quick-supp-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🐟 알티지 오메가3</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="supp-loading" class="hidden bg-white rounded-[24px] p-7 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-                    <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-yukaGreen mx-auto animate-spin-fast"></div>
-                    <div>
-                        <p class="text-[14px] font-bold text-ink">유효성분·첨가물과 체질 주의를 점검 중이에요</p>
-                        <p class="text-[12px] text-sub mt-0.5">부형제 여부 및 사주 과잉 장부 부담을 대조합니다</p>
-                    </div>
-                </div>
-
-                <div id="supp-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
-            </section>
-
-            <!-- 탭 3: 위치 기운 측정 -->
+            <!-- 탭 2: 위치 기운 측정 -->
             <section id="tab-location" class="hidden space-y-3.5">
                 <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
                     <div>
@@ -274,21 +202,17 @@
                 <div id="loc-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
             </section>
 
-            <!-- 탭 4: 기록 · 밸런스 -->
+            <!-- 탭 3: 기록 · 밸런스 -->
             <section id="tab-history" class="hidden space-y-3.5">
                 <div id="history-content" class="space-y-3.5"></div>
             </section>
         </main>
 
-        <!-- 하단 네비게이션 -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-stone-200/70 px-2 py-2 grid grid-cols-4 gap-1 z-30">
+        <!-- 하단 네비게이션 (3탭 최적화) -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-stone-200/70 px-3 py-2 grid grid-cols-3 gap-1.5 z-30">
             <button type="button" data-tab="food" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-ink font-bold bg-canvas/80 transition">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16"/></svg>
                 <span class="text-[11px]">음식 스캔</span>
-            </button>
-            <button type="button" data-tab="supplement" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-                <span class="text-[11px]">영양제 체크</span>
             </button>
             <button type="button" data-tab="location" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -300,7 +224,7 @@
             </button>
         </nav>
 
-        <!-- 명식 전환 & 간편 추가 바텀시트 -->
+        <!-- 명식 전환 & 만세력 추가/수정 바텀시트 -->
         <div id="profiles-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end justify-center">
             <div class="w-full max-w-md bg-white rounded-t-[28px] p-5 pb-7 max-h-[88vh] overflow-y-auto space-y-4 animate-slide-up">
                 <div class="flex items-center justify-between">
@@ -316,7 +240,11 @@
                 <div id="modal-profile-list" class="space-y-2"></div>
 
                 <form id="form-add-profile" class="pt-3 border-t border-stone-100 space-y-3">
-                    <p class="text-[13px] font-extrabold text-ink">+ 가족 · 지인 명식 추가</p>
+                    <div class="flex items-center justify-between">
+                        <p id="prof-form-title" class="text-[13px] font-extrabold text-ink">+ 가족 · 지인 명식 추가</p>
+                        <button id="btn-cancel-edit-prof" type="button" class="hidden text-[11.5px] font-bold text-muted hover:text-ink">새로 추가 모드로</button>
+                    </div>
+                    <input id="edit-prof-id" type="hidden" value="" />
                     <div class="grid grid-cols-2 gap-2">
                         <input id="new-prof-name" type="text" required placeholder="이름 (예: 김민수)" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
                         <select id="new-prof-group" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-semibold text-ink focus:outline-none">
@@ -325,19 +253,57 @@
                             <option value="직장·거래처">직장·거래처</option>
                         </select>
                     </div>
+
+                    <!-- 만세력 생년월일시 입력 영역 -->
+                    <div class="p-3 rounded-2xl bg-canvas/80 space-y-2.5 border border-stone-200/70">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11.5px] font-extrabold text-ink">📅 만세력 생년월일시 (건강 오행 자동 산출)</span>
+                            <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-stone-200/70">
+                                <button type="button" data-cal-type="solar" class="cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-toss text-white">양력</button>
+                                <button type="button" data-cal-type="lunar" class="cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold text-sub">음력</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="new-prof-birth" type="date" value="1990-05-15" class="px-2.5 py-2 rounded-xl bg-white text-[12px] font-bold text-ink border border-stone-200/70 focus:outline-none focus:ring-2 focus:ring-toss/40" />
+                            <select id="new-prof-hour" class="px-2.5 py-2 rounded-xl bg-white text-[12px] font-bold text-ink border border-stone-200/70 focus:outline-none">
+                                <option value="-1">출생시간 모름</option>
+                                <option value="0">자시 (23:30~01:29)</option>
+                                <option value="2">축시 (01:30~03:29)</option>
+                                <option value="4">인시 (03:30~05:29)</option>
+                                <option value="6">묘시 (05:30~07:29)</option>
+                                <option value="8">진시 (07:30~09:29)</option>
+                                <option value="10" selected>사시 (09:30~11:29)</option>
+                                <option value="12">오시 (11:30~13:29)</option>
+                                <option value="14">미시 (13:30~15:29)</option>
+                                <option value="16">신시 (15:30~17:29)</option>
+                                <option value="18">유시 (17:30~19:29)</option>
+                                <option value="20">술시 (19:30~21:29)</option>
+                                <option value="22">해시 (21:30~23:29)</option>
+                            </select>
+                        </div>
+                        <!-- 실시간 산출된 사주 팔자 4주 미리보기 -->
+                        <div id="manseryeok-preview-box" class="bg-white rounded-xl p-2.5 border border-stone-200/60 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="font-bold text-sub">산출 원국 (시·일·월·년)</span>
+                                <span id="manseryeok-auto-badge" class="text-[10.5px] font-bold text-toss">건강 균형 오행 자동 반영됨</span>
+                            </div>
+                            <div id="manseryeok-pillars-grid" class="grid grid-cols-4 gap-1.5 text-center"></div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-bold text-sub mb-1">채워야 할 오행 (용신)</label>
+                            <label class="block text-[11px] font-bold text-sub mb-1">건강 보완 오행 (직접 수정 가능)</label>
                             <select id="new-prof-need" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-toss focus:outline-none">
-                                <option value="wood">목(木) · 성장·순환</option>
-                                <option value="fire">화(火) · 온기·활력</option>
-                                <option value="earth" selected>토(土) · 안정·소화</option>
-                                <option value="metal">금(金) · 수렴·결단</option>
-                                <option value="water">수(水) · 진액·차분함</option>
+                                <option value="wood">목(木) · 간담·순환</option>
+                                <option value="fire">화(火) · 심혈·온기</option>
+                                <option value="earth" selected>토(土) · 비위·소화</option>
+                                <option value="metal">금(金) · 폐·호흡기</option>
+                                <option value="water">수(水) · 신장·진액</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-sub mb-1">과잉·주의 오행</label>
+                            <label class="block text-[11px] font-bold text-sub mb-1">과잉·주의 오행 (직접 수정 가능)</label>
                             <select id="new-prof-excess" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-yukaRed focus:outline-none">
                                 <option value="wood">목(木) 강함</option>
                                 <option value="fire" selected>화(火) 강함</option>
@@ -347,7 +313,7 @@
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-ink hover:bg-stone-800 text-white text-[13px] font-bold transition">
+                    <button id="btn-submit-profile" type="submit" class="w-full py-3 rounded-2xl bg-ink hover:bg-stone-800 text-white text-[13px] font-bold transition">
                         명식 저장하기
                     </button>
                 </form>
@@ -362,7 +328,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = "ohaeng_daily_v14_state";
+        const STORAGE_KEY = "ohaeng_daily_v15_state";
 
         const ELEMENTS = {
             wood:  { key: 'wood',  ko: '목', hanja: '木', label: '목(木)', color: '#10B981', soft: '#ECFDF5', text: '#047857' },
@@ -374,13 +340,143 @@
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
         const DEFAULT_PROFILES = [
-            { id: 'p_me',     name: '나 (본인)', group: '가족',        needEl: 'water', excessEl: 'fire' },
-            { id: 'p_mom',    name: '어머니',    group: '가족',        needEl: 'water', excessEl: 'earth' },
-            { id: 'p_dad',    name: '아버지',    group: '가족',        needEl: 'wood',  excessEl: 'metal' },
-            { id: 'p_friend', name: '이지은',    group: '친구·지인',   needEl: 'fire',  excessEl: 'water' },
-            { id: 'p_team',   name: '박팀장',    group: '직장·거래처', needEl: 'earth', excessEl: 'wood' }
+            { id: 'p_me',     name: '나 (본인)', group: '가족',        needEl: 'water', excessEl: 'fire',  birthDate: '1990-05-15', birthHour: 10, calType: 'solar', pillarsText: '경오 · 신사 · 갑진 · 기사' },
+            { id: 'p_mom',    name: '어머니',    group: '가족',        needEl: 'water', excessEl: 'earth', birthDate: '1963-09-20', birthHour: 8,  calType: 'solar', pillarsText: '계묘 · 신유 · 무술 · 병진' },
+            { id: 'p_dad',    name: '아버지',    group: '가족',        needEl: 'wood',  excessEl: 'metal', birthDate: '1961-11-08', birthHour: 14, calType: 'solar', pillarsText: '신축 · 기해 · 경신 · 계미' },
+            { id: 'p_friend', name: '이지은',    group: '친구·지인',   needEl: 'fire',  excessEl: 'water', birthDate: '1992-12-12', birthHour: 0,  calType: 'solar', pillarsText: '임신 · 임자 · 계해 · 임자' },
+            { id: 'p_team',   name: '박팀장',    group: '직장·거래처', needEl: 'earth', excessEl: 'wood',  birthDate: '1984-03-18', birthHour: 6,  calType: 'solar', pillarsText: '갑자 · 정묘 · 을묘 · 기묘' }
         ];
 
+        const STEMS = [
+            { ko: '갑', hanja: '甲', el: 'wood' },
+            { ko: '을', hanja: '乙', el: 'wood' },
+            { ko: '병', hanja: '丙', el: 'fire' },
+            { ko: '정', hanja: '丁', el: 'fire' },
+            { ko: '무', hanja: '戊', el: 'earth' },
+            { ko: '기', hanja: '己', el: 'earth' },
+            { ko: '경', hanja: '庚', el: 'metal' },
+            { ko: '신', hanja: '辛', el: 'metal' },
+            { ko: '임', hanja: '壬', el: 'water' },
+            { ko: '계', hanja: '癸', el: 'water' }
+        ];
+
+        const BRANCHES = [
+            { ko: '자', hanja: '子', el: 'water' },
+            { ko: '축', hanja: '丑', el: 'earth' },
+            { ko: '인', hanja: '寅', el: 'wood' },
+            { ko: '묘', hanja: '卯', el: 'wood' },
+            { ko: '진', hanja: '辰', el: 'earth' },
+            { ko: '사', hanja: '巳', el: 'fire' },
+            { ko: '오', hanja: '午', el: 'fire' },
+            { ko: '미', hanja: '未', el: 'earth' },
+            { ko: '신', hanja: '申', el: 'metal' },
+            { ko: '유', hanja: '酉', el: 'metal' },
+            { ko: '술', hanja: '戌', el: 'earth' },
+            { ko: '해', hanja: '亥', el: 'water' }
+        ];
+
+        const SOLAR_TERM_MONTHS = [
+            { month: 1,  day: 6,  branchIdx: 1 },
+            { month: 2,  day: 4,  branchIdx: 2 },
+            { month: 3,  day: 6,  branchIdx: 3 },
+            { month: 4,  day: 5,  branchIdx: 4 },
+            { month: 5,  day: 6,  branchIdx: 5 },
+            { month: 6,  day: 6,  branchIdx: 6 },
+            { month: 7,  day: 7,  branchIdx: 7 },
+            { month: 8,  day: 8,  branchIdx: 8 },
+            { month: 9,  day: 8,  branchIdx: 9 },
+            { month: 10, day: 8,  branchIdx: 10 },
+            { month: 11, day: 7,  branchIdx: 11 },
+            { month: 12, day: 7,  branchIdx: 0 }
+        ];
+
+        function calculateManseryeok(birthDateStr, birthHour = -1, calType = 'solar') {
+            if (!birthDateStr) return null;
+            const parts = birthDateStr.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+
+            let [y, m, d] = parts;
+            let calcDate = new Date(Date.UTC(y, m - 1, d));
+            if (calType === 'lunar') {
+                calcDate = new Date(calcDate.getTime() + 29 * 86400000);
+                y = calcDate.getUTCFullYear();
+                m = calcDate.getUTCMonth() + 1;
+                d = calcDate.getUTCDate();
+            }
+
+            let sajuYear = y;
+            if (m < 2 || (m === 2 && d < 4)) sajuYear -= 1;
+            const yearStemIdx = ((sajuYear - 4) % 10 + 10) % 10;
+            const yearBranchIdx = ((sajuYear - 4) % 12 + 12) % 12;
+
+            let monthBranchIdx = 1;
+            for (let i = SOLAR_TERM_MONTHS.length - 1; i >= 0; i--) {
+                const term = SOLAR_TERM_MONTHS[i];
+                if (m > term.month || (m === term.month && d >= term.day)) {
+                    monthBranchIdx = term.branchIdx;
+                    break;
+                }
+            }
+            const inMonthStemStart = ((yearStemIdx % 5) * 2 + 2) % 10;
+            const monthOffsetFromIn = (monthBranchIdx - 2 + 12) % 12;
+            const monthStemIdx = (inMonthStemStart + monthOffsetFromIn) % 10;
+
+            const baseUtc = Date.UTC(1900, 0, 1);
+            const diffDays = Math.floor((calcDate.getTime() - baseUtc) / 86400000);
+            const dayStemIdx = ((diffDays % 10) + 10) % 10;
+            const dayBranchIdx = (((10 + diffDays) % 12) + 12) % 12;
+
+            let hourPillar = null;
+            if (Number(birthHour) >= 0) {
+                const h = Number(birthHour);
+                const hourBranchIdx = Math.floor(((h + 1) % 24) / 2);
+                const ziHourStemStart = (dayStemIdx % 5) * 2;
+                const hourStemIdx = (ziHourStemStart + hourBranchIdx) % 10;
+                hourPillar = {
+                    label: '시주',
+                    stem: STEMS[hourStemIdx],
+                    branch: BRANCHES[hourBranchIdx]
+                };
+            }
+
+            const pillars = [
+                hourPillar || { label: '시주', stem: null, branch: null },
+                { label: '일주', stem: STEMS[dayStemIdx], branch: BRANCHES[dayBranchIdx] },
+                { label: '월주', stem: STEMS[monthStemIdx], branch: BRANCHES[monthBranchIdx] },
+                { label: '년주', stem: STEMS[yearStemIdx], branch: BRANCHES[yearBranchIdx] }
+            ];
+
+            const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            pillars.forEach((p, idx) => {
+                if (!p.stem || !p.branch) return;
+                const branchWeight = idx === 2 ? 1.5 : 1.0;
+                counts[p.stem.el] += 1.0;
+                counts[p.branch.el] += branchWeight;
+            });
+
+            let weakestEl = 'water';
+            let minScore = Infinity;
+            let strongestEl = 'fire';
+            let maxScore = -Infinity;
+
+            ELEMENT_KEYS.forEach(k => {
+                if (counts[k] < minScore) {
+                    minScore = counts[k];
+                    weakestEl = k;
+                }
+                if (counts[k] > maxScore) {
+                    maxScore = counts[k];
+                    strongestEl = k;
+                }
+            });
+
+            const validPillars = [pillars[3], pillars[2], pillars[1], ...(hourPillar ? [hourPillar] : [])];
+            const pillarsText = validPillars.map(p => `${p.stem.ko}${p.branch.ko}`).join(' · ');
+
+            return { pillars, pillarsText, counts, weakestEl, strongestEl };
+        }
+
+        let profileFormCalType = 'solar';
         let lastDeletedProfile = null;
         let toastTimer = null;
 
@@ -392,7 +488,6 @@
             history: [],
             learnedFoods: {},
             currentFoodResult: null,
-            currentSuppResult: null,
             currentLocResult: null,
             foodRankGroup: '전체',
             locRankGroup: '전체',
@@ -401,11 +496,7 @@
             uploadedImageBase64: null,
             uploadedImageMime: null,
             uploadedImagePreviewUrl: null,
-            uploadedImageFileName: '',
-            suppImageBase64: null,
-            suppImageMime: null,
-            suppImagePreviewUrl: null,
-            suppImageFileName: ''
+            uploadedImageFileName: ''
         };
 
         function loadState() {
@@ -541,6 +632,72 @@
                     img.src = rawUrl;
                 };
                 reader.readAsDataURL(file);
+            });
+        }
+
+        function updateManseryeokPreview(autoApplyElements = true) {
+            const birthVal = document.getElementById('new-prof-birth')?.value;
+            const hourVal = Number(document.getElementById('new-prof-hour')?.value ?? -1);
+            const gridEl = document.getElementById('manseryeok-pillars-grid');
+            const badgeEl = document.getElementById('manseryeok-auto-badge');
+            if (!gridEl) return;
+
+            const calc = calculateManseryeok(birthVal, hourVal, profileFormCalType);
+            if (!calc) {
+                gridEl.innerHTML = `<p class="col-span-4 text-[11px] text-muted py-2">생년월일을 입력하면 사주 원국이 표시됩니다</p>`;
+                return;
+            }
+
+            gridEl.innerHTML = calc.pillars.map(p => {
+                if (!p.stem || !p.branch) {
+                    return `
+                        <div class="p-1.5 rounded-lg bg-canvas/70 border border-stone-200/50">
+                            <p class="text-[10px] font-bold text-muted">${p.label}</p>
+                            <p class="text-[13px] font-bold text-muted mt-0.5">--</p>
+                            <p class="text-[10px] text-muted">미입력</p>
+                        </div>
+                    `;
+                }
+                const sEl = ELEMENTS[p.stem.el];
+                const bEl = ELEMENTS[p.branch.el];
+                return `
+                    <div class="p-1.5 rounded-lg bg-canvas/60 border border-stone-200/70">
+                        <p class="text-[10px] font-bold text-sub">${p.label}</p>
+                        <div class="flex items-center justify-center gap-0.5 mt-0.5">
+                            <span class="text-[13px] font-black" style="color:${sEl.text};">${p.stem.hanja}</span>
+                            <span class="text-[13px] font-black" style="color:${bEl.text};">${p.branch.hanja}</span>
+                        </div>
+                        <p class="text-[10px] font-semibold text-sub">${p.stem.ko}${p.branch.ko}</p>
+                    </div>
+                `;
+            }).join('');
+
+            if (autoApplyElements) {
+                document.getElementById('new-prof-need').value = calc.weakestEl;
+                document.getElementById('new-prof-excess').value = calc.strongestEl;
+                if (badgeEl) {
+                    badgeEl.textContent = `부족 ${ELEMENTS[calc.weakestEl].label} · 과잉 ${ELEMENTS[calc.strongestEl].label} 자동 반영`;
+                }
+            }
+        }
+
+        function resetProfileFormToAddMode() {
+            document.getElementById('edit-prof-id').value = '';
+            document.getElementById('prof-form-title').textContent = '+ 가족 · 지인 명식 추가';
+            document.getElementById('btn-submit-profile').textContent = '명식 저장하기';
+            document.getElementById('btn-cancel-edit-prof').classList.add('hidden');
+            document.getElementById('new-prof-name').value = '';
+            document.getElementById('new-prof-birth').value = '1990-05-15';
+            document.getElementById('new-prof-hour').value = '10';
+            profileFormCalType = 'solar';
+            syncCalTypeButtons();
+            updateManseryeokPreview(true);
+        }
+
+        function syncCalTypeButtons() {
+            document.querySelectorAll('.cal-type-btn').forEach(btn => {
+                const active = btn.dataset.calType === profileFormCalType;
+                btn.className = `cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] transition ${active ? 'font-bold bg-toss text-white' : 'font-semibold text-sub'}`;
             });
         }
 
@@ -1085,158 +1242,6 @@
             resultEl.classList.remove('hidden');
         }
 
-        const SUPPLEMENT_PRESETS = {
-            '마그네슘 L-트레온산 (Magtein)': {
-                name: '마그네슘 L-트레온산 (Magtein)',
-                grade: '우수 · 고순도',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '금(金) 숙강·진정 · 수(水) 보조',
-                cautionEl: 'water',
-                additives: [
-                    { name: '식물성 셀룰로오스 캡슐', risk: '안전', color: '#00B074' },
-                    { name: '스테아린산마그네슘 (소량)', risk: '무난', color: '#F59E0B' }
-                ],
-                summary: '뇌혈관장벽(BBB) 투과율이 높은 특허 원료로, 들뜬 양기(火·木)를 아래로 가라앉히는 금(金)의 숙강·이완 작용이 뛰어납니다.',
-                constitutionAlert: '수(水)·금(金) 기운이 지나치게 강해 혈압이 낮거나 기력이 처지는 분은 취침 전 소량부터 시작하세요.'
-            },
-            '6년근 홍삼정 스틱': {
-                name: '6년근 홍삼정 스틱',
-                grade: '체질 확인 필요',
-                gradeColor: '#F59E0B',
-                gradeSoft: '#FFFBEB',
-                actionAxis: '화(火) 대보원기 · 승양(升陽)',
-                cautionEl: 'fire',
-                additives: [
-                    { name: '6년근 홍삼농축액 100%', risk: '안전', color: '#00B074' },
-                    { name: '합성 착향료·보존료 무첨가', risk: '안전', color: '#00B074' }
-                ],
-                summary: '원료 순도는 최상급이나, 인삼을 찌고 말리는 과정에서 온열·발산(화 75%) 성질이 극대화된 고농축 보양제입니다.',
-                constitutionAlert: '화(火) 기운이 과잉인 분(상열감·불면·구건)에게는 열을 가중할 수 있어 선물 전 상대 체질 확인을 권장합니다.'
-            },
-            '고함량 활성 비타민B군': {
-                name: '고함량 활성 비타민B군',
-                grade: '양호 · 에너지 대사',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '목(木)·화(火) 대사 촉진',
-                cautionEl: 'fire',
-                additives: [
-                    { name: '벤포티아민·활성형 B12', risk: '안전', color: '#00B074' },
-                    { name: '이산화규소·HPMC 코팅제', risk: '주의(부형제)', color: '#F59E0B' }
-                ],
-                summary: '에너지 연소와 간 대사를 빠르게 끌어올리는 목·화 성향의 고함량 복합제입니다.',
-                constitutionAlert: '화(火)가 강해 저녁에 심장이 두근거리거나 잠들기 어려운 분은 반드시 아침 식후에 복용하세요.'
-            },
-            '밀크씨슬 실리마린': {
-                name: '밀크씨슬 실리마린',
-                grade: '우수 · 간담 소통',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '목(木) 간담 해독 · 청열',
-                cautionEl: 'wood',
-                additives: [
-                    { name: '카르두스 마리아누스 추출물', risk: '안전', color: '#00B074' },
-                    { name: '결정셀룰로오스', risk: '안전', color: '#00B074' }
-                ],
-                summary: '엉겅퀴 종자에서 추출한 실리마린 성분으로, 간담의 열독과 울체를 풀어주는 목(木) 기운의 대표 허브입니다.',
-                constitutionAlert: '목(木)이 지나치게 강해 예민하거나 속쓰림이 잦은 분은 식후 복용을 권장합니다.'
-            },
-            '알티지(rTG) 오메가3': {
-                name: '알티지(rTG) 오메가3',
-                grade: '우수 · 혈행 윤조',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '수(水) 진액·혈행 순환',
-                cautionEl: 'water',
-                additives: [
-                    { name: '저온 초임계 rTG 어유', risk: '안전', color: '#00B074' },
-                    { name: '비타민E(산화방지)', risk: '안전', color: '#00B074' }
-                ],
-                summary: '혈관 내 노폐물 배출과 윤활을 돕는 수(水) 기운 중심의 필수 지방산입니다.',
-                constitutionAlert: '토(土)·수(水)가 과해 평소 소화력이 약하고 묽은 변을 보시는 분은 식사 직후 섭취하세요.'
-            }
-        };
-
-        function runSupplementAnalysis(overrideName = null) {
-            const inputEl = document.getElementById('supp-text-input');
-            if (overrideName !== null) inputEl.value = overrideName;
-            const query = inputEl.value.trim() || (state.suppImageFileName ? `라벨 스캔 (${state.suppImageFileName})` : '');
-            if (!query && !state.suppImageBase64) {
-                showToast('영양제 이름을 입력하거나 라벨 사진을 첨부해 주세요.');
-                return;
-            }
-
-            const loadingEl = document.getElementById('supp-loading');
-            const resultEl = document.getElementById('supp-result-area');
-            resultEl.classList.add('hidden');
-            loadingEl.classList.remove('hidden');
-
-            setTimeout(() => {
-                loadingEl.classList.add('hidden');
-                let found = SUPPLEMENT_PRESETS[query];
-                if (!found) {
-                    const keyMatch = Object.keys(SUPPLEMENT_PRESETS).find(k => k.includes(query) || query.includes(k.split(' ')[0]));
-                    found = keyMatch ? SUPPLEMENT_PRESETS[keyMatch] : {
-                        name: query || '건강기능식품 라벨 판독',
-                        grade: '양호 · 표준 성분',
-                        gradeColor: '#00B074',
-                        gradeSoft: '#ECFDF5',
-                        actionAxis: '토(土)·수(水) 균형 보조',
-                        cautionEl: 'earth',
-                        additives: [
-                            { name: '주원료 표준 함량 충족', risk: '안전', color: '#00B074' },
-                            { name: '정제 부형제 최소 사용', risk: '무난', color: '#F59E0B' }
-                        ],
-                        summary: '일상적인 영양 균형을 보조하는 표준 배합 제품으로, 특정 오행을 과도하게 치우치게 하지 않습니다.',
-                        constitutionAlert: '현재 기준 명식의 과잉 오행과 겹치는 고함량 단일 성분만 피하시면 무난하게 복용 가능합니다.'
-                    };
-                }
-                state.currentSuppResult = found;
-                renderSupplementResult(found);
-            }, 350);
-        }
-
-        function renderSupplementResult(res) {
-            const resultEl = document.getElementById('supp-result-area');
-            const activeProf = getActiveProfile();
-            const isCautionMatch = activeProf.excessEl === res.cautionEl;
-
-            resultEl.innerHTML = `
-                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background-color:${res.gradeSoft}; color:${res.gradeColor};">${escapeHtml(res.grade)}</span>
-                            <h3 class="text-[18px] font-extrabold text-ink mt-2">${escapeHtml(res.name)}</h3>
-                            <p class="text-[12px] font-semibold text-sub mt-0.5">작용 기전: ${escapeHtml(res.actionAxis)}</p>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl ${isCautionMatch ? 'bg-red-50 border border-red-200/80' : 'bg-tossSoft/70'} space-y-1">
-                        <p class="text-[12px] font-extrabold ${isCautionMatch ? 'text-yukaRed' : 'text-toss'}">
-                            ${isCautionMatch ? `⚠️ ${escapeHtml(activeProf.name)}님 과잉 오행(${ELEMENTS[activeProf.excessEl].label}) 주의 대상` : `✓ ${escapeHtml(activeProf.name)}님 체질 기준 복용 적합`}
-                        </p>
-                        <p class="text-[12px] text-ink leading-relaxed">${escapeHtml(res.constitutionAlert)}</p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <p class="text-[12px] font-bold text-ink">원료 · 첨가물 점검</p>
-                        <div class="divide-y divide-stone-100">
-                            ${res.additives.map(ad => `
-                                <div class="py-2 flex items-center justify-between text-[12.5px]">
-                                    <span class="font-medium text-ink">${escapeHtml(ad.name)}</span>
-                                    <span class="font-extrabold text-[11.5px]" style="color:${ad.color};">${escapeHtml(ad.risk)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <p class="text-[12.5px] text-sub leading-relaxed pt-1 border-t border-stone-100">${escapeHtml(res.summary)}</p>
-                </div>
-            `;
-            resultEl.classList.remove('hidden');
-        }
-
         const LOCATION_PRESETS = {
             '서울 종로구 북촌·삼청동': {
                 place: '서울 종로구 북촌·삼청동',
@@ -1513,7 +1518,7 @@
 
         function switchTab(tabName) {
             state.activeTab = tabName;
-            ['food', 'supplement', 'location', 'history'].forEach(t => {
+            ['food', 'location', 'history'].forEach(t => {
                 const sec = document.getElementById(`tab-${t}`);
                 if (sec) sec.classList.toggle('hidden', t !== tabName);
             });
@@ -1538,11 +1543,15 @@
                                 <span class="text-[11px] font-semibold text-muted">${escapeHtml(p.group)}</span>
                                 ${active ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-toss text-white">선택됨</span>' : ''}
                             </div>
-                            <p class="text-[11.5px] text-sub mt-0.5">보완 <strong style="color:${needEl.text};">${needEl.label}</strong> · 주의 <strong style="color:${exEl.text};">${exEl.label}</strong></p>
+                            ${p.pillarsText ? `<p class="text-[11px] font-semibold text-sub mt-0.5">원국: ${escapeHtml(p.pillarsText)}</p>` : ''}
+                            <p class="text-[11.5px] text-sub mt-0.5">건강 보완 <strong style="color:${needEl.text};">${needEl.label}</strong> · 주의 <strong style="color:${exEl.text};">${exEl.label}</strong></p>
                         </button>
-                        ${p.id !== 'p_me' ? `
-                            <button type="button" data-delete-prof="${escapeHtml(p.id)}" class="delete-prof-btn px-2 py-1 rounded-xl text-[11px] font-bold text-muted hover:text-yukaRed hover:bg-red-50 transition">삭제</button>
-                        ` : ''}
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-edit-prof="${escapeHtml(p.id)}" class="edit-prof-btn px-2 py-1 rounded-xl text-[11px] font-bold text-toss hover:bg-tossSoft transition">수정</button>
+                            ${p.id !== 'p_me' ? `
+                                <button type="button" data-delete-prof="${escapeHtml(p.id)}" class="delete-prof-btn px-2 py-1 rounded-xl text-[11px] font-bold text-muted hover:text-yukaRed hover:bg-red-50 transition">삭제</button>
+                            ` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -1557,17 +1566,6 @@
             if (fileInput) fileInput.value = '';
             document.getElementById('food-preview-box').classList.add('hidden');
             document.getElementById('food-upload-empty').classList.remove('hidden');
-        }
-
-        function clearSuppPhoto() {
-            state.suppImageBase64 = null;
-            state.suppImageMime = null;
-            state.suppImagePreviewUrl = null;
-            state.suppImageFileName = '';
-            const fileInput = document.getElementById('supp-file-input');
-            if (fileInput) fileInput.value = '';
-            document.getElementById('supp-preview-box').classList.add('hidden');
-            document.getElementById('supp-upload-empty').classList.remove('hidden');
         }
 
         function bindEvents() {
@@ -1619,38 +1617,6 @@
             });
             document.getElementById('btn-analyze-food').addEventListener('click', () => runFoodAnalysis());
 
-            const suppFileInput = document.getElementById('supp-file-input');
-            suppFileInput.addEventListener('change', async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                try {
-                    const compressed = await compressImageFile(file, 800);
-                    state.suppImagePreviewUrl = compressed.previewUrl;
-                    state.suppImageBase64 = compressed.base64;
-                    state.suppImageMime = compressed.mimeType;
-                    state.suppImageFileName = file.name || '';
-
-                    document.getElementById('supp-preview-img').src = compressed.previewUrl;
-                    document.getElementById('supp-upload-empty').classList.add('hidden');
-                    document.getElementById('supp-preview-box').classList.remove('hidden');
-                    runSupplementAnalysis(document.getElementById('supp-text-input').value.trim());
-                } catch (_) {
-                    showToast('라벨 사진을 불러올 수 없습니다.');
-                }
-            });
-
-            document.getElementById('btn-clear-supp-photo').addEventListener('click', clearSuppPhoto);
-            document.getElementById('btn-analyze-supp-photo-now').addEventListener('click', () => {
-                runSupplementAnalysis(document.getElementById('supp-text-input').value.trim());
-            });
-            document.getElementById('btn-analyze-supp').addEventListener('click', () => runSupplementAnalysis());
-            document.getElementById('supp-text-input').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    runSupplementAnalysis();
-                }
-            });
-
             document.getElementById('btn-analyze-loc').addEventListener('click', () => runLocationAnalysis());
             document.getElementById('loc-text-input').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
@@ -1680,32 +1646,76 @@
 
             document.getElementById('btn-open-profiles').addEventListener('click', () => {
                 renderProfileModalList();
+                updateManseryeokPreview(false);
                 document.getElementById('profiles-modal').classList.remove('hidden');
             });
             document.getElementById('btn-close-profiles').addEventListener('click', () => {
                 document.getElementById('profiles-modal').classList.add('hidden');
             });
+            document.getElementById('btn-cancel-edit-prof').addEventListener('click', resetProfileFormToAddMode);
+
+            document.querySelectorAll('.cal-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    profileFormCalType = btn.dataset.calType;
+                    syncCalTypeButtons();
+                    updateManseryeokPreview(true);
+                });
+            });
+            document.getElementById('new-prof-birth').addEventListener('change', () => updateManseryeokPreview(true));
+            document.getElementById('new-prof-hour').addEventListener('change', () => updateManseryeokPreview(true));
+            document.getElementById('new-prof-need').addEventListener('change', () => {
+                const badgeEl = document.getElementById('manseryeok-auto-badge');
+                if (badgeEl) badgeEl.textContent = '사용자 직접 수정됨';
+            });
+            document.getElementById('new-prof-excess').addEventListener('change', () => {
+                const badgeEl = document.getElementById('manseryeok-auto-badge');
+                if (badgeEl) badgeEl.textContent = '사용자 직접 수정됨';
+            });
+
             document.getElementById('form-add-profile').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const name = document.getElementById('new-prof-name').value.trim();
                 if (!name) return;
-                const newProf = {
-                    id: 'p_' + Date.now(),
+
+                const editId = document.getElementById('edit-prof-id').value;
+                const birthDate = document.getElementById('new-prof-birth').value;
+                const birthHour = Number(document.getElementById('new-prof-hour').value);
+                const calc = calculateManseryeok(birthDate, birthHour, profileFormCalType);
+
+                const profPayload = {
                     name,
                     group: document.getElementById('new-prof-group').value,
                     needEl: document.getElementById('new-prof-need').value,
-                    excessEl: document.getElementById('new-prof-excess').value
+                    excessEl: document.getElementById('new-prof-excess').value,
+                    birthDate,
+                    birthHour,
+                    calType: profileFormCalType,
+                    pillarsText: calc ? calc.pillarsText : ''
                 };
-                state.profiles.push(newProf);
-                state.activeProfileId = newProf.id;
+
+                if (editId) {
+                    const idx = state.profiles.findIndex(p => p.id === editId);
+                    if (idx > -1) {
+                        state.profiles[idx] = { ...state.profiles[idx], ...profPayload };
+                        state.activeProfileId = editId;
+                    }
+                    showToast(`${name} 명식 및 건강 오행이 수정되었습니다.`);
+                } else {
+                    const newProf = {
+                        id: 'p_' + Date.now(),
+                        ...profPayload
+                    };
+                    state.profiles.push(newProf);
+                    state.activeProfileId = newProf.id;
+                    showToast(`${name} 명식이 저장되었습니다.`);
+                }
+
                 saveState();
-                document.getElementById('new-prof-name').value = '';
+                resetProfileFormToAddMode();
                 syncHeaderAndModeUI();
                 renderProfileModalList();
                 if (state.currentFoodResult) renderFoodResult(state.currentFoodResult);
-                if (state.currentSuppResult) renderSupplementResult(state.currentSuppResult);
                 if (state.currentLocResult) renderLocationResult(state.currentLocResult);
-                showToast(`${name} 명식이 추가되었습니다.`);
             });
 
             document.getElementById('toast-undo').addEventListener('click', () => {
@@ -1728,12 +1738,6 @@
                 const acBtn = e.target.closest('.ac-item-btn');
                 if (acBtn) {
                     runFoodAnalysis(acBtn.dataset.acName, acBtn.dataset.acMode || 'auto');
-                    return;
-                }
-
-                const quickSuppBtn = e.target.closest('.quick-supp-btn');
-                if (quickSuppBtn) {
-                    runSupplementAnalysis(quickSuppBtn.dataset.quickSupp);
                     return;
                 }
 
@@ -1832,11 +1836,34 @@
                     syncHeaderAndModeUI();
                     renderProfileModalList();
                     if (state.currentFoodResult) renderFoodResult(state.currentFoodResult);
-                    if (state.currentSuppResult) renderSupplementResult(state.currentSuppResult);
                     if (state.currentLocResult) renderLocationResult(state.currentLocResult);
                     if (state.activeTab === 'history') renderHistoryTab();
                     document.getElementById('profiles-modal').classList.add('hidden');
                     showToast(`${getActiveProfile().name} 기준으로 전환되었습니다.`);
+                    return;
+                }
+
+                const editProfBtn = e.target.closest('.edit-prof-btn');
+                if (editProfBtn) {
+                    const target = state.profiles.find(p => p.id === editProfBtn.dataset.editProf);
+                    if (!target) return;
+                    document.getElementById('edit-prof-id').value = target.id;
+                    document.getElementById('prof-form-title').textContent = `✎ ${target.name} 명식 · 건강 오행 수정`;
+                    document.getElementById('btn-submit-profile').textContent = '수정 내용 저장하기';
+                    document.getElementById('btn-cancel-edit-prof').classList.remove('hidden');
+
+                    document.getElementById('new-prof-name').value = target.name;
+                    document.getElementById('new-prof-group').value = target.group || '가족';
+                    document.getElementById('new-prof-birth').value = target.birthDate || '1990-05-15';
+                    document.getElementById('new-prof-hour').value = String(target.birthHour ?? -1);
+                    profileFormCalType = target.calType || 'solar';
+                    syncCalTypeButtons();
+                    updateManseryeokPreview(false);
+
+                    document.getElementById('new-prof-need').value = target.needEl;
+                    document.getElementById('new-prof-excess').value = target.excessEl;
+                    const badgeEl = document.getElementById('manseryeok-auto-badge');
+                    if (badgeEl) badgeEl.textContent = '현재 저장된 건강 오행 불러옴';
                     return;
                 }
 
