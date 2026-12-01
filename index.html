@@ -80,40 +80,21 @@
                             <h2 class="text-[18px] font-extrabold tracking-tight text-ink">무엇을 드시나요?</h2>
                             <p class="text-[12px] text-sub mt-0.5">황제내경·동의보감 오곡·오과·오축·오채 본초 DB + 비전 AI</p>
                         </div>
-                        <span id="active-need-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-tossSoft text-toss shrink-0">보완 목표 · 수(水)</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="btn-open-ai-key" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-canvas hover:bg-stone-200/80 text-sub transition">🔑 AI 키</button>
+                            <span id="active-need-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-tossSoft text-toss">보완 목표 · 수(水)</span>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-1 p-1 bg-canvas rounded-2xl">
-                        <button type="button" data-food-mode="auto" class="food-mode-btn py-2 rounded-xl text-[12px] font-bold transition bg-white text-ink shadow-sm">자동 판별</button>
-                        <button type="button" data-food-mode="raw" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">식재료(조리 전)</button>
-                        <button type="button" data-food-mode="cooked" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">요리(조리 후)</button>
-                    </div>
-
-                    <div id="food-dropzone" class="relative rounded-2xl bg-canvas hover:bg-stone-200/60 transition overflow-hidden border border-transparent hover:border-stone-300">
-                        <input id="food-file-input" type="file" accept="image/*" class="hidden" />
-                        <label id="food-upload-empty" for="food-file-input" class="py-5 px-4 flex items-center gap-3.5 cursor-pointer select-none">
-                            <div class="w-12 h-12 rounded-2xl bg-toss text-white flex items-center justify-center shrink-0 shadow-sm">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                            </div>
-                            <div class="text-left min-w-0">
-                                <p class="text-[14px] font-bold text-ink">사진으로 바로 스캔하기</p>
-                                <p class="text-[12px] text-sub mt-0.5 truncate">음식, 나물, 과일, 육류 사진 즉시 자동 판독</p>
-                            </div>
-                            <svg class="w-4 h-4 text-muted ml-auto shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
-                        </label>
-                        <div id="food-preview-box" class="hidden">
-                            <div class="relative">
-                                <img id="food-preview-img" src="" alt="음식 이미지" class="w-full h-44 object-cover" />
-                                <button id="btn-clear-food-photo" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition" title="사진 지우기">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/></svg>
-                                </button>
-                                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                                    <label for="food-file-input" class="px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold cursor-pointer hover:bg-black/80">다른 사진</label>
-                                    <button id="btn-analyze-food-photo-now" type="button" class="px-3.5 py-1.5 rounded-full bg-toss hover:bg-blue-600 text-white text-[11.5px] font-bold shadow-md transition">
-                                        다시 판독하기 →
-                                    </button>
-                                </div>
-                            </div>
+                    <div id="ai-key-panel" class="hidden p-3.5 rounded-2xl bg-tossSoft/60 border border-toss/20 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11.5px] font-extrabold text-ink">Gemini 비전 AI 키 (미리보기용 직접 연결)</span>
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-toss underline">무료 키 발급 ↗</a>
+                        </div>
+                        <p class="text-[11px] text-sub leading-snug">Vercel 배포 서버에서는 자동 연결되며, 현재 미리보기 창에서 사진 AI 판독을 쓰시려면 키를 한 번만 저장해 주세요.</p>
+                        <div class="flex gap-1.5">
+                            <input id="input-gemini-key" type="password" placeholder="AIzaSy... 키 붙여넣기" class="flex-1 px-3 py-2 rounded-xl bg-white text-[12px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
+                            <button id="btn-save-gemini-key" type="button" class="px-3.5 py-2 rounded-xl bg-toss text-white text-[12px] font-bold shrink-0">저장</button>
                         </div>
                     </div>
 
@@ -129,50 +110,62 @@
                         </div>
                         <div id="food-autocomplete" class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-20 bg-white rounded-2xl shadow-lg border border-stone-200/80 divide-y divide-stone-100 overflow-hidden"></div>
                     </div>
+
+                    <!-- 사진 첨부 영역 -->
+                    <div class="pt-0.5">
+                        <label id="food-upload-empty" for="food-file-input" class="w-full py-3.5 px-4 rounded-2xl border border-dashed border-stone-300 bg-canvas/60 hover:bg-tossSoft/40 hover:border-toss/50 transition cursor-pointer flex items-center justify-center gap-2 text-[13px] font-bold text-sub">
+                            <svg class="w-4 h-4 text-toss" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
+                            <span>음식·식재료 사진 첨부하여 자동 판독</span>
+                        </label>
+                        <input id="food-file-input" type="file" accept="image/*" class="hidden" />
+
+                        <div id="food-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-stone-200 bg-canvas">
+                            <img id="food-preview-img" src="" alt="첨부 음식 미리보기" class="w-full max-h-52 object-cover" />
+                            <div class="p-2.5 bg-white/95 backdrop-blur-sm flex items-center justify-between gap-2">
+                                <button id="btn-clear-food-photo" type="button" class="px-3 py-1.5 rounded-xl bg-canvas text-[11.5px] font-bold text-sub hover:text-yukaRed">사진 삭제</button>
+                                <button id="btn-analyze-food-photo-now" type="button" class="px-3.5 py-1.5 rounded-xl bg-toss text-white text-[11.5px] font-bold">이 사진 다시 판독</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div id="food-loading" class="hidden bg-white rounded-[24px] p-6 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                <div id="food-loading" class="hidden bg-white rounded-[24px] p-7 text-center space-y-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                     <div class="w-9 h-9 rounded-full border-[3px] border-canvas border-t-toss mx-auto animate-spin-fast"></div>
                     <div>
-                        <p id="food-loading-title" class="text-[14px] font-bold text-ink">AI 비전 · 본초 정밀 판독 중</p>
-                        <p id="food-loading-sub" class="text-[12px] text-sub mt-0.5">사진을 최적화하여 비전 AI와 전통 오미 DB를 대조하고 있어요</p>
+                        <p class="text-[14px] font-bold text-ink">황제내경·동의보감 본초와 AI 비전으로 판독 중이에요</p>
+                        <p class="text-[12px] text-sub mt-0.5">식재료의 기미(五味)와 조리 상태를 정밀 분석합니다</p>
                     </div>
                 </div>
 
                 <div id="food-result-area" class="hidden space-y-3.5 animate-slide-up"></div>
             </section>
 
-            <!-- 탭 2: 위치 기운 측정 -->
+            <!-- 탭 2: 위치 · 공간 기운 -->
             <section id="tab-location" class="hidden space-y-3.5">
                 <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
-                    <div>
-                        <h2 class="text-[18px] font-extrabold tracking-tight text-ink">지금 계신 곳의 기운은?</h2>
-                        <p class="text-[12px] text-sub mt-0.5">지형 · 풍수 · 도시 밀도 기반 공간 오행 측정</p>
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-[18px] font-extrabold tracking-tight text-ink">어디에 머무르시나요?</h2>
+                            <p class="text-[12px] text-sub mt-0.5">행정동 좌표·수계·산세·상권 밀도의 오행 기운을 측정합니다</p>
+                        </div>
+                        <button id="btn-detect-gps" type="button" class="px-3 py-1.5 rounded-full bg-tossSoft hover:bg-blue-100 text-toss text-[11.5px] font-extrabold shrink-0 transition">
+                            📍 현재 GPS
+                        </button>
                     </div>
 
-                    <button id="btn-detect-gps" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-tossSoft hover:bg-blue-100/80 active:scale-[0.99] transition flex items-center justify-center gap-2 text-toss font-bold text-[13.5px]">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                        <span>현재 위치 자동 측정</span>
-                    </button>
-
                     <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <input id="loc-text-input" type="text" placeholder="동네·장소 입력 (예: 성수동, 해운대, 판교)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
-                        </div>
+                        <input id="loc-text-input" type="text" placeholder="동네 또는 장소 입력 (예: 서울 종로구 북촌, 성수동)" class="flex-1 px-3.5 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
                         <button id="btn-analyze-loc" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
                             측정
                         </button>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <p class="text-[11px] font-semibold text-muted">주요 지역 바로 측정</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" data-quick-loc="서울 종로구 북촌·삼청동" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🏔️ 북촌·삼청동</button>
-                            <button type="button" data-quick-loc="부산 해운대구 마린시티" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌊 부산 해운대</button>
-                            <button type="button" data-quick-loc="서울 성동구 성수동 서울숲" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌳 성수·서울숲</button>
-                            <button type="button" data-quick-loc="서울 강남구 테헤란로" class="quick-loc-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🏙️ 강남 테헤란로</button>
-                        </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <span class="text-[11px] font-semibold text-muted shrink-0">추천 명소:</span>
+                        <button type="button" data-quick-loc="서울 종로구 북촌·삼청동" class="quick-loc-btn px-2.5 py-1 rounded-full bg-canvas hover:bg-stone-200/70 text-[11.5px] font-semibold text-sub shrink-0 transition">북촌·삼청동</button>
+                        <button type="button" data-quick-loc="서울 성동구 성수동 서울숲" class="quick-loc-btn px-2.5 py-1 rounded-full bg-canvas hover:bg-stone-200/70 text-[11.5px] font-semibold text-sub shrink-0 transition">성수 서울숲</button>
+                        <button type="button" data-quick-loc="부산 해운대구 마린시티" class="quick-loc-btn px-2.5 py-1 rounded-full bg-canvas hover:bg-stone-200/70 text-[11.5px] font-semibold text-sub shrink-0 transition">해운대 바다</button>
+                        <button type="button" data-quick-loc="서울 강남구 테헤란로" class="quick-loc-btn px-2.5 py-1 rounded-full bg-canvas hover:bg-stone-200/70 text-[11.5px] font-semibold text-sub shrink-0 transition">강남 테헤란로</button>
                     </div>
                 </div>
 
@@ -425,7 +418,7 @@
 
     <script>
         const STORAGE_KEY = "ohaeng_daily_v20_state";
-
+        const GEMINI_KEY_STORAGE = "ohaeng_gemini_api_key";
         const ELEMENTS = {
             wood:  { key: 'wood',  ko: '목', hanja: '木', label: '목(木)', color: '#10B981', soft: '#ECFDF5', text: '#047857' },
             fire:  { key: 'fire',  ko: '화', hanja: '火', label: '화(火)', color: '#EF4444', soft: '#FEF2F2', text: '#B91C1C' },
@@ -2039,8 +2032,11 @@
                 }
             } catch (_) {}
 
-            // 2단계: 브라우저 직접 Gemini Vision API 호출 (Preview 환경 및 서버 미응답 시 즉시 작동, 지수 백오프 적용)
-            const apiKey = "";
+            // 2단계: 브라우저 직접 Gemini Vision API 호출 (사용자 저장 키가 있을 경우 Preview에서도 즉시 실제 비전 AI 작동)
+            const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+            if (!apiKey) {
+                return { __error: '미리보기 AI 키 미등록' };
+            }
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             const parts = [{ text: `${enrichedQuery}\n\n분석 모드: ${mode || 'auto'}` }];
             if (imageBase64) {
@@ -2100,65 +2096,9 @@
             return { __error: '비전 AI 판독 시간 초과' };
         }
 
-        function analyzeImagePixelsLocally(dataUrl, mode) {
-            return new Promise((resolve) => {
-                if (!dataUrl) { resolve(null); return; }
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const size = 96;
-                        const canvas = document.createElement('canvas');
-                        canvas.width = size;
-                        canvas.height = size;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, size, size);
-                        const pixels = ctx.getImageData(0, 0, size, size).data;
-                        let total = 0, greenLeaf = 0, citrusOrange = 0, brightYellow = 0, redMeat = 0, brightWhite = 0, goldenBrown = 0, darkEarthBrown = 0;
-                        for (let i = 0; i < pixels.length; i += 4) {
-                            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-                            total++;
-                            if (g > r + 10 && g > b + 15 && g > 65) greenLeaf++;
-                            if (r > 175 && g > 85 && g < 195 && b < 85 && (r - b) > 105) citrusOrange++;
-                            if (r > 180 && g > 165 && b < 110 && Math.abs(r - g) < 45) brightYellow++;
-                            if (r > 125 && r > g * 1.45 && r > b * 1.45 && g < 120) redMeat++;
-                            if (r > 205 && g > 205 && b > 195) brightWhite++;
-                            if (r > 165 && g > 120 && b > 55 && b < 130 && r > g && g > b) goldenBrown++;
-                            if (r >= 65 && r <= 155 && g >= 45 && g <= 120 && b >= 25 && b <= 90 && r > g && g > b) darkEarthBrown++;
-                        }
-                        if (darkEarthBrown / total > 0.28 && brightWhite / total > 0.03 && brightWhite / total < 0.25 && greenLeaf / total < 0.12) {
-                            resolve({ ...MASTER_FOOD_PRESETS['우엉 (우방근 牛蒡根 · 근채)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.90 });
-                        } else if (brightYellow / total > 0.14 && brightWhite / total > 0.18) {
-                            resolve({ ...MASTER_FOOD_PRESETS['모과 (목과 木瓜 · 과실)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.90 });
-                        } else if (brightWhite / total > 0.25 && greenLeaf / total > 0.12) {
-                            resolve({ ...MASTER_FOOD_PRESETS['무 (생무 · 뿌리채소)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
-                        } else if (goldenBrown / total > 0.24 && brightWhite / total > 0.12) {
-                            resolve({ ...MASTER_FOOD_PRESETS['배 (과일 생식)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
-                        } else if (greenLeaf / total > 0.18) {
-                            resolve({ ...MASTER_FOOD_PRESETS['씀바귀 (고채 · 봄나물)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.86 });
-                        } else if (citrusOrange / total > 0.18) {
-                            resolve({ ...MASTER_FOOD_PRESETS['감귤 (귤)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
-                        } else if (redMeat / total > 0.16) {
-                            resolve({ ...MASTER_FOOD_PRESETS['생 소고기 (조리 전 원재료)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.86 });
-                        } else {
-                            resolve({
-                                name: '균형 한식 · 자연 식재료',
-                                stateType: mode === 'raw' ? 'raw' : 'cooked',
-                                stateLabel: '로컬 기본 판독',
-                                dominant: 'earth',
-                                ratios: { wood: 20, fire: 15, earth: 35, metal: 10, water: 20 },
-                                pipelineSource: '로컬 기본 판독',
-                                confidence: 0.80,
-                                summary: '비위를 편안하게 하는 토(土 35%)를 중심으로 목·수 기운이 고르게 어우러진 식단입니다.',
-                                baseReason: '복합 자연 식재료 분포',
-                                cookingReason: '일상적인 오행 균형 유지',
-                                tip: '아래 [품목 직접 교정]을 누르면 정확한 메뉴명으로 즉시 재계산할 수 있습니다.'
-                            });
-                        }
-                    } catch (_) { resolve(null); }
-                };
-                img.onerror = () => resolve(null);
-                img.src = dataUrl;
-            });
+        function analyzeImagePixelsLocally() {
+            // 색깔 픽셀 추측으로 복숭아를 씀바귀로 오판하던 로직 제거
+            return Promise.resolve(null);
         }
 
         async function runFoodAnalysis(overrideQuery = null, overrideMode = null) {
@@ -2202,23 +2142,19 @@
                 result = resolveFoodByRules(query, state.foodMode);
             }
 
-            if (!result && state.uploadedImageBase64) {
-                result = await analyzeImagePixelsLocally(state.uploadedImagePreviewUrl, state.foodMode);
-                if (result && serverErrorNote) {
-                    result.pipelineSource = `로컬 백업 (${serverErrorNote})`;
-                }
-            }
-
             loadingEl.classList.add('hidden');
 
             if (!result) {
-                renderCrowdsourceRegisterCard(query || '새 식재료·요리');
+                if (state.uploadedImageBase64 && serverErrorNote) {
+                    renderVisionKeyRequiredCard(serverErrorNote);
+                } else {
+                    renderCrowdsourceRegisterCard(query || '새 식재료·요리');
+                }
                 return;
             }
 
             result.ratios = normalizeRatios(result.ratios);
             result.dominant = getDominantElement(result.ratios);
-            result.thumb = state.uploadedImagePreviewUrl || null;
             state.currentFoodResult = result;
 
             const activeProf = getActiveProfile();
@@ -2227,7 +2163,7 @@
                 id: 'h_' + Date.now(),
                 kind: 'food',
                 title: result.name,
-                sub: result.stateLabel,
+                sub: result.stateLabel || '음식·식재료 판독',
                 dominant: result.dominant,
                 ratios: result.ratios,
                 score: evalData.score,
@@ -2238,6 +2174,30 @@
             saveState();
 
             renderFoodResult(result);
+        }
+
+        function renderVisionKeyRequiredCard(reasonMsg) {
+            const resultEl = document.getElementById('food-result-area');
+            resultEl.innerHTML = `
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
+                    <div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">미리보기 환경 안내 · ${escapeHtml(reasonMsg)}</span>
+                        <h3 class="text-[16px] font-extrabold text-ink mt-2">사진 자동 식별을 위해 비전 AI 연결이 필요해요</h3>
+                        <p class="text-[12px] text-sub mt-1 leading-relaxed">오른쪽 미리보기 창에는 백엔드 서버가 없어 엉뚱한 추측을 막기 위해 자동 판독을 멈췄습니다. <strong>무료 Gemini API 키</strong>를 한 번만 등록하시면 복숭아·고등어 등 모든 사진을 AI가 즉시 식별합니다.</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-canvas space-y-2">
+                        <div class="flex gap-1.5">
+                            <input id="inline-gemini-key" type="password" placeholder="AIzaSy... 키 붙여넣기" class="flex-1 px-3 py-2.5 rounded-xl bg-white text-[12.5px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
+                            <button id="btn-save-inline-gemini-key" type="button" class="px-4 py-2.5 rounded-xl bg-toss hover:bg-blue-600 text-white text-[12.5px] font-bold shrink-0">연결 후 판독</button>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-bold text-toss underline">Google AI Studio 무료 키 발급 ↗</a>
+                            <button id="btn-fallback-manual-name" type="button" class="font-bold text-sub hover:text-ink">품목명 직접 입력하기 →</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultEl.classList.remove('hidden');
         }
 
         function renderCrowdsourceRegisterCard(initialName) {
@@ -2669,24 +2629,41 @@
                 runFoodAnalysis(document.getElementById('food-text-input').value.trim(), state.foodMode);
             });
 
-            const foodTextInput = document.getElementById('food-text-input');
-            foodTextInput.addEventListener('input', (e) => renderAutocomplete(e.target.value));
-            foodTextInput.addEventListener('keydown', (e) => {
+            document.getElementById('btn-open-ai-key').addEventListener('click', () => {
+                const panel = document.getElementById('ai-key-panel');
+                const inp = document.getElementById('input-gemini-key');
+                inp.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+                panel.classList.toggle('hidden');
+            });
+            document.getElementById('btn-save-gemini-key').addEventListener('click', () => {
+                const val = (document.getElementById('input-gemini-key').value || '').trim();
+                if (!val) {
+                    localStorage.removeItem(GEMINI_KEY_STORAGE);
+                    showToast('저장된 AI 키가 삭제되었습니다.');
+                } else {
+                    localStorage.setItem(GEMINI_KEY_STORAGE, val);
+                    showToast('Gemini 비전 AI 키가 연결되었습니다.');
+                }
+                document.getElementById('ai-key-panel').classList.add('hidden');
+            });
+            document.getElementById('btn-analyze-food')?.addEventListener('click', () => runFoodAnalysis());
+            const foodInputEl = document.getElementById('food-text-input');
+            foodInputEl?.addEventListener('input', (e) => renderAutocomplete(e.target.value));
+            foodInputEl?.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     runFoodAnalysis();
                 }
             });
-            document.getElementById('btn-analyze-food').addEventListener('click', () => runFoodAnalysis());
 
-            document.getElementById('btn-analyze-loc').addEventListener('click', () => runLocationAnalysis());
-            document.getElementById('loc-text-input').addEventListener('keydown', (e) => {
+            document.getElementById('btn-analyze-loc')?.addEventListener('click', () => runLocationAnalysis());
+            document.getElementById('loc-text-input')?.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     runLocationAnalysis();
                 }
             });
-            document.getElementById('btn-detect-gps').addEventListener('click', () => {
+            document.getElementById('btn-detect-gps')?.addEventListener('click', () => {
                 if (!navigator.geolocation) {
                     showToast('이 브라우저에서는 GPS를 지원하지 않아 동네명을 직접 입력해 주세요.');
                     return;
@@ -3002,53 +2979,62 @@
                     return;
                 }
 
-                if (e.target.closest('#btn-save-crowd-food')) {
-                    const cname = (document.getElementById('crowd-food-name')?.value || '').trim();
-                    const ccat = document.getElementById('crowd-food-cat')?.value || 'wheat';
-                    const ccook = document.getElementById('crowd-food-cook')?.value || 'raw';
-                    if (!cname) {
-                        showToast('품목 이름을 입력해 주세요.');
+                if (e.target.closest('#btn-save-inline-gemini-key')) {
+                    const val = (document.getElementById('inline-gemini-key')?.value || '').trim();
+                    if (!val) {
+                        showToast('Gemini API 키를 입력해 주세요.');
                         return;
                     }
-                    const catMap = {
-                        wheat:   { label: '오곡 맥(麥)·오채(葵): 밀가루·우동·면·나물 (목)', ratios: { wood: 55, fire: 10, earth: 15, metal: 0, water: 20 } },
-                        sorghum: { label: '오곡 서(黍)·오축 양(羊): 기장·수수·양고기 (화)', ratios: { wood: 15, fire: 60, earth: 15, metal: 5, water: 5 } },
-                        millet:  { label: '오곡 직(稷)·오축 우(牛): 조·감자·소고기 (토)', ratios: { wood: 10, fire: 10, earth: 65, metal: 0, water: 15 } },
-                        rice:    { label: '오곡 도(稻)·오과 도(桃)·오채 총(蔥): 쌀·배·무 (금)', ratios: { wood: 5, fire: 5, earth: 20, metal: 50, water: 20 } },
-                        bean:    { label: '오곡 두(豆)·오축 체(彘): 콩·두부·돼지·오리·해산물 (수)', ratios: { wood: 10, fire: 5, earth: 20, metal: 5, water: 60 } }
+                    localStorage.setItem(GEMINI_KEY_STORAGE, val);
+                    showToast('비전 AI 연결 완료! 사진을 다시 판독합니다.');
+                    runFoodAnalysis('', state.foodMode);
+                    return;
+                }
+
+                if (e.target.closest('#btn-fallback-manual-name')) {
+                    renderCrowdsourceRegisterCard('');
+                    return;
+                }
+
+                if (e.target.closest('#btn-save-crowd-food')) {
+                    const customName = (document.getElementById('crowd-food-name')?.value || '').trim();
+                    if (!customName) {
+                        showToast('음식 또는 식재료 이름을 입력해 주세요.');
+                        return;
+                    }
+                    const cat = document.getElementById('crowd-food-cat')?.value || 'wheat';
+                    const cook = document.getElementById('crowd-food-cook')?.value || 'raw';
+                    const catRatios = {
+                        wheat:   { wood: 55, fire: 5,  earth: 20, metal: 0,  water: 20 },
+                        sorghum: { wood: 10, fire: 60, earth: 20, metal: 0,  water: 10 },
+                        millet:  { wood: 5,  fire: 10, earth: 65, metal: 5,  water: 15 },
+                        rice:    { wood: 5,  fire: 5,  earth: 20, metal: 50, water: 20 },
+                        bean:    { wood: 10, fire: 5,  earth: 20, metal: 5,  water: 60 }
                     };
-                    const cookMap = {
-                        raw:   { type: 'raw', label: '생식 · 조리 전 원재료', delta: { wood: 5, fire: -5, earth: 0, metal: 0, water: 0 } },
-                        soup:  { type: 'cooked', label: '국 · 탕 · 찜 조리', delta: { wood: 0, fire: -5, earth: 5, metal: 0, water: 20 } },
-                        grill: { type: 'cooked', label: '구이 · 볶음 · 튀김', delta: { wood: -5, fire: 25, earth: 5, metal: -5, water: -10 } }
-                    };
-                    const chosenCat = catMap[ccat] || catMap.wheat;
-                    const chosenCook = cookMap[ccook] || cookMap.raw;
-                    const merged = {};
-                    ELEMENT_KEYS.forEach(k => {
-                        merged[k] = Math.max(0, (chosenCat.ratios[k] || 0) + (chosenCook.delta[k] || 0));
-                    });
-                    const finalRatios = normalizeRatios(merged);
-                    const domKey = getDominantElement(finalRatios);
-                    const learnedItem = {
-                        name: cname,
-                        stateType: chosenCook.type,
-                        stateLabel: chosenCook.label,
+                    const base = { ...(catRatios[cat] || catRatios.wheat) };
+                    if (cook === 'grill') {
+                        base.fire += 20;
+                        base.water = Math.max(0, base.water - 10);
+                    } else if (cook === 'soup') {
+                        base.water += 20;
+                    }
+                    const ratios = normalizeRatios(base);
+                    const domKey = getDominantElement(ratios);
+                    const learnedEntry = {
+                        name: customName,
+                        stateType: cook === 'raw' ? 'raw' : 'cooked',
+                        stateLabel: cook === 'raw' ? '사용자 학습 · 생식 원재료' : '사용자 학습 · 조리 음식',
                         dominant: domKey,
-                        ratios: finalRatios,
-                        pipelineSource: '사용자 학습 DB 매칭',
-                        confidence: 0.99,
-                        learned: true,
-                        thumb: state.uploadedImagePreviewUrl || null,
-                        summary: `사용자 학습 DB에 등록된 '${cname}'은(는) ${chosenCat.label} 본성과 ${chosenCook.label} 특성이 반영되어 ${ELEMENTS[domKey].label}(${finalRatios[domKey]}%) 기운이 중심입니다.`,
-                        baseReason: `등록 분류: ${chosenCat.label}`,
-                        cookingReason: chosenCook.label,
-                        tip: `다음부터 '${cname}'을(를) 검색하거나 스캔하면 학습된 기준으로 즉시 판독됩니다.`
+                        ratios,
+                        summary: `사용자 학습 DB에 등록된 '${customName}'의 본초·조리 기준 분석 결과, ${ELEMENTS[domKey].label}(${ratios[domKey]}%) 기운이 중심입니다.`,
+                        baseReason: '사용자 지정 황제내경·동의보감 본초 분류 반영',
+                        cookingReason: cook === 'raw' ? '조리 전 생식 상태 기준' : '조리 열원·수분 가중치 반영',
+                        tip: `${ELEMENTS[domKey].label} 기운 보완이 필요한 분께 도움이 됩니다.`
                     };
-                    state.learnedFoods[cname] = learnedItem;
+                    state.learnedFoods[customName] = learnedEntry;
                     saveState();
-                    renderFoodResult(learnedItem);
-                    showToast(`'${cname}'이(가) 나만의 학습 DB에 저장되었습니다.`);
+                    showToast(`'${customName}' 학습 DB 저장 완료!`);
+                    runFoodAnalysis(customName, learnedEntry.stateType);
                     return;
                 }
 
