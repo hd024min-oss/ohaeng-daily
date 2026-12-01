@@ -25,1685 +25,872 @@
 </head>
 <body class="min-h-screen flex justify-center bg-[#EAECEF]">
 
-    <!-- 모바일 중심 앱 컨테이너 -->
-    <div id="app-shell" class="w-full max-w-[460px] min-h-screen bg-[#F8F9FA] shadow-2xl flex flex-col relative overflow-x-hidden">
-
-        <!-- 1. 상단 고정 헤더 -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center text-white shadow-sm">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 3a9 9 0 0 1 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9z" fill="currentColor" fill-opacity="0.25"/>
-                    </svg>
-                </div>
+    <!-- 모바일 앱 메인 컨테이너 -->
+    <div id="app" class="w-full max-w-[440px] min-h-screen bg-[#F8F9FA] shadow-xl flex flex-col relative overflow-x-hidden">
+        
+        <!-- 1. 상단 헤더 영역 -->
+        <header class="bg-white px-5 pt-5 pb-4 rounded-b-3xl shadow-sm z-10 sticky top-0 border-b border-gray-100">
+            <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-[15px] tracking-tight text-slate-900">오행 데일리</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">정밀 만세력</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="current-date-display" class="text-xs font-medium text-gray-500">날짜 불러오는 중...</span>
                     </div>
-                    <p id="header-date-sub" class="text-[11px] text-slate-500 font-medium">오늘의 기운 분석 중...</p>
+                    <h1 class="text-lg font-extrabold tracking-tight text-gray-900 mt-0.5">오행 데일리 <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">실시간 만세력</span></h1>
                 </div>
+                <button id="open-profile-btn" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-semibold text-gray-700">
+                    <span id="header-user-name">내 사주 설정</span>
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </button>
             </div>
 
-            <!-- 활성 프로필 드롭다운 버튼 -->
-            <button id="btn-open-profile-modal" type="button" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/80 active:scale-95 transition px-2.5 py-1.5 rounded-full border border-slate-200/70">
-                <span id="header-profile-dot" class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                <span id="header-profile-name" class="text-xs font-bold text-slate-800 max-w-[84px] truncate">나 (본인)</span>
-                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-            </button>
+            <!-- 실시간 진태양시 만세력 4기둥 요약 바 -->
+            <div class="mt-3.5 bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between shadow-inner">
+                <div class="flex items-center gap-2.5">
+                    <div id="user-daymaster-badge" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex flex-col items-center justify-center">
+                        <span class="text-[10px] text-emerald-300 leading-none">일간</span>
+                        <span id="user-daymaster-char" class="text-base font-extrabold text-emerald-400 mt-0.5">甲木</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs text-slate-300">부족·용신 기운</span>
+                            <span id="user-yongsin-tag" class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">화(火)·토(土)</span>
+                        </div>
+                        <p id="today-iljin-text" class="text-[11px] text-slate-400 mt-1">오늘 일진 · 진태양시 보정 적용</p>
+                    </div>
+                </div>
+                <button id="toggle-manseryeok-detail" class="text-[11px] text-slate-300 underline underline-offset-2 hover:text-white px-1.5 py-1">원국 보기</button>
+            </div>
+
+            <!-- 원국 4기둥 & 오행 분포 아코디언 상세 -->
+            <div id="manseryeok-detail-panel" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-slate-700">사주 원국 (진태양시 보정)</span>
+                    <span id="solar-time-offset-badge" class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-semibold">서울 기준 -32분</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 text-center mb-3" id="four-pillars-grid"></div>
+                <div class="space-y-1.5" id="natal-ohaeng-bars"></div>
+            </div>
         </header>
 
-        <!-- 2. 상단 3분할 탭 내비게이션 -->
-        <nav class="sticky top-[57px] z-20 bg-white border-b border-slate-200/80 px-3 pt-1.5">
-            <div class="grid grid-cols-3 gap-1 bg-slate-100/90 p-1 rounded-xl">
-                <button type="button" data-tab="food" class="tab-btn py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
-                    <span>🍲</span>
-                    <span>음식 궁합</span>
+        <!-- 2. 탭 네비게이션 (음식 궁합 vs 위치·공간 기운) -->
+        <nav class="px-5 pt-4">
+            <div class="bg-gray-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1">
+                <button id="tab-food" class="tab-btn bg-white text-gray-900 shadow-sm py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🍱</span> 음식·식단 오행 판독
                 </button>
-                <button type="button" data-tab="location" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800">
-                    <span>🧭</span>
-                    <span>위치 기운</span>
-                </button>
-                <button type="button" data-tab="manseryeok" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800">
-                    <span>📜</span>
-                    <span>내 만세력</span>
+                <button id="tab-location" class="tab-btn text-gray-500 hover:text-gray-800 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <span>🧭</span> 내 위치·공간 기운
                 </button>
             </div>
-            <div class="h-1.5"></div>
         </nav>
 
-        <!-- 3. 메인 스크롤 콘텐츠 영역 -->
-        <main class="flex-1 px-4 py-4 pb-12 space-y-4">
+        <!-- 3. 메인 컨텐츠 영역 -->
+        <main class="flex-1 px-5 py-4 space-y-4 pb-24">
 
-            <!-- ==========================================
-                 TAB 1: 음식 궁합 판독기
-            =========================================== -->
-            <section id="tab-food" class="tab-panel space-y-4">
-                <!-- 오늘의 보완 기운 배너 -->
-                <div id="food-need-banner" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div id="food-need-badge" class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center shrink-0">
-                            <span id="food-need-hanja" class="text-base font-black text-blue-700 leading-none">水</span>
-                            <span id="food-need-label" class="text-[10px] font-bold text-blue-600 mt-0.5">수 기운</span>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span id="food-profile-title" class="text-xs font-extrabold text-slate-900">나 (본인)님 맞춤 처방</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/60">용신 보완</span>
-                            </div>
-                            <p id="food-need-desc" class="text-xs text-slate-600 mt-0.5 leading-snug">
-                                부족한 <strong class="text-blue-700">수(水)</strong>를 채우고 과한 <strong class="text-red-600">화(火)</strong>를 식히는 식단이 길합니다.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 입력 모드 토글 (개인 보완 vs 가족 공동 식사) -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3.5">
+            <!-- [A] 음식·식단 오행 판독 섹션 -->
+            <section id="section-food" class="space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">판독 대상 설정</span>
-                        <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/60">
-                            <button type="button" id="mode-personal" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 shadow-sm transition">개인 보완</button>
-                            <button type="button" id="mode-family" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">가족 공동 식사</button>
-                        </div>
+                        <h2 class="text-sm font-extrabold text-gray-900">오늘 먹을 음식이나 식단 입력</h2>
+                        <span class="text-[11px] text-gray-400">텍스트 또는 사진</span>
                     </div>
 
-                    <!-- 가족 공동 식사 선택바 -->
-                    <div id="family-selector-box" class="hidden bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-600">함께 식사할 구성원 선택 (2인 이상)</span>
-                            <span id="family-count-badge" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">2명 선택됨</span>
-                        </div>
-                        <div id="family-member-pills" class="flex flex-wrap gap-1.5"></div>
-                    </div>
-
-                    <!-- 음식 텍스트 입력 & 사진 업로드 통합 박스 -->
-                    <div class="space-y-2.5">
-                        <div class="relative flex items-center">
-                            <input id="food-query-input" type="text" placeholder="음식명 또는 재료를 입력하세요 (예: 닭, 오리, 우동, 팥)"
-                                class="w-full pl-3.5 pr-20 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:bg-white transition" />
-                            <button id="btn-analyze-food" type="button"
-                                class="absolute right-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-lg transition shadow-sm">
-                                판독
-                            </button>
-                        </div>
-
-                        <!-- 카메라 촬영 / 앨범 선택 버튼 -->
-                        <div class="flex items-center gap-2">
-                            <label for="food-file-input" class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100/80 active:scale-[0.99] transition text-xs font-bold text-slate-700">
-                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                    <circle cx="12" cy="13" r="3.5" />
-                                </svg>
-                                <span>사진으로 스캔</span>
-                            </label>
-                            <input id="food-file-input" type="file" accept="image/*" class="hidden" />
-
-                            <button id="btn-quick-sample" type="button" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition shrink-0">
-                                샘플 식단
-                            </button>
-                        </div>
-
-                        <!-- 업로드된 사진 미리보기 박스 -->
-                        <div id="food-preview-box" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-                            <img id="food-preview-img" src="" alt="업로드된 음식 사진" class="w-full h-44 object-cover opacity-95" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 flex flex-col justify-between p-3">
-                                <div class="flex justify-between items-center">
-                                    <span id="food-vision-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow">AI 본초 비전 준비됨</span>
-                                </div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <label for="food-file-input" class="cursor-pointer text-[11px] font-bold text-white bg-white/20 hover:bg-white/30 backdrop-blur-sm px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                            <circle cx="12" cy="13" r="3.5" />
-                                        </svg>
-                                        <span>다른 사진</span>
-                                    </label>
-                                    <button id="btn-reanalyze-photo" type="button" class="text-[11px] font-bold text-slate-900 bg-white hover:bg-slate-100 px-3 py-1 rounded-lg shadow transition">
-                                        이 사진 다시 판독
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 추천 빠른 태그 -->
-                        <div class="flex items-center gap-1.5 overflow-x-auto pt-0.5 pb-1 no-scrollbar">
-                            <span class="text-[11px] font-semibold text-slate-400 shrink-0">추천:</span>
-                            <button type="button" class="quick-food-tag shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition" data-food="우동">우동</button>
-                            <button type="button" class="quick-food-tag shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition" data-food="팥">팥</button>
-                            <button type="button" class="quick-food-tag shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition" data-food="닭백숙">닭백숙</button>
-                            <button type="button" class="quick-food-tag shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition" data-food="오리고기">오리고기</button>
-                            <button type="button" class="quick-food-tag shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition" data-food="현미밥">현미밥</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 판독 결과 메인 카드 -->
-                <div id="food-result-card" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden transition-all">
-                    <!-- 신호등 판정 헤더 -->
-                    <div id="food-verdict-header" class="p-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div id="food-verdict-icon" class="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl font-black shadow-sm">
-                                ◎
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="food-verdict-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">매우 조화로움</span>
-                                    <span id="food-score-text" class="text-xs font-extrabold text-emerald-800">94점</span>
-                                </div>
-                                <h3 id="food-result-title" class="text-base font-extrabold text-slate-900 mt-1">해물 순두부찌개</h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-4 space-y-4">
-                        <!-- AI 시각 인식 근거 / 수동 재료 보정 바 -->
-                        <div id="food-ingredients-bar" class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-extrabold text-slate-700">식재료 · 기미론(氣味論) 분석 내역</span>
-                                <button id="btn-toggle-edit-ingredients" type="button" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
-                                    재료 직접 수정
-                                </button>
-                            </div>
-                            <p id="food-ingredients-desc" class="text-xs text-slate-600 leading-relaxed">
-                                분석 중...
-                            </p>
-
-                            <!-- 수동 재료 보정 폼 -->
-                            <div id="manual-ingredient-editor" class="hidden pt-2 border-t border-slate-200 space-y-2">
-                                <label class="block text-[11px] font-bold text-slate-600">식재료나 메뉴명을 직접 입력하면 오행 비율이 즉시 재계산됩니다:</label>
-                                <div class="flex gap-1.5">
-                                    <input id="manual-ingredient-input" type="text" placeholder="예: 돼지고기, 김치, 두부, 파"
-                                        class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                                    <button id="btn-apply-manual-ingredients" type="button" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700">
-                                        적용
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 오행 구성비 막대 -->
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-slate-800">음식 오행 구성 비율</span>
-                                <span id="food-dominant-tag" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">수(水) 중심 식단</span>
-                            </div>
-
-                            <div id="food-element-bars" class="space-y-2 pt-0.5"></div>
-                        </div>
-
-                        <!-- 명리·본초 처방 조언 -->
-                        <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200/70 space-y-1.5">
-                            <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-900">
-                                <span>💡</span>
-                                <span>오늘의 식이 처방 및 중화 팁</span>
-                            </div>
-                            <p id="food-advice-text" class="text-xs text-amber-950/90 leading-relaxed"></p>
-                        </div>
-
-                        <!-- 가족 공동 식사일 경우 구성원별 개별 영향 리스트 -->
-                        <div id="family-breakdown-section" class="hidden space-y-2 pt-1 border-t border-slate-100">
-                            <span class="text-xs font-extrabold text-slate-800">구성원별 기운 조화도</span>
-                            <div id="family-breakdown-list" class="space-y-2"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 오늘 판독 히스토리 요약 -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-800">최근 판독 기록</span>
-                        <button id="btn-clear-history" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">기록 비우기</button>
-                    </div>
-                    <div id="food-history-list" class="space-y-2">
-                        <p class="text-xs text-slate-400 py-2 text-center">아직 판독한 음식이 없습니다. 위에서 음식명이나 사진을 입력해 보세요.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==========================================
-                 TAB 2: 위치 기운 판독기 (GPS & 풍수/방위)
-            =========================================== -->
-            <section id="tab-location" class="tab-panel hidden space-y-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-extrabold text-slate-900">현재 머무는 공간 & 방위 기운</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">GPS 또는 장소·방위 입력으로 공간의 오행 조화를 판독합니다.</p>
-                        </div>
-                        <button id="btn-detect-gps" type="button" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold shadow-sm transition">
-                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <span>현재 위치 스캔</span>
-                        </button>
-                    </div>
-
-                    <!-- 수동 장소/방위 선택 -->
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">장소 유형</label>
-                            <select id="loc-place-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800">
-                                <option value="forest">숲길 · 공원 · 수목원 (木)</option>
-                                <option value="cafe_sun">채광 좋은 카페 · 번화가 (火)</option>
-                                <option value="mountain_home">황토 · 도심 아파트 · 서재 (土)</option>
-                                <option value="office_metal">고층 빌딩 · 금융가 · 헬스장 (金)</option>
-                                <option value="water_side" selected>한강 · 해변 · 호수 · 계곡 (水)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">출발지 기준 방위</label>
-                            <select id="loc-direction" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800">
-                                <option value="east">동쪽 (木 · 생발의 기운)</option>
-                                <option value="south">남쪽 (火 · 확산과 활력)</option>
-                                <option value="center">중앙 · 주거지 인근 (土 · 안정)</option>
-                                <option value="west">서쪽 (金 · 결실과 정리)</option>
-                                <option value="north" selected>북쪽 (水 · 휴식과 지혜)</option>
-                            </select>
-                        </div>
-                    </div>
-
+                    <!-- 입력 모드 전환 (텍스트 / 사진) -->
                     <div class="flex gap-2">
-                        <input id="loc-custom-name" type="text" placeholder="직접 장소명 입력 (예: 여의도 한강공원, 북한산, 강남역)"
-                            class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800" />
-                        <button id="btn-analyze-location" type="button" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shrink-0">
-                            기운 판독
-                        </button>
-                    </div>
-
-                    <div id="gps-status-bar" class="hidden text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70 flex items-center justify-between">
-                        <span id="gps-coord-text">위도/경도 확인 중...</span>
-                        <span class="text-emerald-600 font-bold">GPS 연결됨</span>
-                    </div>
-                </div>
-
-                <!-- 위치 판독 결과 카드 -->
-                <div id="location-result-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden">
-                    <div id="loc-verdict-header" class="p-4 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div id="loc-verdict-icon" class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-lg font-black shadow-sm">
-                                水
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="loc-verdict-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">개운(開運) 명당</span>
-                                    <span id="loc-score-text" class="text-xs font-extrabold text-blue-900">92점</span>
-                                </div>
-                                <h3 id="loc-result-title" class="text-base font-extrabold text-slate-900 mt-1">북쪽 수변 공간 (한강 · 호수)</h3>
-                            </div>
+                        <div class="relative flex-1">
+                            <input id="food-input" type="text" placeholder="예: 고등어구이, 수정과, 고사리나물, 고추냉이..." class="w-full bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition pr-9" />
+                            <button id="clear-food-input" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
                         </div>
+                        <label for="food-photo-input" class="cursor-pointer bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 flex items-center justify-center text-slate-700 border border-slate-200" title="음식 사진 첨부">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </label>
+                        <input id="food-photo-input" type="file" accept="image/*" class="hidden" />
                     </div>
 
-                    <div class="p-4 space-y-3.5">
-                        <p id="loc-analysis-desc" class="text-xs text-slate-700 leading-relaxed"></p>
-                        <div id="loc-element-bars" class="space-y-2"></div>
-                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-1">
-                            <span class="text-xs font-extrabold text-slate-800">🧭 추천 행동 & 개운 처방</span>
-                            <p id="loc-action-tip" class="text-xs text-slate-600 leading-relaxed"></p>
-                        </div>
+                    <!-- 사진 미리보기 영역 -->
+                    <div id="photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
+                        <img id="photo-preview-img" src="" alt="음식 사진 미리보기" class="w-full h-44 object-cover" />
+                        <button id="remove-photo-btn" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full hover:bg-black transition">사진 삭제 ✕</button>
                     </div>
-                </div>
-            </section>
 
-            <!-- ==========================================
-                 TAB 3: 내 만세력 (진태양시 보정 사주원국 + 대운/세운/월운)
-            =========================================== -->
-            <section id="tab-manseryeok" class="tab-panel hidden space-y-4">
-                <!-- 프로필 요약 및 편집 버튼 -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 id="ms-profile-name" class="text-base font-extrabold text-slate-900">나 (본인)</h2>
-                            <span id="ms-gender-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">여성 · 양력</span>
-                        </div>
-                        <p id="ms-birth-summary" class="text-xs text-slate-500 mt-0.5">1992년 5월 14일 14:30 · 서울 출생</p>
+                    <!-- 빠른 추천 식단 칩 -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">소곱창전골</button>
+                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">고등어구이·배춧국</button>
+                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">수정과·곶감호두말이</button>
+                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">고사리나물·흑미밥</button>
                     </div>
-                    <button id="btn-edit-current-profile" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">
-                        정보 수정
+
+                    <button id="analyze-food-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <span>✨</span> 내 사주와 음식 오행 궁합 판독하기
                     </button>
                 </div>
 
-                <!-- 진태양시 보정 안내 배지 -->
-                <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-emerald-400">천문 진태양시(眞太陽時) 자동 보정 적용됨</span>
-                        <span id="ms-solar-offset" class="text-[11px] font-mono text-slate-300">-32분 보정</span>
-                    </div>
-                    <p id="ms-solar-detail" class="text-xs text-slate-300 leading-relaxed">
-                        표준시 14:30 → 진태양시 13:58 (미시 未時 적용 · 동경 135° 시차 및 균시차 반영)
-                    </p>
-                </div>
-
-                <!-- 사주 팔자 원국표 (시주 · 일주 · 월주 · 년주) -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-800">사주 원국 (四柱八字)</span>
-                        <span id="ms-daymaster-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200/60">일간: 병화(丙火)</span>
-                    </div>
-
-                    <div id="saju-pillars-grid" class="grid grid-cols-4 gap-2 text-center"></div>
-                </div>
-
-                <!-- 원국 오행 분포 & 용신/희신/기신 분석 -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                    <span class="text-xs font-extrabold text-slate-800">오행 세력 분포 및 보완 처방</span>
-                    <div id="ms-element-bars" class="space-y-2"></div>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <div class="bg-blue-50/80 border border-blue-200/70 rounded-xl p-2.5">
-                            <span class="text-[10px] font-bold text-blue-600 block">가장 필요한 기운 (용신)</span>
-                            <span id="ms-yongsin-text" class="text-sm font-extrabold text-blue-950 mt-0.5 block">수(水) · 금(金)</span>
+                <!-- 음식 판독 결과 카드 -->
+                <div id="food-result-card" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="food-result-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">최적의 보완 식단</span>
+                            <h3 id="food-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">분석된 음식명</h3>
                         </div>
-                        <div class="bg-rose-50/80 border border-rose-200/70 rounded-xl p-2.5">
-                            <span class="text-[10px] font-bold text-rose-600 block">절제할 과다 기운 (기신)</span>
-                            <span id="ms-gisin-text" class="text-sm font-extrabold text-rose-950 mt-0.5 block">화(火) · 조토(燥土)</span>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 block">오행 조화 지수</span>
+                            <span id="food-harmony-score" class="text-2xl font-black text-indigo-600">92점</span>
                         </div>
                     </div>
-                </div>
 
-                <!-- 실시간 운의 흐름: 대운 · 세운 · 월운 -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-800">현재 운의 흐름 (대운 · 세운 · 월운)</span>
-                        <span class="text-[10px] font-bold text-slate-400">절기 기준 실시간</span>
+                    <!-- 5행 비율 막대 -->
+                    <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex justify-between text-[11px] font-bold text-gray-600">
+                            <span>식재료 오행(五行) 기운 분포</span>
+                            <span id="food-dominant-element" class="text-indigo-600">주축: 화(火)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="food-ratio-bar"></div>
+                        <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="food-ratio-labels"></div>
                     </div>
-                    <div id="ms-luck-cycles" class="grid grid-cols-3 gap-2 text-center"></div>
+
+                    <!-- 상세 풀이 & 조화 팁 -->
+                    <div class="space-y-2.5 text-xs leading-relaxed">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
+                            <p class="font-bold text-indigo-900 mb-1">📜 기미론 · 만세력 맞춤 풀이</p>
+                            <p id="food-analysis-desc" class="text-gray-700"></p>
+                        </div>
+                        <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3.5">
+                            <p class="font-bold text-amber-900 mb-1">💡 함께 곁들이면 좋은 균형 식재료</p>
+                            <p id="food-pairing-tip" class="text-gray-700"></p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-        </main>
-
-        <!-- ==========================================
-             프로필 선택 & 사주 등록/수정 모달
-        =========================================== -->
-        <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="w-full max-w-[460px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-base font-extrabold text-slate-900">프로필 전환 및 사주 관리</h3>
-                    <button id="btn-close-profile-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
-                </div>
-
-                <div class="p-5 overflow-y-auto space-y-4">
-                    <!-- 저장된 프로필 목록 -->
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold text-slate-500">등록된 프로필 (클릭하여 전환)</span>
-                        <div id="modal-profile-list" class="space-y-2"></div>
+            <!-- [B] 내 위치·공간 기운 판독 섹션 -->
+            <section id="section-location" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-gray-900">현재 위치 & 공간 오행 판독</h2>
+                        <span class="text-[11px] text-indigo-600 font-semibold">방위 · 지형 · 시간 기운</span>
                     </div>
 
-                    <!-- 새 프로필 추가 / 수정 폼 -->
-                    <form id="profile-form" class="pt-3 border-t border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span id="profile-form-title" class="text-xs font-extrabold text-slate-800">+ 새 프로필 등록</span>
-                            <button id="btn-reset-form" type="button" class="hidden text-[11px] font-bold text-slate-400 hover:text-slate-600">새로 입력</button>
-                        </div>
-                        <input type="hidden" id="form-profile-id" value="" />
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">이름 / 호칭</label>
-                                <input id="form-name" type="text" required placeholder="예: 어머니, 배우자"
-                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900" />
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">성별</label>
-                                <select id="form-gender" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900">
-                                    <option value="female">여성 (坤命)</option>
-                                    <option value="male">남성 (乾命)</option>
-                                </select>
-                            </div>
+                    <div class="space-y-2.5">
+                        <div class="flex gap-2">
+                            <input id="location-input" type="text" placeholder="예: 서울 강남구, 한강공원, 해운대, 북한산..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
+                            <button id="gps-detect-btn" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
+                                <span>📍</span> GPS
+                            </button>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">생년월일 (양력)</label>
-                                <input id="form-birth-date" type="date" required value="1992-05-14"
-                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900" />
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">출생 시간</label>
-                                <input id="form-birth-time" type="time" required value="14:30"
-                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900" />
-                            </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" class="loc-env-chip border border-indigo-500 bg-indigo-50 text-indigo-700 text-[11px] font-bold py-2 rounded-xl transition" data-env="city">🏙️ 도심·빌딩</button>
+                            <button type="button" class="loc-env-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-2 rounded-xl transition" data-env="nature">🌲 산·공원·숲</button>
+                            <button type="button" class="loc-env-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-2 rounded-xl transition" data-env="water">🌊 강·바다·호수</button>
                         </div>
+                    </div>
 
+                    <button id="analyze-location-btn" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>🧭</span> 현재 공간과 내 사주 기운 조화 보기
+                    </button>
+                </div>
+
+                <!-- 위치 판독 결과 카드 -->
+                <div id="location-result-card" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-start justify-between">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">출생 도시 (경도 진태양시 보정)</label>
-                            <select id="form-city" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900">
-                                <option value="126.978">서울 / 수도권 (동경 127.0° · -32분)</option>
-                                <option value="129.075">부산 / 울산 / 경남 (동경 129.1° · -24분)</option>
-                                <option value="128.601">대구 / 경북 (동경 128.6° · -26분)</option>
-                                <option value="127.384">대전 / 충청 (동경 127.4° · -30분)</option>
-                                <option value="126.851">광주 / 전라 (동경 126.9° · -33분)</option>
-                                <option value="126.531">제주 (동경 126.5° · -34분)</option>
+                            <span id="loc-direction-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">방위 · 지형 분석</span>
+                            <h3 id="loc-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">위치 분석 결과</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 block">공간 조화도</span>
+                            <span id="loc-harmony-score" class="text-2xl font-black text-emerald-600">88점</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex justify-between text-[11px] font-bold text-gray-600">
+                            <span>공간의 오행(五行) 에너지 분포</span>
+                            <span id="loc-dominant-element" class="text-emerald-600">주축: 수(水)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="loc-ratio-bar"></div>
+                        <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="loc-ratio-labels"></div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs leading-relaxed space-y-2">
+                        <p class="font-bold text-slate-900">🧭 풍수 · 방위 기운 해석</p>
+                        <p id="loc-analysis-desc" class="text-gray-700"></p>
+                        <p id="loc-action-tip" class="text-indigo-700 font-semibold pt-1"></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 4. 사주 프로필 설정 모달 -->
+        <div id="profile-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-gray-900">내 사주 명식 설정</h3>
+                        <p class="text-[11px] text-gray-500">출생시 진태양시 보정이 자동 적용됩니다</p>
+                    </div>
+                    <button id="close-profile-btn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-800">✕</button>
+                </div>
+
+                <!-- 저장된 프로필 빠른 선택 -->
+                <div id="saved-profiles-section" class="space-y-1.5">
+                    <span class="text-[11px] font-bold text-gray-500">저장된 프로필 전환</span>
+                    <div id="saved-profiles-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">이름 / 별칭</label>
+                        <input id="prof-name" type="text" placeholder="예: 홍길동" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">생년월일 (양력)</label>
+                            <input id="prof-date" type="date" value="1990-05-15" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">출생 시간</label>
+                            <input id="prof-time" type="time" value="10:30" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">성별</label>
+                            <select id="prof-gender" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500">
+                                <option value="M">남성</option>
+                                <option value="F">여성</option>
                             </select>
                         </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">출생 지역 (경도 보정)</label>
+                            <select id="prof-city" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500">
+                                <option value="-32">서울·경기 (-32분)</option>
+                                <option value="-33">인천·충남 (-33분)</option>
+                                <option value="-30">대전·충북·전북 (-30분)</option>
+                                <option value="-32">광주·전남 (-32분)</option>
+                                <option value="-26">대구·경북 (-26분)</option>
+                                <option value="-24">부산·울산·경남 (-24분)</option>
+                                <option value="-28">강원·춘천 (-28분)</option>
+                                <option value="-34">제주 (-34분)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
 
-                        <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-xl shadow transition">
-                            저장하고 만세력 계산하기
-                        </button>
-                    </form>
+                <div class="flex gap-2 pt-2">
+                    <button id="save-profile-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 rounded-2xl transition">저장 및 만세력 적용</button>
                 </div>
             </div>
         </div>
 
-        <!-- 토스트 알림 메시지 -->
-        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
-            알림 메시지
-        </div>
-
+        <!-- 토스트 알림 메시지 박스 -->
+        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity"></div>
     </div>
 
     <script>
-        /* =====================================================================
-           1. 오행 메타데이터 및 천간·지지 정밀 만세력 엔진
-        ===================================================================== */
-        const ELEMENTS = {
-            wood:  { key: 'wood',  name: '목', hanja: '木', label: '목(木)', color: '#16A34A', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', bar: 'bg-emerald-500' },
-            fire:  { key: 'fire',  name: '화', hanja: '火', label: '화(火)', color: '#DC2626', bg: 'bg-red-50',     text: 'text-red-700',     border: 'border-red-200',     bar: 'bg-red-500' },
-            earth: { key: 'earth', name: '토', hanja: '土', label: '토(土)', color: '#D97706', bg: 'bg-amber-50',   text: 'text-amber-700',   border: 'border-amber-200',   bar: 'bg-amber-500' },
-            metal: { key: 'metal', name: '금', hanja: '金', label: '금(金)', color: '#475569', bg: 'bg-slate-100',  text: 'text-slate-700',   border: 'border-slate-300',   bar: 'bg-slate-600' },
-            water: { key: 'water', name: '수', hanja: '水', label: '수(水)', color: '#2563EB', bg: 'bg-blue-50',    text: 'text-blue-700',    border: 'border-blue-200',    bar: 'bg-blue-600' }
+        // ==========================================
+        // 1. 오행 상수 & 식재료 데이터베이스 (사용자 지정 맞춤형)
+        // ==========================================
+        const OHAENG_META = {
+            wood:  { key: 'wood',  name: '목(木)', short: '목', color: '#10B981', bg: 'bg-emerald-500', text: 'text-emerald-600', lightBg: 'bg-emerald-50' },
+            fire:  { key: 'fire',  name: '화(火)', short: '화', color: '#F43F5E', bg: 'bg-rose-500',    text: 'text-rose-600',    lightBg: 'bg-rose-50' },
+            earth: { key: 'earth', name: '토(土)', short: '토', color: '#F59E0B', bg: 'bg-amber-500',   text: 'text-amber-600',   lightBg: 'bg-amber-50' },
+            metal: { key: 'metal', name: '금(金)', short: '금', color: '#64748B', bg: 'bg-slate-500',   text: 'text-slate-600',   lightBg: 'bg-slate-100' },
+            water: { key: 'water', name: '수(水)', short: '수', color: '#3B82F6', bg: 'bg-blue-500',    text: 'text-blue-600',    lightBg: 'bg-blue-50' }
         };
 
-        const STEMS = [
-            { ko: '갑', hanja: '甲', el: 'wood',  yy: '+' },
-            { ko: '을', hanja: '乙', el: 'wood',  yy: '-' },
-            { ko: '병', hanja: '丙', el: 'fire',  yy: '+' },
-            { ko: '정', hanja: '丁', el: 'fire',  yy: '-' },
-            { ko: '무', hanja: '戊', el: 'earth', yy: '+' },
-            { ko: '기', hanja: '己', el: 'earth', yy: '-' },
-            { ko: '경', hanja: '庚', el: 'metal', yy: '+' },
-            { ko: '신', hanja: '辛', el: 'metal', yy: '-' },
-            { ko: '임', hanja: '壬', el: 'water', yy: '+' },
-            { ko: '계', hanja: '癸', el: 'water', yy: '-' }
-        ];
-
-        const BRANCHES = [
-            { ko: '자', hanja: '子', el: 'water', hidden: ['water'] },
-            { ko: '축', hanja: '丑', el: 'earth', hidden: ['earth', 'water', 'metal'] },
-            { ko: '인', hanja: '寅', el: 'wood',  hidden: ['wood', 'fire', 'earth'] },
-            { ko: '묘', hanja: '卯', el: 'wood',  hidden: ['wood'] },
-            { ko: '진', hanja: '辰', el: 'earth', hidden: ['earth', 'wood', 'water'] },
-            { ko: '사', hanja: '巳', el: 'fire',  hidden: ['fire', 'earth', 'metal'] },
-            { ko: '오', hanja: '午', el: 'fire',  hidden: ['fire', 'earth'] },
-            { ko: '미', hanja: '未', el: 'earth', hidden: ['earth', 'fire', 'wood'] },
-            { ko: '신', hanja: '申', el: 'metal', hidden: ['metal', 'water', 'earth'] },
-            { ko: '유', hanja: '酉', el: 'metal', hidden: ['metal'] },
-            { ko: '술', hanja: '戌', el: 'earth', hidden: ['earth', 'metal', 'fire'] },
-            { ko: '해', hanja: '亥', el: 'water', hidden: ['water', 'wood'] }
-        ];
-
-        function calcEquationOfTime(dayOfYear) {
-            const B = (2 * Math.PI * (dayOfYear - 81)) / 364;
-            return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-        }
-
-        function computeSaju(birthDateStr, birthTimeStr, longitude = 126.978, gender = 'female') {
-            const [y, m, d] = birthDateStr.split('-').map(Number);
-            const [hh, mm] = birthTimeStr.split(':').map(Number);
-
-            const startOfYear = new Date(y, 0, 0);
-            const currentDt = new Date(y, m - 1, d);
-            const dayOfYear = Math.floor((currentDt - startOfYear) / (1000 * 60 * 60 * 24));
-
-            const lonDiffMin = (longitude - 135.0) * 4;
-            const eotMin = calcEquationOfTime(dayOfYear);
-            const totalOffsetMin = Math.round(lonDiffMin + eotMin);
-
-            let totalMinutes = hh * 60 + mm + totalOffsetMin;
-            let dayShift = 0;
-            if (totalMinutes < 0) {
-                totalMinutes += 1440;
-                dayShift = -1;
-            } else if (totalMinutes >= 1440) {
-                totalMinutes -= 1440;
-                dayShift = 1;
-            }
-            const trueHour = Math.floor(totalMinutes / 60);
-            const trueMin = totalMinutes % 60;
-
-            const adjDate = new Date(y, m - 1, d + dayShift);
-            const ay = adjDate.getFullYear();
-            const am = adjDate.getMonth() + 1;
-            const ad = adjDate.getDate();
-
-            const solarYear = (am < 2 || (am === 2 && ad < 4)) ? ay - 1 : ay;
-            const yearStemIdx = ((solarYear - 4) % 10 + 10) % 10;
-            const yearBranchIdx = ((solarYear - 4) % 12 + 12) % 12;
-
-            const solarMonthStarts = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
-            let sMonth = am - 1;
-            if (ad < solarMonthStarts[am - 1]) {
-                sMonth = (sMonth + 11) % 12;
-            }
-            const monthBranchIdx = (sMonth + 1) % 12;
-            const monthOffsetFromYin = (monthBranchIdx + 10) % 12;
-            const monthStemStart = ((yearStemIdx % 5) * 2 + 2) % 10;
-            const monthStemIdx = (monthStemStart + monthOffsetFromYin) % 10;
-
-            const baseUtc = Date.UTC(2000, 0, 1);
-            const targetUtc = Date.UTC(ay, am - 1, ad);
-            const diffDays = Math.floor((targetUtc - baseUtc) / 86400000);
-            const effectiveDiffDays = (trueHour === 23) ? diffDays + 1 : diffDays;
-            const dayStemIdx = ((4 + effectiveDiffDays) % 10 + 10) % 10;
-            const dayBranchIdx = ((6 + effectiveDiffDays) % 12 + 12) % 12;
-
-            const hourBranchIdx = Math.floor(((trueHour + 1) % 24) / 2);
-            const hourStemStart = ((dayStemIdx % 5) * 2) % 10;
-            const hourStemIdx = (hourStemStart + hourBranchIdx) % 10;
-
-            const pillars = {
-                hour: { title: '시주(時)', stem: STEMS[hourStemIdx], branch: BRANCHES[hourBranchIdx] },
-                day:  { title: '일주(日)', stem: STEMS[dayStemIdx],  branch: BRANCHES[dayBranchIdx] },
-                month:{ title: '월주(月)', stem: STEMS[monthStemIdx],branch: BRANCHES[monthBranchIdx] },
-                year: { title: '년주(年)', stem: STEMS[yearStemIdx], branch: BRANCHES[yearBranchIdx] }
-            };
-
-            const scores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-            Object.entries(pillars).forEach(([key, p]) => {
-                const stemWeight = (key === 'day') ? 16 : 12;
-                const branchWeight = (key === 'month') ? 26 : 14;
-                scores[p.stem.el] += stemWeight;
-                scores[p.branch.el] += branchWeight;
-                p.branch.hidden.forEach((hEl, idx) => {
-                    scores[hEl] += (idx === 0 ? 4 : 2);
-                });
-            });
-
-            const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
-            const ratios = {};
-            Object.keys(scores).forEach(k => {
-                ratios[k] = Math.round((scores[k] / totalScore) * 100);
-            });
-
-            const sortedAsc = Object.entries(ratios).sort((a, b) => a[1] - b[1]);
-            const needEl = sortedAsc[0][0];
-            const subNeedEl = sortedAsc[1][0];
-            const excessEl = sortedAsc[sortedAsc.length - 1][0];
-            const subExcessEl = sortedAsc[sortedAsc.length - 2][0];
-
-            const now = new Date();
-            const currentAge = now.getFullYear() - y + 1;
-            const isForward = (gender === 'male' && pillars.year.stem.yy === '+') ||
-                              (gender === 'female' && pillars.year.stem.yy === '-');
-            const daeunStartAge = 4;
-            const daeunStep = Math.max(1, Math.floor((currentAge - daeunStartAge) / 10) + 1);
-            const dir = isForward ? 1 : -1;
-            const daeunStem = STEMS[((monthStemIdx + dir * daeunStep) % 10 + 10) % 10];
-            const daeunBranch = BRANCHES[((monthBranchIdx + dir * daeunStep) % 12 + 12) % 12];
-
-            const curY = now.getFullYear();
-            const curM = now.getMonth() + 1;
-            const curD = now.getDate();
-            const seunStem = STEMS[((curY - 4) % 10 + 10) % 10];
-            const seunBranch = BRANCHES[((curY - 4) % 12 + 12) % 12];
-
-            let curSMonth = curM - 1;
-            if (curD < solarMonthStarts[curM - 1]) curSMonth = (curSMonth + 11) % 12;
-            const wolunBranchIdx = (curSMonth + 1) % 12;
-            const wolunStemStart = ((((curY - 4) % 10 + 10) % 10) % 5 * 2 + 2) % 10;
-            const wolunStem = STEMS[(wolunStemStart + ((wolunBranchIdx + 10) % 12)) % 10];
-            const wolunBranch = BRANCHES[wolunBranchIdx];
-
-            return {
-                trueTimeStr: `${String(trueHour).padStart(2, '0')}:${String(trueMin).padStart(2, '0')}`,
-                totalOffsetMin,
-                pillars,
-                ratios,
-                needEl,
-                subNeedEl,
-                excessEl,
-                subExcessEl,
-                luck: {
-                    daeun: { label: '현재 대운', stem: daeunStem, branch: daeunBranch, sub: `${daeunStep * 10 - 6}~${daeunStep * 10 + 3}세` },
-                    seun:  { label: `${curY} 세운`, stem: seunStem, branch: seunBranch, sub: '올해의 기운' },
-                    wolun: { label: `${curM}월 월운`, stem: wolunStem, branch: wolunBranch, sub: '이달의 기운' }
-                }
-            };
-        }
-
-        /* =====================================================================
-           2. 『황제내경』 · 『동의보감』 본초 & 오색(五色) 기미론 데이터베이스
-        ===================================================================== */
         const INGREDIENT_TOKENS = [
-            { kw: ['우동', '칼국수', '국수', '수제비', '파스타', '스파게티', '소면', '중면', '밀가루', '빵', '식빵', '보리', '보리밥', '보리차', '호밀', '귀리'], ratios: { wood: 55, fire: 5, earth: 20, metal: 0, water: 20 }, note: '밀·보리 면류(오곡 맥 麥 · 동방 목)' },
-            { kw: ['라면', '짬뽕', '짜장면', '비빔국수', '쫄면'], ratios: { wood: 45, fire: 30, earth: 15, metal: 0, water: 10 }, note: '밀가루 면(목) + 매운·화기 양념(화)' },
-            { kw: ['닭', '닭고기', '닭갈비', '삼계탕', '백숙', '치킨', '닭가슴살'], ratios: { wood: 55, fire: 25, earth: 15, metal: 0, water: 5 }, note: '닭고기(황제내경 오축 · 동방 목)' },
-            { kw: ['달걀', '계란', '계란말이', '계란찜', '삶은달걀', '구운달걀', '계란후라이', '수란'], ratios: { wood: 10, fire: 0, earth: 25, metal: 50, water: 15 }, note: '달걀·계란(흰자·수렴 결실 · 금 오행)' },
-            { kw: ['오리', '오리고기', '오리훈제', '오리탕', '오리주물럭', '꿩'], ratios: { wood: 20, fire: 55, earth: 15, metal: 0, water: 10 }, note: '오리·조류(우충 주작 · 남방 화)' },
-            { kw: ['양고기', '양꼬치', '염소고기', '흑염소'], ratios: { wood: 10, fire: 65, earth: 20, metal: 0, water: 5 }, note: '양고기(황제내경 오축 · 남방 화)' },
-            { kw: ['소고기', '한우', '불고기', '갈비', '스테이크', '육회', '사골', '곰탕', '설렁탕'], ratios: { wood: 5, fire: 15, earth: 65, metal: 5, water: 10 }, note: '소고기(황제내경 오축 · 중앙 토)' },
-            { kw: ['말고기', '마육'], ratios: { wood: 0, fire: 25, earth: 15, metal: 55, water: 5 }, note: '말고기(황제내경 오축 · 서방 금)' },
-            { kw: ['돼지고기', '삼겹살', '목살', '제육', '보쌈', '족발', '돈까스', '햄', '베이컨'], ratios: { wood: 5, fire: 10, earth: 15, metal: 5, water: 65 }, note: '돼지고기(황제내경 오축 · 북방 수)' },
-            { kw: ['팥', '팥죽', '팥밥', '단팥', '적소두'], ratios: { wood: 0, fire: 50, earth: 25, metal: 0, water: 25 }, note: '팥·적소두(적색 심지곡 · 화 오행)' },
-            { kw: ['표고버섯', '표고', '송이버섯', '느타리버섯', '팽이버섯', '새송이버섯', '버섯'], ratios: { wood: 15, fire: 0, earth: 25, metal: 50, water: 10 }, note: '표고·버섯류(수렴·폐기 보강 · 금 오행)' },
-            { kw: ['조개', '백합조개', '백합', '바지락', '동죽', '키조개', '맛조개', '피조개', '개조개', '재첩', '굴', '전복', '홍합', '가리비', '꼬막', '모시조개', '소라', '패류'], ratios: { wood: 0, fire: 0, earth: 15, metal: 55, water: 30 }, note: '조개·패류(모려 수렴 · 금 오행)' },
-            { kw: ['고등어', '꽁치', '삼치', '갈치', '청어', '전어'], ratios: { wood: 5, fire: 10, earth: 5, metal: 45, water: 35 }, note: '등푸른생선(성미 금·수 조화)' },
-            { kw: ['붕어', '잉어', '미꾸라지', '추어탕', '메기', '장어'], ratios: { wood: 5, fire: 10, earth: 55, metal: 0, water: 30 }, note: '민물 보비위 어류(감미 토·수)' },
-            { kw: ['연어', '광어', '우럭', '참치', '회', '초밥', '새우', '꽃게', '오징어', '낙지', '문어', '해물', '미역', '다시마', '김'], ratios: { wood: 10, fire: 0, earth: 10, metal: 15, water: 65 }, note: '바다 어패류·해조류(함미 수)' },
-            { kw: ['수박', '수박화채', '수박주스'], ratios: { wood: 15, fire: 20, earth: 0, metal: 0, water: 65 }, note: '수박(한량 진액 보충 · 수 오행)' },
-            { kw: ['옥수수', '둥글레', '둥굴레', '복령', '백복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '수삼', '생지황', '지황', '취나물', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'], ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 }, note: '옥수수·둥글레·복령·영지·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이(화 오행)' },
+            // 금(金) 오행 그룹 (쌀, 달걀, 배추, 말고기, 매운 향신채·근채류, 고등어 등 등푸른생선, 조개류·표고버섯)
+            { kw: ['고추냉이', '와사비', '겨자', '후추', '달래', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '연근', '파', '대파', '쪽파', '마늘', '양파', '생강', '생강차', '계피'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '고추냉이·와사비·겨자·후추·달래·박하·수정과·매운 근채·향신채(신미 입폐 · 금 오행)' },
+            { kw: ['말고기', '마육'], ratios: { wood: 0, fire: 25, earth: 15, metal: 55, water: 5 }, note: '말고기(오축 중 금축 · 금 오행)' },
+            { kw: ['배추', '알배추', '봄동', '배춧국', '백김치'], ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 }, note: '배추·흰 줄기·가을 수렴 작물(백색 입폐 · 금 오행)' },
+            { kw: ['달걀', '계란', '계란말이', '계란찜', '삶은달걀', '계란후라이'], ratios: { wood: 10, fire: 0, earth: 25, metal: 50, water: 15 }, note: '달걀·계란(흰자 백색·수렴 영양 · 금 오행)' },
+            { kw: ['쌀', '쌀밥', '백미', '현미', '누룽지', '떡', '가래떡', '국수', '빵', '밀가루', '귀리', '오트밀'], ratios: { wood: 10, fire: 0, earth: 30, metal: 50, water: 10 }, note: '쌀·곡물(오곡 중 금곡 · 금 오행)' },
+            { kw: ['고등어', '고등어구이', '꽁치', '삼치', '청어', '전어', '등푸른생선'], ratios: { wood: 10, fire: 10, earth: 0, metal: 45, water: 35 }, note: '고등어 등 등푸른생선(신성 기운 입폐 · 금 오행)' },
+            { kw: ['백합', '백합조개', '조개', '바지락', '모시조개', '가리비', '전복', '굴', '홍합', '소라', '표고버섯', '버섯', '느타리버섯', '팽이버섯', '새송이버섯'], ratios: { wood: 10, fire: 0, earth: 15, metal: 50, water: 25 }, note: '조개류·표고버섯(단단한 껍질·향기 수렴 · 금 오행)' },
+
+            // 토(土) 오행 그룹 (소고기·곱창, 감자·고구마, 노란콩·두부, 호박·참외, 곶감·단감, 탱자·후박·찹쌀·보리싹·시금치·당근·양배추·토끼)
+            { kw: ['소곱창', '곱창', '대창', '막창', '양', '소고기', '한우', '불고기', '갈비', '사골', '설렁탕', '곰탕', '육회'], ratios: { wood: 5, fire: 15, earth: 65, metal: 10, water: 5 }, note: '소고기·곱창(오축 중 중앙 토축 · 비위 보강 · 토 오행)' },
+            { kw: ['곶감', '단감', '감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '찹쌀떡', '보리싹', '새싹보리', '시금치', '시금치나물', '홍당무', '당근', '양배추', '토끼', '토끼고기', '무화과'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '곶감·단감·탱자·후박·찹쌀·보리싹·시금치·당근·양배추·토끼(토 오행)' },
+            { kw: ['감자', '고구마', '마', '산약', '토란', '연자육', '밤', '단호박', '호박', '참외', '멜론', '바나나', '망고'], ratios: { wood: 10, fire: 5, earth: 65, metal: 10, water: 10 }, note: '감자·고구마·단호박·황색 과채(감미 입비 · 토 오행)' },
+            { kw: ['두부', '순두부', '콩비지', '노란콩', '백태', '대두', '된장', '청국장', '콩국수'], ratios: { wood: 15, fire: 0, earth: 55, metal: 10, water: 20 }, note: '노란콩·두부·된장(중앙 황색 곡숙 · 토 오행)' },
+            { kw: ['장어', '민물장어', '미꾸라지', '추어탕', '붕어', '잉어', '메기'], ratios: { wood: 15, fire: 15, earth: 55, metal: 0, water: 15 }, note: '민물고기·장어(토기 보양 · 토 오행)' },
+
+            // 화(火) 오행 그룹 (고사리, 술, 옥수수·둥글레·복령·영지·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리, 양고기, 붉은 과채·고추·커피)
+            { kw: ['고사리', '고사리나물', '술', '소주', '맥주', '막걸리', '와인', '청주', '전통주', '위스키', '옥수수', '둥글레', '둥굴레', '복령', '백복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '수삼', '생지황', '지황', '취나물', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'], ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 }, note: '고사리·술·옥수수·둥글레·복령·영지·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리(화 오행)' },
+            { kw: ['양고기', '양꼬치', '염소고기', '흑염소'], ratios: { wood: 10, fire: 65, earth: 20, metal: 5, water: 0 }, note: '양고기·염소(오축 중 화축 · 양기 보충 · 화 오행)' },
+            { kw: ['고추', '청양고추', '고춧가루', '고추장', '떡볶이', '김치', '배추김치', '제육볶음', '닭갈비', '매운탕', '짬뽕', '마라탕'], ratios: { wood: 10, fire: 60, earth: 15, metal: 10, water: 5 }, note: '고추·매운 양념 요리(화기 발산 · 화 오행)' },
+            { kw: ['토마토', '방울토마토', '복숭아', '천도복숭아', '자몽', '석류', '체리', '팥', '팥죽', '수수', '아메리카노', '커피', '에스프레소', '녹차', '홍차', '쑥', '씀바귀', '치커리', '상추'], ratios: { wood: 15, fire: 60, earth: 15, metal: 0, water: 10 }, note: '복숭아·토마토·팥·고미 채소·차류(고미 입심 · 화 오행)' },
+
+            // 수(水) 오행 그룹 (상어·고래, 돼지고기, 일반 생선·해산물, 간장·소금·수박, 검은콩, 검은깨·메밀·흑미·젓갈류·가지·대추·파래)
+            { kw: ['상어', '돔배기', '고래', '고래고기'], ratios: { wood: 5, fire: 0, earth: 10, metal: 15, water: 70 }, note: '상어·고래(수충 함미 입신 · 수 오행)' },
+            { kw: ['돼지고기', '삼겹살', '목살', '항정살', '보쌈', '족발', '돈까스', '수육', '돼지갈비', '순대'], ratios: { wood: 5, fire: 10, earth: 15, metal: 5, water: 65 }, note: '돼지고기(오축 중 북방 수축 · 음액 보충 · 수 오행)' },
+            { kw: ['검은콩', '서리태', '흑태', '콩자반', '검은콩두유'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은콩·서리태(흑색 입신 · 수 오행)' },
             { kw: ['검은깨', '흑임자', '흑임자죽', '메밀', '메밀국수', '메밀소바', '메밀묵', '막국수', '냉면', '흑미', '흑미밥', '젓갈', '새우젓', '명란젓', '오징어젓', '창란젓', '낙지젓', '어리굴젓', '갈치속젓', '가지', '가지나물', '대추', '대추차', '파래', '파래무침'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은깨·메밀·흑미·젓갈류·가지·대추·파래(흑색·함미 입신 · 수 오행)' },
-            { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
-            { kw: ['파인애플', '딸기', '호두', '보이차', '모과', '매실', '레몬', '유자', '귤', '오렌지', '자두', '식초', '초무침', '신김치', '사과'], ratios: { wood: 55, fire: 15, earth: 15, metal: 5, water: 10 }, note: '파인애플·딸기·호두·보이차·산미 과일(산입간 생발 · 목 오행)' },
-            { kw: ['복숭아', '살구', '토마토', '고추', '고춧가루', '마라', '떡볶이', '김치찌개', '카레', '커피', '아메리카노', '쑥', '더덕', '씀바귀'], ratios: { wood: 10, fire: 60, earth: 15, metal: 5, water: 10 }, note: '적색·고미·신열 식재료(화)' },
-            { kw: ['곶감', '단감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '홍당무', '당근', '양배추', '토끼', '토끼고기'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '곶감·단감·탱자·후박·찹쌀·보리싹·시금치·홍당무·양배추·토끼(건비위·토 오행)' },
-            { kw: ['무화과', '연근', '산약', '밤', '은행', '잣', '아몬드', '땅콩'], ratios: { wood: 10, fire: 5, earth: 45, metal: 25, water: 15 }, note: '건비·윤폐 견과 및 뿌리(토·금)' },
-            { kw: ['배추', '알배추', '봄동', '배춧국', '백김치'], ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 }, note: '배추·알배추(백색 속·가을 수렴 · 금 오행)' },
-            { kw: ['고추냉이', '달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강', '겨자', '와사비'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '고추냉이·달래·후추·와사비·겨자·박하·수정과·매운맛 윤폐 본초(신입폐 금)' },
-            { kw: ['부추', '미나리', '깻잎', '상추', '브로콜리', '오이', '청경채', '나물', '비빔밥', '샐러드', '녹차'], ratios: { wood: 65, fire: 5, earth: 15, metal: 5, water: 10 }, note: '청색 엽채류(오채 목)' },
-            { kw: ['수수', '기장', '찰수수'], ratios: { wood: 10, fire: 55, earth: 25, metal: 0, water: 10 }, note: '기장·수수(오곡 서 黍 · 남방 화)' },
-            { kw: ['쌀', '현미', '백미', '밥', '누룽지', '떡', '가래떡', '송편'], ratios: { wood: 5, fire: 0, earth: 30, metal: 50, water: 15 }, note: '쌀·현미(오곡 도 稻 · 서방 금)' },
-            { kw: ['완두콩', '완두', '청태', '풋콩', '강낭콩', '그린빈'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '완두콩·청태(청색 입간 · 목 오행)' },
-            { kw: ['검은콩', '서리태', '흑태', '약콩', '쥐눈이콩', '검정콩'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은콩·서리태(흑색 입신 · 수 오행)' },
-            { kw: ['노란콩', '백태', '메주콩', '대두', '두부', '순두부', '콩비지', '두유', '된장', '청국장', '콩나물', '콩'], ratios: { wood: 10, fire: 0, earth: 55, metal: 5, water: 30 }, note: '노란콩·백태·두부(황색 입비 · 토 오행)' },
-            { kw: ['차조', '좁쌀', '메조', '조밥', '감자', '고구마', '호박', '단호박', '애호박', '마', '토란'], ratios: { wood: 5, fire: 5, earth: 65, metal: 5, water: 20 }, note: '좁쌀·구황작물(오곡 직 稷 · 중앙 토)' }
+            { kw: ['연어', '광어', '우럭', '참치', '회', '초밥', '새우', '꽃게', '오징어', '낙지', '문어', '해물', '미역', '미역국', '다시마', '김', '생선', '생선구이', '생선조림', '조기', '굴비', '갈치', '명태', '황태', '북어', '멸치', '멸치볶음', '어묵'], ratios: { wood: 10, fire: 0, earth: 10, metal: 15, water: 65 }, note: '바다 생선·어패류·해조류(함미 입신 · 수 오행)' },
+            { kw: ['간장', '소금', '천일염', '죽염', '액젓', '멸치액젓', '까나리액젓', '수박', '수박화채', '수박주스'], ratios: { wood: 10, fire: 5, earth: 10, metal: 10, water: 65 }, note: '간장·소금·수박(함미·한량 보신 · 수 오행)' },
+
+            // 목(木) 오행 그룹 (닭고기·오리고기, 보리·완두콩, 푸른 채소, 참깨·들깨·기름, 키위·파인애플·딸기·호두·보이차·신맛 과일)
+            { kw: ['닭고기', '치킨', '삼계탕', '백숙', '닭볶음탕', '찜닭', '오리고기', '오리훈제', '오리로스'], ratios: { wood: 55, fire: 20, earth: 15, metal: 5, water: 5 }, note: '닭고기·오리고기(오축 중 동방 목축 · 생발 기운 · 목 오행)' },
+            { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금', '들깨칼국수'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
+            { kw: ['보리', '보리밥', '보리차', '완두콩', '청태', '녹두', '숙주', '숙주나물', '콩나물', '콩나물국'], ratios: { wood: 55, fire: 5, earth: 25, metal: 5, water: 10 }, note: '보리·완두콩·녹두(오곡 중 목곡 · 목 오행)' },
+            { kw: ['키위', '골드키위', '참다래', '다래', '파인애플', '딸기', '호두', '보이차', '모과', '매실', '매실청', '레몬', '유자', '유자차', '귤', '오렌지', '한라봉', '자두', '식초', '초무침', '신김치', '사과'], ratios: { wood: 55, fire: 15, earth: 15, metal: 5, water: 10 }, note: '키위·파인애플·딸기·호두·보이차·산미 과일(산입간 생발 · 목 오행)' },
+            { kw: ['부추', '미나리', '깻잎', '브로콜리', '오이', '애호박', '청경채', '케일', '샐러리', '아스파라거스', '쑥갓', '열무', '나물', '샐러드'], ratios: { wood: 65, fire: 5, earth: 15, metal: 5, water: 10 }, note: '청색 엽채·초목 채소(오채 중 목채 · 목 오행)' }
         ];
 
-        function analyzeFoodTextLocally(query) {
-            const clean = query.trim();
-            const lower = clean.toLowerCase();
-            let matchedGroups = [];
+        // ==========================================
+        // 2. 실시간 진태양시 만세력 엔진
+        // ==========================================
+        const CHEONGAN = [
+            { char: '甲', han: '갑', ohaeng: 'wood',  yinYang: '+' },
+            { char: '乙', han: '을', ohaeng: 'wood',  yinYang: '-' },
+            { char: '丙', han: '병', ohaeng: 'fire',  yinYang: '+' },
+            { char: '丁', han: '정', ohaeng: 'fire',  yinYang: '-' },
+            { char: '戊', han: '무', ohaeng: 'earth', yinYang: '+' },
+            { char: '己', han: '기', ohaeng: 'earth', yinYang: '-' },
+            { char: '庚', han: '경', ohaeng: 'metal', yinYang: '+' },
+            { char: '辛', han: '신', ohaeng: 'metal', yinYang: '-' },
+            { char: '壬', han: '임', ohaeng: 'water', yinYang: '+' },
+            { char: '癸', han: '계', ohaeng: 'water', yinYang: '-' }
+        ];
 
-            INGREDIENT_TOKENS.forEach(group => {
-                if (group.kw.some(k => lower.includes(k))) {
-                    // '고추냉이'가 포함된 경우 일반 '고추'(화) 토큰 중복 합산 방지
-                    if (lower.includes('고추냉이') && group.kw.includes('고추') && !group.kw.includes('고추냉이')) {
-                        return;
-                    }
-                    matchedGroups.push(group);
-                }
+        const JIJI = [
+            { char: '子', han: '자', ohaeng: 'water' },
+            { char: '丑', han: '축', ohaeng: 'earth' },
+            { char: '寅', han: '인', ohaeng: 'wood'  },
+            { char: '卯', han: '묘', ohaeng: 'wood'  },
+            { char: '辰', han: '진', ohaeng: 'earth' },
+            { char: '巳', han: '사', ohaeng: 'fire'  },
+            { char: '午', han: '오', ohaeng: 'fire'  },
+            { char: '未', han: '미', ohaeng: 'earth' },
+            { char: '申', han: '신', ohaeng: 'metal' },
+            { char: '酉', han: '유', ohaeng: 'metal' },
+            { char: '戌', han: '술', ohaeng: 'earth' },
+            { char: '亥', han: '해', ohaeng: 'water' }
+        ];
+
+        function calculateManseryeok(dateStr, timeStr, offsetMinutes) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const [hh, mm] = (timeStr || '12:00').split(':').map(Number);
+
+            // 진태양시 보정 적용
+            const baseDate = new Date(y, m - 1, d, hh, mm);
+            const solarDate = new Date(baseDate.getTime() + (offsetMinutes || -32) * 60000);
+
+            const sy = solarDate.getFullYear();
+            const sm = solarDate.getMonth() + 1;
+            const sd = solarDate.getDate();
+            const sh = solarDate.getHours();
+            const smin = solarDate.getMinutes();
+
+            // 입춘(2월 4일) 기준 연주 계산
+            const adjYear = (sm < 2 || (sm === 2 && sd < 4)) ? sy - 1 : sy;
+            const yearGanIdx = ((adjYear - 4) % 10 + 10) % 10;
+            const yearJiIdx = ((adjYear - 4) % 12 + 12) % 12;
+
+            // 월주 (절기 근사치 기반)
+            const solarMonthIdx = ((sm + 10) % 12); // 인월(2월)=0
+            const monthJiIdx = (solarMonthIdx + 2) % 12;
+            const monthGanStart = ((yearGanIdx % 5) * 2 + 2) % 10;
+            const monthGanIdx = (monthGanStart + solarMonthIdx) % 10;
+
+            // 일주 (1900-01-01 갑술일 기준)
+            const refUtc = Date.UTC(1900, 0, 1);
+            const curUtc = Date.UTC(sy, sm - 1, sd);
+            const diffDays = Math.floor((curUtc - refUtc) / 86400000);
+            const dayGanIdx = ((0 + diffDays) % 10 + 10) % 10;
+            const dayJiIdx = ((10 + diffDays) % 12 + 12) % 12;
+
+            // 시주 (자시 23:00~01:00 시작)
+            const totalMins = sh * 60 + smin;
+            const hourJiIdx = Math.floor(((totalMins + 60) % 1440) / 120);
+            const hourGanStart = ((dayGanIdx % 5) * 2) % 10;
+            const hourGanIdx = (hourGanStart + hourJiIdx) % 10;
+
+            const pillars = [
+                { label: '시주', gan: CHEONGAN[hourGanIdx], ji: JIJI[hourJiIdx] },
+                { label: '일주', gan: CHEONGAN[dayGanIdx],  ji: JIJI[dayJiIdx]  },
+                { label: '월주', gan: CHEONGAN[monthGanIdx], ji: JIJI[monthJiIdx] },
+                { label: '연주', gan: CHEONGAN[yearGanIdx], ji: JIJI[yearJiIdx] }
+            ];
+
+            // 원국 오행 점수 집계 (월지 가중치 반영)
+            const scores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            pillars.forEach((p, idx) => {
+                scores[p.gan.ohaeng] += 12;
+                scores[p.ji.ohaeng] += (idx === 2 ? 24 : 12); // 월지 득령 가중치
             });
 
-            if (matchedGroups.length === 0) return null;
+            const total = Object.values(scores).reduce((a, b) => a + b, 0);
+            const percents = {};
+            Object.keys(scores).forEach(k => percents[k] = Math.round((scores[k] / total) * 100));
 
-            const sum = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-            matchedGroups.forEach(g => {
-                Object.keys(sum).forEach(k => sum[k] += g.ratios[k]);
-            });
-            const total = Object.values(sum).reduce((a, b) => a + b, 0) || 100;
-            const ratios = {};
-            let allocated = 0;
-            const keys = Object.keys(sum);
-            keys.forEach((k, idx) => {
-                if (idx === keys.length - 1) {
-                    ratios[k] = Math.max(0, 100 - allocated);
-                } else {
-                    ratios[k] = Math.round((sum[k] / total) * 100);
-                    allocated += ratios[k];
-                }
-            });
+            // 가장 부족한 2개 오행 (보완 기운) 추출
+            const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+            const lacking = [sorted[0][0], sorted[1][0]];
 
-            const notes = [...new Set(matchedGroups.map(g => g.note))].join(' + ');
             return {
-                foodName: clean,
-                ingredientsSummary: `『황제내경』·『동의보감』 기미론 분석: ${notes}`,
-                ratios,
-                source: '본초 기미론 엔진'
+                pillars,
+                dayMaster: CHEONGAN[dayGanIdx],
+                scores,
+                percents,
+                lacking,
+                solarTimeStr: `${String(sh).padStart(2, '0')}:${String(smin).padStart(2, '0')}`
             };
         }
 
-        /* =====================================================================
-           3. Gemini API 백엔드 호출 (사진 비전 + 미등록 식재료 추론)
-        ===================================================================== */
-        async function callBackendVisionAI(imageBase64, mimeType, queryText) {
-            const systemPrompt = `당신은 『황제내경(黃帝內經)』과 『동의보감(東醫寶鑑)』 기미론(氣味論)에 정통한 한의학 식이·본초 판독 전문가입니다.
-반드시 아래 5대 판독 원리를 엄격히 준수하여 JSON으로만 응답하세요.
-
-[5대 본초·오행 판독 기준]
-   - 도(稻 · 벼, 쌀, 현미, 백미, 밥, 떡): 금(金) 주축 (50%), 토(土) 30%
-   - 두(豆 · 콩류는 반드시 오색 五色으로 세분 판독):
-     * 검은콩·서리태·흑태·약콩(흑색 입신): 수(水) 주축 (65%), 토(土) 20%
-     * 노란콩·백태·메주콩·두부·된장(황색 입비): 토(土) 주축 (55%), 수(水) 30%
-     * 완두콩·청태·풋콩(청색 입간): 목(木) 주축 (55%), 토(土) 25%, 수(水) 20%
-     * 팥·적소두(적색 심지곡 心之谷): 화(火) 주축 (50%), 토(土) 25%, 수(水) 25%
-   - 오색(五色) 변별 원칙: 같은 품목군이라도 청/녹색은 목(木), 적/붉은색은 화(火), 황/노란색은 토(土), 백/흰색은 금(金), 흑/검은색은 수(水) 기운을 우선 반영할 것!
-   - 표고버섯·버섯류=금(金) 50%, 조개·패류(백합조개·바지락·굴·전복 등 모든 조개류)=금(金) 55%, 배추·고추냉이·달래·후추·와사비·겨자·박하·수정과·말고기=금(金) 55%.
-   - 곶감·단감(감·홍시·연시)·탱자·후박·찹쌀·보리싹·시금치·홍당무(당근)·양배추·토끼(토끼고기)=토(土) 55% (보리는 목 55%).
-   - 옥수수·둥글레·복령·영지버섯·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리(도토리묵)=화(火) 55%, 수박=수(水) 65%.
-   - 검은깨(흑임자)·메밀·흑미·젓갈류(새우젓·명란젓 등)·가지·대추·파래=수(水) 65%, 토(土) 20%.
-   - 참깨·들깨·참기름·들기름·파인애플·호두·보이차·딸기=목(木) 55%.
-   - 닭=목(木) 55%, 달걀·계란=금(金) 50%, 오리=화(火) 55%, 양=화(火) 65%, 소=토(土) 65%, 돼지=수(水) 65%, 밀·우동·국수·빵=목(木) 55%.
-
-응답 JSON 스키마:
-{
-  "foodName": "판독된 음식 또는 식재료명",
-  "ingredientsSummary": "핵심 식재료와 본초 기미론 근거 설명 (1~2문장)",
-  "ratios": { "wood": 정수, "fire": 정수, "earth": 정수, "metal": 정수, "water": 정수 }
-}
-(ratios 5개 합계는 반드시 100이 되어야 합니다.)`;
-
-            try {
-                // 1순위: Vercel 서버리스 함수(/api/analyze) 호출
-                const serverRes = await fetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        mode: 'food',
-                        imageBase64: imageBase64 || null,
-                        mimeType: mimeType || 'image/jpeg',
-                        queryText: queryText || ''
-                    })
-                });
-                if (serverRes.ok) {
-                    const serverJson = await serverRes.json();
-                    if (serverJson && serverJson.ratios) {
-                        return { ...serverJson, source: 'AI 본초 비전 엔진' };
-                    }
-                }
-            } catch (e) {
-                // 로컬/미리보기 환경 폴백
-            }
-
-            // 2순위: 브라우저 직접 Gemini API 폴백
-            try {
-                const apiKey = "";
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-                const parts = [{
-                    text: `${systemPrompt}\n\n분석 요청 대상: ${queryText ? `"${queryText}"` : '첨부된 음식 사진의 핵심 식재료를 식별하여 오행 비율을 판독해 주세요.'}`
-                }];
-                if (imageBase64) {
-                    parts.push({
-                        inlineData: {
-                            mimeType: mimeType || 'image/jpeg',
-                            data: imageBase64
-                        }
-                    });
-                }
-
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts }],
-                        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-                    })
-                });
-
-                if (!response.ok) throw new Error('API Error');
-                const data = await response.json();
-                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-                const parsed = JSON.parse(rawText);
-                if (parsed && parsed.ratios) {
-                    return { ...parsed, source: 'AI 본초 비전 엔진' };
-                }
-            } catch (err) {
-                if (imageBase64) {
-                    return analyzeImageColorFallback(imageBase64, mimeType, queryText);
-                }
-                return {
-                    foodName: queryText || '입력된 식단',
-                    ingredientsSummary: '입력하신 메뉴의 오색·기미론 균형 비율로 판독했습니다. 필요 시 [재료 직접 수정]으로 세부 재료를 입력해 보세요.',
-                    ratios: { wood: 25, fire: 15, earth: 25, metal: 15, water: 20 },
-                    source: '기본 기미론 판독'
-                };
-            }
-        }
-
-        function analyzeImageColorFallback(imageBase64, mimeType, queryText) {
-            // Canvas에 저장된 미리보기 이미지의 실제 오색(五色) 픽셀 분포를 정밀 분석
-            const imgEl = document.getElementById('food-preview-img');
-            let ratios = { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
-            let colorNote = '사진의 주요 식재료 색채와 명암을 기반으로 오행 기운을 산출했습니다.';
-
-            try {
-                if (imgEl && imgEl.naturalWidth > 0) {
-                    const c = document.createElement('canvas');
-                    c.width = 64;
-                    c.height = 64;
-                    const ctx = c.getContext('2d');
-                    ctx.drawImage(imgEl, 0, 0, 64, 64);
-                    const data = ctx.getImageData(0, 0, 64, 64).data;
-
-                    let counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-                    let validPixels = 0;
-
-                    for (let i = 0; i < data.length; i += 4) {
-                        const r = data[i], g = data[i + 1], b = data[i + 2];
-                        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                        const lum = (r * 0.299 + g * 0.587 + b * 0.114);
-                        const sat = max === 0 ? 0 : (max - min) / max;
-
-                        // 배경(너무 밝은 흰 접시/테이블 외곽) 비중 완화
-                        if (lum > 235 && sat < 0.12) continue;
-                        validPixels++;
-
-                        if (lum < 75) {
-                            counts.water += 1.2; // 흑색·진한 갈색·탕/차 액체
-                        } else if (g > r + 12 && g > b + 10) {
-                            counts.wood += 1.3;  // 청·녹색 엽채류·허브
-                        } else if (r > g + 22 && r > b + 25) {
-                            counts.fire += 1.2;  // 적색·홍갈색·수정과/곶감/양념
-                        } else if (r > 130 && g > 95 && b < 110 && sat >= 0.18) {
-                            counts.earth += 1.1; // 황색·호박색·곡물/견과
-                        } else {
-                            counts.metal += 1.0; // 백색·담백한 식재료
-                        }
-                    }
-
-                    if (validPixels > 0) {
-                        const sum = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-                        let alloc = 0;
-                        const keys = Object.keys(counts);
-                        keys.forEach((k, idx) => {
-                            if (idx === keys.length - 1) {
-                                ratios[k] = Math.max(0, 100 - alloc);
-                            } else {
-                                ratios[k] = Math.round((counts[k] / sum) * 100);
-                                alloc += ratios[k];
-                            }
-                        });
-                        const topEl = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                        colorNote = `사진 속 식재료의 오색(五色) 색채 및 기미(氣味) 분포를 분석한 결과 ${ELEMENTS[topEl].label} 기운이 중심입니다. 정확한 메뉴명(예: 수정과, 곶감호두말이)을 [재료 직접 수정]에 입력하시면 본초 원전 기준과 결합됩니다.`;
-                    }
-                }
-            } catch (e) {}
-
-            return {
-                foodName: queryText || '사진 스캔 식단 (오색 비전 분석)',
-                ingredientsSummary: colorNote,
-                ratios,
-                source: '오색 비전 분석'
-            };
-        }
-
-        /* =====================================================================
-           4. 앱 상태 관리 (로컬 스토리지 영속화 및 프로필 관리)
-        ===================================================================== */
-        const STORAGE_KEY = 'ohaeng_daily_profiles_v1';
-        const HISTORY_KEY = 'ohaeng_daily_history_v1';
-
-        const DEFAULT_PROFILES = [
-            {
-                id: 'p_me',
-                name: '나 (본인)',
-                gender: 'female',
-                birthDate: '1992-05-14',
-                birthTime: '14:30',
-                longitude: 126.978,
-                cityLabel: '서울'
-            },
-            {
-                id: 'p_family1',
-                name: '배우자',
-                gender: 'male',
-                birthDate: '1990-11-08',
-                birthTime: '09:15',
-                longitude: 126.978,
-                cityLabel: '서울'
-            }
+        // ==========================================
+        // 3. 상태 관리 & 프로필 저장
+        // ==========================================
+        let profiles = JSON.parse(localStorage.getItem('ohaeng_profiles') || 'null') || [
+            { id: 'default', name: '기본 명식', date: '1990-05-15', time: '10:30', gender: 'M', cityOffset: -32 }
         ];
-
-        let state = {
-            profiles: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_PROFILES,
-            activeProfileId: 'p_me',
-            foodMode: 'personal',
-            selectedFamilyIds: ['p_me', 'p_family1'],
-            currentPhotoBase64: null,
-            currentPhotoMime: 'image/jpeg',
-            lastFoodAnalysis: null,
-            history: JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
-        };
-
-        function saveProfiles() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles));
-        }
-
-        function saveHistory() {
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 15)));
-        }
+        let activeProfileId = localStorage.getItem('ohaeng_active_profile') || profiles[0].id;
+        let currentManseryeok = null;
+        let uploadedPhotoBase64 = null;
+        let selectedEnvType = 'city';
 
         function getActiveProfile() {
-            return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+            return profiles.find(p => p.id === activeProfileId) || profiles[0];
         }
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
-            if (!box) return;
             box.textContent = msg;
             box.classList.remove('hidden');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
         }
 
-        /* =====================================================================
-           5. 공통 오행 막대 그래프 및 점수 계산 유틸
-        ===================================================================== */
-        function renderElementBarsHTML(ratios) {
-            return Object.keys(ELEMENTS).map(key => {
-                const el = ELEMENTS[key];
-                const pct = ratios[key] || 0;
-                return `
-                    <div class="flex items-center gap-2.5 text-xs">
-                        <span class="w-11 font-extrabold ${el.text} shrink-0">${el.label}</span>
-                        <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full ${el.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                        </div>
-                        <span class="w-9 text-right font-mono font-bold text-slate-700 shrink-0">${pct}%</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function evaluateCompatibility(foodRatios, saju) {
-            const needPct = foodRatios[saju.needEl] || 0;
-            const subNeedPct = foodRatios[saju.subNeedEl] || 0;
-            const excessPct = foodRatios[saju.excessEl] || 0;
-
-            let score = 68 + Math.round(needPct * 0.45) + Math.round(subNeedPct * 0.2) - Math.round(excessPct * 0.35);
-            score = Math.max(32, Math.min(98, score));
-
-            let verdict = { label: '무난한 조화', icon: '○', color: 'amber', desc: '' };
-            if (score >= 82) {
-                verdict = {
-                    label: '매우 조화로움',
-                    icon: '◎',
-                    color: 'emerald',
-                    desc: `원국에 부족한 ${ELEMENTS[saju.needEl].label} 기운을 풍부하게 채워주어 오행 순환을 원활하게 돕는 길한 식단입니다.`
-                };
-            } else if (score >= 62) {
-                verdict = {
-                    label: '균형 · 무난함',
-                    icon: '○',
-                    color: 'blue',
-                    desc: `큰 치우침 없이 무난하게 소화할 수 있는 구성입니다. ${ELEMENTS[saju.needEl].label} 기운 식재료를 곁들이면 더욱 좋습니다.`
-                };
-            } else {
-                verdict = {
-                    label: '절제 · 중화 권장',
-                    icon: '△',
-                    color: 'rose',
-                    desc: `이미 강한 ${ELEMENTS[saju.excessEl].label} 기운을 더욱 자극할 수 있으니 소량만 섭취하시고 ${ELEMENTS[saju.needEl].label} 기운 음식으로 중화하세요.`
-                };
-            }
-            return { score, verdict };
-        }
-
-        /* =====================================================================
-           6. 화면 렌더링 업데이트 (헤더 · 만세력 · 음식 · 위치)
-        ===================================================================== */
         function updateHeaderAndManseryeok() {
-            const profile = getActiveProfile();
-            const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
             const now = new Date();
             const days = ['일', '월', '화', '수', '목', '금', '토'];
+            const dateStr = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+            document.getElementById('current-date-display').textContent = dateStr;
 
-            document.getElementById('header-date-sub').textContent =
-                `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} (${days[now.getDay()]}) · ${saju.luck.seun.stem.ko}${saju.luck.seun.branch.ko}년 ${saju.luck.wolun.stem.ko}${saju.luck.wolun.branch.ko}월`;
+            // 오늘 일진 계산
+            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const todayCalc = calculateManseryeok(todayIso, todayTime, -32);
+            const todayIljin = todayCalc.pillars[1];
 
-            const needInfo = ELEMENTS[saju.needEl];
-            const excessInfo = ELEMENTS[saju.excessEl];
+            const prof = getActiveProfile();
+            document.getElementById('header-user-name').textContent = prof.name;
 
-            const dot = document.getElementById('header-profile-dot');
-            dot.className = `w-2.5 h-2.5 rounded-full ${needInfo.bar}`;
-            document.getElementById('header-profile-name').textContent = profile.name;
+            currentManseryeok = calculateManseryeok(prof.date, prof.time, prof.cityOffset);
+            const dm = currentManseryeok.dayMaster;
+            const dmMeta = OHAENG_META[dm.ohaeng];
 
-            // 음식 탭 상단 배너
-            document.getElementById('food-need-badge').className = `w-11 h-11 rounded-2xl ${needInfo.bg} border ${needInfo.border} flex flex-col items-center justify-center shrink-0`;
-            document.getElementById('food-need-hanja').className = `text-base font-black ${needInfo.text} leading-none`;
-            document.getElementById('food-need-hanja').textContent = needInfo.hanja;
-            document.getElementById('food-need-label').className = `text-[10px] font-bold ${needInfo.text} mt-0.5`;
-            document.getElementById('food-need-label').textContent = `${needInfo.name} 기운`;
+            document.getElementById('user-daymaster-char').textContent = `${dm.char}${dmMeta.short}`;
+            const lack1 = OHAENG_META[currentManseryeok.lacking[0]].name;
+            const lack2 = OHAENG_META[currentManseryeok.lacking[1]].name;
+            document.getElementById('user-yongsin-tag').textContent = `${lack1}·${lack2}`;
 
-            document.getElementById('food-profile-title').textContent = `${profile.name}님 맞춤 처방`;
-            document.getElementById('food-need-desc').innerHTML =
-                `부족한 <strong class="${needInfo.text}">${needInfo.label}</strong>을 채우고 과한 <strong class="${excessInfo.text}">${excessInfo.label}</strong>을 다스리는 식단이 길합니다.`;
+            document.getElementById('today-iljin-text').textContent =
+                `오늘 ${todayIljin.gan.char}${todayIljin.ji.char}일(${OHAENG_META[todayIljin.gan.ohaeng].short}/${OHAENG_META[todayIljin.ji.ohaeng].short}) · 진태양시 ${currentManseryeok.solarTimeStr}`;
 
-            // 내 만세력 탭 업데이트
-            document.getElementById('ms-profile-name').textContent = profile.name;
-            document.getElementById('ms-gender-badge').textContent = `${profile.gender === 'female' ? '여성' : '남성'} · 양력`;
-            document.getElementById('ms-birth-summary').textContent = `${profile.birthDate} ${profile.birthTime} · ${profile.cityLabel || '한국'} 출생`;
+            document.getElementById('solar-time-offset-badge').textContent = `경도 보정 ${prof.cityOffset}분 (${currentManseryeok.solarTimeStr})`;
 
-            const sign = saju.totalOffsetMin >= 0 ? '+' : '';
-            document.getElementById('ms-solar-offset').textContent = `${sign}${saju.totalOffsetMin}분 보정`;
-            document.getElementById('ms-solar-detail').textContent =
-                `표준시 ${profile.birthTime} → 진태양시 ${saju.trueTimeStr} (${saju.pillars.hour.branch.ko}시 ${saju.pillars.hour.branch.hanja}時 적용 · 경도 및 균시차 반영)`;
-
-            const dm = saju.pillars.day.stem;
-            const dmEl = ELEMENTS[dm.el];
-            const dmTag = document.getElementById('ms-daymaster-tag');
-            dmTag.className = `text-[11px] font-bold px-2 py-0.5 rounded ${dmEl.bg} ${dmEl.text} border ${dmEl.border}`;
-            dmTag.textContent = `일간: ${dm.ko}${ELEMENTS[dm.el].name}(${dm.hanja}${ELEMENTS[dm.el].hanja})`;
-
-            // 사주 4기둥 렌더링
-            const pillarKeys = ['hour', 'day', 'month', 'year'];
-            document.getElementById('saju-pillars-grid').innerHTML = pillarKeys.map(pk => {
-                const p = saju.pillars[pk];
-                const sEl = ELEMENTS[p.stem.el];
-                const bEl = ELEMENTS[p.branch.el];
+            // 4기둥 렌더링
+            const grid = document.getElementById('four-pillars-grid');
+            grid.innerHTML = currentManseryeok.pillars.map(p => {
+                const gm = OHAENG_META[p.gan.ohaeng];
+                const jm = OHAENG_META[p.ji.ohaeng];
                 return `
-                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80 space-y-1.5">
-                        <span class="text-[10px] font-bold text-slate-400 block">${p.title}</span>
-                        <div class="py-1.5 rounded-lg ${sEl.bg} border ${sEl.border}">
-                            <span class="text-lg font-black ${sEl.text} block leading-none">${p.stem.hanja}</span>
-                            <span class="text-[10px] font-bold ${sEl.text} mt-1 block">${p.stem.ko}${sEl.name}</span>
-                        </div>
-                        <div class="py-1.5 rounded-lg ${bEl.bg} border ${bEl.border}">
-                            <span class="text-lg font-black ${bEl.text} block leading-none">${p.branch.hanja}</span>
-                            <span class="text-[10px] font-bold ${bEl.text} mt-1 block">${p.branch.ko}${bEl.name}</span>
-                        </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-2 shadow-2xs">
+                        <div class="text-[10px] text-slate-400 font-semibold mb-1">${p.label}</div>
+                        <div class="text-sm font-black ${gm.text}">${p.gan.char}<span class="text-[10px] ml-0.5">${gm.short}</span></div>
+                        <div class="text-sm font-black ${jm.text} mt-0.5">${p.ji.char}<span class="text-[10px] ml-0.5">${jm.short}</span></div>
                     </div>
                 `;
             }).join('');
 
-            document.getElementById('ms-element-bars').innerHTML = renderElementBarsHTML(saju.ratios);
-            document.getElementById('ms-yongsin-text').textContent = `${ELEMENTS[saju.needEl].label} · ${ELEMENTS[saju.subNeedEl].label}`;
-            document.getElementById('ms-gisin-text').textContent = `${ELEMENTS[saju.excessEl].label} · ${ELEMENTS[saju.subExcessEl].label}`;
-
-            // 대운/세운/월운 렌더링
-            document.getElementById('ms-luck-cycles').innerHTML = ['daeun', 'seun', 'wolun'].map(lk => {
-                const item = saju.luck[lk];
-                const sEl = ELEMENTS[item.stem.el];
-                const bEl = ELEMENTS[item.branch.el];
+            // 원국 오행 분포 바 렌더링
+            const bars = document.getElementById('natal-ohaeng-bars');
+            bars.innerHTML = Object.keys(OHAENG_META).map(k => {
+                const m = OHAENG_META[k];
+                const pct = currentManseryeok.percents[k];
                 return `
-                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                        <span class="text-[10px] font-bold text-slate-500 block">${item.label}</span>
-                        <div class="my-1.5 flex items-center justify-center gap-1">
-                            <span class="px-1.5 py-0.5 rounded text-sm font-black ${sEl.bg} ${sEl.text}">${item.stem.hanja}</span>
-                            <span class="px-1.5 py-0.5 rounded text-sm font-black ${bEl.bg} ${bEl.text}">${item.branch.hanja}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-10 font-bold ${m.text}">${m.name}</span>
+                        <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="${m.bg} h-full rounded-full" style="width: ${pct}%"></div>
                         </div>
-                        <span class="text-[10px] font-semibold text-slate-400 block">${item.sub}</span>
+                        <span class="w-8 text-right font-bold text-slate-600">${pct}%</span>
                     </div>
                 `;
             }).join('');
-
-            renderFamilyPills();
-            renderHistoryList();
-            analyzeLocation();
         }
 
-        function renderFamilyPills() {
-            const container = document.getElementById('family-member-pills');
-            container.innerHTML = state.profiles.map(p => {
-                const active = state.selectedFamilyIds.includes(p.id);
-                return `
-                    <button type="button" data-fid="${p.id}" class="family-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
-                        active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-                    }">
-                        ${active ? '✓ ' : '+ '}${p.name}
-                    </button>
-                `;
-            }).join('');
+        // ==========================================
+        // 4. 음식 오행 분석 엔진 (로컬 정밀 사전 + 이미지 색채 보정)
+        // ==========================================
+        function analyzeFoodText(text) {
+            const cleanText = text.trim();
+            const sum = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            const matchedNotes = [];
+            let matchCount = 0;
 
-            document.getElementById('family-count-badge').textContent = `${state.selectedFamilyIds.length}명 선택됨`;
-
-            container.querySelectorAll('.family-pill').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const fid = btn.dataset.fid;
-                    if (state.selectedFamilyIds.includes(fid)) {
-                        if (state.selectedFamilyIds.length <= 1) {
-                            showToast('최소 1명 이상 선택되어야 합니다.');
-                            return;
-                        }
-                        state.selectedFamilyIds = state.selectedFamilyIds.filter(id => id !== fid);
-                    } else {
-                        state.selectedFamilyIds.push(fid);
+            INGREDIENT_TOKENS.forEach(group => {
+                // longest keyword match check
+                const hit = group.kw.some(k => {
+                    if (!cleanText.includes(k)) return false;
+                    // '고추'가 '고추냉이'에 오매칭되는 것 방지
+                    if (k === '고추' && cleanText.includes('고추냉이') && cleanText.replace(/고추냉이/g, '').indexOf('고추') === -1) {
+                        return false;
                     }
-                    renderFamilyPills();
-                    if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
+                    return true;
                 });
-            });
-        }
 
-        /* =====================================================================
-           7. 음식 궁합 판독 실행 및 결과 카드 렌더링
-        ===================================================================== */
-        function clearFoodPhoto() {
-            state.currentPhotoBase64 = null;
-            document.getElementById('food-preview-box').classList.add('hidden');
-            document.getElementById('food-file-input').value = '';
-        }
-
-        async function runFoodAnalysis(options = {}) {
-            const inputEl = document.getElementById('food-query-input');
-            const queryText = (options.queryOverride !== undefined ? options.queryOverride : inputEl.value).trim();
-            const usePhoto = Boolean(options.usePhoto && state.currentPhotoBase64);
-
-            if (!usePhoto && !queryText) {
-                showToast('음식 이름을 입력하거나 사진을 첨부해 주세요.');
-                inputEl.focus();
-                return;
-            }
-
-            if (!usePhoto) {
-                clearFoodPhoto();
-            }
-
-            const btn = document.getElementById('btn-analyze-food');
-            const origText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '판독중';
-
-            try {
-                let analysis = null;
-                if (!usePhoto && queryText) {
-                    analysis = analyzeFoodTextLocally(queryText);
+                if (hit) {
+                    matchCount++;
+                    matchedNotes.push(group.note);
+                    Object.keys(sum).forEach(el => sum[el] += group.ratios[el]);
                 }
-                if (!analysis) {
-                    analysis = await callBackendVisionAI(
-                        usePhoto ? state.currentPhotoBase64 : null,
-                        state.currentPhotoMime,
-                        usePhoto ? '' : queryText
-                    );
-                }
-
-                state.lastFoodAnalysis = analysis;
-                if (usePhoto && analysis.foodName) {
-                    document.getElementById('food-vision-badge').textContent = `인식됨: ${analysis.foodName}`;
-                }
-
-                renderFoodResult(analysis);
-
-                // 히스토리 저장
-                const profile = getActiveProfile();
-                const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
-                const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
-                state.history.unshift({
-                    foodName: analysis.foodName,
-                    score,
-                    verdictLabel: verdict.label,
-                    ratios: analysis.ratios,
-                    ingredientsSummary: analysis.ingredientsSummary,
-                    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
-                });
-                saveHistory();
-                renderHistoryList();
-            } finally {
-                btn.disabled = false;
-                btn.textContent = origText;
-            }
-        }
-
-        function renderFoodResult(analysis) {
-            const card = document.getElementById('food-result-card');
-            card.classList.remove('hidden');
-
-            const dominantKey = Object.entries(analysis.ratios).sort((a, b) => b[1] - a[1])[0][0];
-            const domEl = ELEMENTS[dominantKey];
-
-            document.getElementById('food-result-title').textContent = analysis.foodName;
-            document.getElementById('food-ingredients-desc').textContent = analysis.ingredientsSummary;
-            document.getElementById('food-element-bars').innerHTML = renderElementBarsHTML(analysis.ratios);
-
-            const domTag = document.getElementById('food-dominant-tag');
-            domTag.className = `text-[11px] font-bold ${domEl.text} ${domEl.bg} px-2 py-0.5 rounded-md`;
-            domTag.textContent = `${domEl.label} 중심 식단 (${analysis.ratios[dominantKey]}%)`;
-
-            if (state.foodMode === 'personal') {
-                const profile = getActiveProfile();
-                const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
-                const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
-
-                applyVerdictHeader(verdict, score);
-                document.getElementById('food-advice-text').textContent = verdict.desc;
-                document.getElementById('family-breakdown-section').classList.add('hidden');
-            } else {
-                const members = state.profiles.filter(p => state.selectedFamilyIds.includes(p.id));
-                let sumScore = 0;
-                const breakdownHTML = members.map(m => {
-                    const saju = computeSaju(m.birthDate, m.birthTime, m.longitude, m.gender);
-                    const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
-                    sumScore += score;
-                    const badgeColor = score >= 82 ? 'bg-emerald-100 text-emerald-800' : (score >= 62 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800');
-                    return `
-                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 flex items-center justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-extrabold text-slate-900">${m.name}</span>
-                                    <span class="text-[10px] font-bold text-slate-500">(필요: ${ELEMENTS[saju.needEl].label})</span>
-                                </div>
-                                <p class="text-[11px] text-slate-600 mt-0.5">${verdict.desc}</p>
-                            </div>
-                            <span class="shrink-0 text-xs font-extrabold px-2 py-1 rounded-lg ${badgeColor}">${score}점</span>
-                        </div>
-                    `;
-                }).join('');
-
-                const avgScore = Math.round(sumScore / (members.length || 1));
-                const avgVerdict = avgScore >= 80
-                    ? { label: '가족 모두 길함', icon: '◎', color: 'emerald' }
-                    : (avgScore >= 62 ? { label: '무난한 가족 식단', icon: '○', color: 'blue' } : { label: '반찬 균형 조절 필요', icon: '△', color: 'rose' });
-
-                applyVerdictHeader(avgVerdict, avgScore);
-                document.getElementById('food-advice-text').textContent =
-                    `선택된 ${members.length}명의 오행 조화 평균 점수는 ${avgScore}점입니다. 점수가 낮은 구성원을 위해 해당 용신 기운의 곁들임 반찬을 함께 상에 올리세요.`;
-                document.getElementById('family-breakdown-section').classList.remove('hidden');
-                document.getElementById('family-breakdown-list').innerHTML = breakdownHTML;
-            }
-        }
-
-        function applyVerdictHeader(verdict, score) {
-            const header = document.getElementById('food-verdict-header');
-            const icon = document.getElementById('food-verdict-icon');
-            const badge = document.getElementById('food-verdict-badge');
-            const scoreEl = document.getElementById('food-score-text');
-
-            const map = {
-                emerald: { h: 'bg-emerald-50 border-emerald-100', i: 'bg-emerald-500', b: 'bg-emerald-600', s: 'text-emerald-800' },
-                blue:    { h: 'bg-blue-50 border-blue-100',       i: 'bg-blue-600',    b: 'bg-blue-600',    s: 'text-blue-900' },
-                rose:    { h: 'bg-rose-50 border-rose-100',       i: 'bg-rose-500',    b: 'bg-rose-600',    s: 'text-rose-900' },
-                amber:   { h: 'bg-amber-50 border-amber-100',     i: 'bg-amber-500',   b: 'bg-amber-600',   s: 'text-amber-900' }
-            };
-            const st = map[verdict.color] || map.emerald;
-
-            header.className = `p-4 border-b flex items-center justify-between ${st.h}`;
-            icon.className = `w-11 h-11 rounded-2xl text-white flex items-center justify-center text-xl font-black shadow-sm ${st.i}`;
-            icon.textContent = verdict.icon;
-            badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white ${st.b}`;
-            badge.textContent = verdict.label;
-            scoreEl.className = `text-xs font-extrabold ${st.s}`;
-            scoreEl.textContent = `${score}점`;
-        }
-
-        function renderHistoryList() {
-            const listEl = document.getElementById('food-history-list');
-            if (!state.history || state.history.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 py-2 text-center">아직 판독한 음식이 없습니다. 위에서 음식명이나 사진을 입력해 보세요.</p>`;
-                return;
-            }
-            listEl.innerHTML = state.history.slice(0, 6).map((item, idx) => `
-                <button type="button" data-hidx="${idx}" class="history-item-btn w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex items-center justify-between transition">
-                    <div>
-                        <span class="text-xs font-extrabold text-slate-800">${item.foodName}</span>
-                        <span class="text-[10px] text-slate-400 ml-1.5">${item.time}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[11px] font-bold text-slate-600">${item.verdictLabel}</span>
-                        <span class="text-xs font-extrabold text-slate-900">${item.score}점</span>
-                    </div>
-                </button>
-            `).join('');
-
-            listEl.querySelectorAll('.history-item-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const item = state.history[Number(btn.dataset.hidx)];
-                    if (item) {
-                        clearFoodPhoto();
-                        document.getElementById('food-query-input').value = item.foodName;
-                        renderFoodResult({
-                            foodName: item.foodName,
-                            ingredientsSummary: item.ingredientsSummary || '저장된 기미론 판독 내역',
-                            ratios: item.ratios
-                        });
-                    }
-                });
-            });
-        }
-
-        /* =====================================================================
-           8. 위치 기운 판독 로직 (풍수 지형 + 방위 오행 합산)
-        ===================================================================== */
-        const PLACE_PROFILES = {
-            forest:        { label: '숲길 · 공원 · 수목원', ratios: { wood: 60, fire: 10, earth: 15, metal: 0, water: 15 } },
-            cafe_sun:      { label: '채광 좋은 카페 · 번화가', ratios: { wood: 10, fire: 60, earth: 15, metal: 10, water: 5 } },
-            mountain_home: { label: '황토 · 주거지 · 서재', ratios: { wood: 10, fire: 10, earth: 60, metal: 10, water: 10 } },
-            office_metal:  { label: '고층 빌딩 · 금융가 · 헬스장', ratios: { wood: 5, fire: 10, earth: 15, metal: 60, water: 10 } },
-            water_side:    { label: '한강 · 해변 · 호수 · 계곡', ratios: { wood: 15, fire: 0, earth: 10, metal: 10, water: 65 } }
-        };
-
-        const DIR_PROFILES = {
-            east:   { label: '동쪽', el: 'wood' },
-            south:  { label: '남쪽', el: 'fire' },
-            center: { label: '중앙·인근', el: 'earth' },
-            west:   { label: '서쪽', el: 'metal' },
-            north:  { label: '북쪽', el: 'water' }
-        };
-
-        function analyzeLocation() {
-            const placeKey = document.getElementById('loc-place-type').value;
-            const dirKey = document.getElementById('loc-direction').value;
-            const customName = document.getElementById('loc-custom-name').value.trim();
-
-            const place = PLACE_PROFILES[placeKey];
-            const dir = DIR_PROFILES[dirKey];
-
-            const combined = { ...place.ratios };
-            combined[dir.el] = Math.min(80, combined[dir.el] + 20);
-            const sum = Object.values(combined).reduce((a, b) => a + b, 0);
-            Object.keys(combined).forEach(k => combined[k] = Math.round((combined[k] / sum) * 100));
-
-            const profile = getActiveProfile();
-            const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
-            const { score, verdict } = evaluateCompatibility(combined, saju);
-
-            const dominantKey = Object.entries(combined).sort((a, b) => b[1] - a[1])[0][0];
-            const domEl = ELEMENTS[dominantKey];
-
-            document.getElementById('loc-verdict-header').className = `p-4 border-b flex items-center justify-between ${domEl.bg} ${domEl.border}`;
-            document.getElementById('loc-verdict-icon').className = `w-11 h-11 rounded-2xl ${domEl.bar} text-white flex items-center justify-center text-lg font-black shadow-sm`;
-            document.getElementById('loc-verdict-icon').textContent = domEl.hanja;
-            document.getElementById('loc-verdict-badge').className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white ${domEl.bar}`;
-            document.getElementById('loc-verdict-badge').textContent = score >= 80 ? '개운(開運) 명당' : (score >= 62 ? '안정 공간' : '기운 조절 필요');
-            document.getElementById('loc-score-text').className = `text-xs font-extrabold ${domEl.text}`;
-            document.getElementById('loc-score-text').textContent = `${score}점`;
-
-            document.getElementById('loc-result-title').textContent =
-                customName ? `${customName} (${dir.label} 방위)` : `${dir.label} ${place.label}`;
-            document.getElementById('loc-analysis-desc').textContent =
-                `이 공간은 ${domEl.label} 기운이 ${combined[dominantKey]}%로 중심을 이루며, ${profile.name}님의 용신인 ${ELEMENTS[saju.needEl].label} 기운과 ${verdict.label} 상태입니다.`;
-            document.getElementById('loc-element-bars').innerHTML = renderElementBarsHTML(combined);
-            document.getElementById('loc-action-tip').textContent =
-                score >= 75
-                    ? `현재 장소에서 30분 이상 산책하거나 중요한 기획·휴식을 취하시면 부족한 ${ELEMENTS[saju.needEl].label} 기운이 크게 보충됩니다.`
-                    : `머무시는 동안 ${ELEMENTS[saju.needEl].label} 기운을 상징하는 음료나 소품을 곁에 두시면 공간의 편중된 기운을 부드럽게 중화할 수 있습니다.`;
-        }
-
-        /* =====================================================================
-           9. 프로필 모달 관리 및 이벤트 바인딩
-        ===================================================================== */
-        function renderModalProfiles() {
-            const list = document.getElementById('modal-profile-list');
-            list.innerHTML = state.profiles.map(p => {
-                const isActive = p.id === state.activeProfileId;
-                const saju = computeSaju(p.birthDate, p.birthTime, p.longitude, p.gender);
-                const needEl = ELEMENTS[saju.needEl];
-                return `
-                    <div class="p-3 rounded-2xl border ${isActive ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
-                        <button type="button" data-pid="${p.id}" class="select-profile-btn flex-1 text-left">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-slate-900">${p.name}</span>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${needEl.bg} ${needEl.text}">용신 ${needEl.label}</span>
-                                ${isActive ? '<span class="text-[10px] font-bold text-emerald-600">● 사용중</span>' : ''}
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">${p.birthDate} ${p.birthTime} · ${p.gender === 'female' ? '여' : '남'}</p>
-                        </button>
-                        <div class="flex items-center gap-1">
-                            <button type="button" data-editid="${p.id}" class="edit-profile-btn px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 rounded-lg">수정</button>
-                            ${state.profiles.length > 1 ? `<button type="button" data-delid="${p.id}" class="del-profile-btn px-2 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-50 rounded-lg">삭제</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            list.querySelectorAll('.select-profile-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.activeProfileId = btn.dataset.pid;
-                    updateHeaderAndManseryeok();
-                    if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
-                    document.getElementById('profile-modal').classList.add('hidden');
-                    showToast(`${getActiveProfile().name} 프로필로 전환되었습니다.`);
-                });
             });
 
-            list.querySelectorAll('.edit-profile-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = state.profiles.find(p => p.id === btn.dataset.editid);
-                    if (!target) return;
-                    document.getElementById('profile-form-title').textContent = `✎ '${target.name}' 정보 수정`;
-                    document.getElementById('btn-reset-form').classList.remove('hidden');
-                    document.getElementById('form-profile-id').value = target.id;
-                    document.getElementById('form-name').value = target.name;
-                    document.getElementById('form-gender').value = target.gender;
-                    document.getElementById('form-birth-date').value = target.birthDate;
-                    document.getElementById('form-birth-time').value = target.birthTime;
-                    document.getElementById('form-city').value = String(target.longitude);
-                });
-            });
-
-            list.querySelectorAll('.del-profile-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const delId = btn.dataset.delid;
-                    state.profiles = state.profiles.filter(p => p.id !== delId);
-                    if (state.activeProfileId === delId) state.activeProfileId = state.profiles[0].id;
-                    state.selectedFamilyIds = state.selectedFamilyIds.filter(id => id !== delId);
-                    saveProfiles();
-                    renderModalProfiles();
-                    updateHeaderAndManseryeok();
-                    showToast('프로필이 삭제되었습니다.');
-                });
-            });
-        }
-
-        function resetProfileForm() {
-            document.getElementById('profile-form-title').textContent = '+ 새 프로필 등록';
-            document.getElementById('btn-reset-form').classList.add('hidden');
-            document.getElementById('form-profile-id').value = '';
-            document.getElementById('form-name').value = '';
-            document.getElementById('form-gender').value = 'female';
-            document.getElementById('form-birth-date').value = '1992-05-14';
-            document.getElementById('form-birth-time').value = '14:30';
-        }
-
-        function compressImageFile(file, maxSide = 1024) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxSide || h > maxSide) {
-                            if (w >= h) {
-                                h = Math.round((h * maxSide) / w);
-                                w = maxSide;
-                            } else {
-                                w = Math.round((w * maxSide) / h);
-                                h = maxSide;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                        resolve({
-                            dataUrl,
-                            base64: dataUrl.split(',')[1],
-                            mime: 'image/jpeg'
-                        });
-                    };
-                    img.onerror = reject;
-                    img.src = ev.target.result;
+            if (matchCount === 0) {
+                // 미등록 일반 식단 기본 균형치
+                return {
+                    ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
+                    notes: ['일반 복합 식단 (중앙 토기 중심 오행 균형)']
                 };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
+            }
+
+            const total = Object.values(sum).reduce((a, b) => a + b, 0);
+            const ratios = {};
+            Object.keys(sum).forEach(k => ratios[k] = Math.round((sum[k] / total) * 100));
+            return { ratios, notes: matchedNotes };
         }
 
+        // 미리보기 환경에서 사진 첨부 시 실제 픽셀 오색(五色) 비율 분석
+        function analyzeImageColors(imgEl) {
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 64;
+                canvas.height = 64;
+                ctx.drawImage(imgEl, 0, 0, 64, 64);
+                const data = ctx.getImageData(0, 0, 64, 64).data;
+
+                let wood = 10, fire = 10, earth = 15, metal = 10, water = 10;
+                for (let i = 0; i < data.length; i += 16) {
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                    const lum = (r + g + b) / 3;
+
+                    if (lum < 65) water += 2; // 흑색·진갈색 (수/금)
+                    else if (lum > 215 && max - min < 25) metal += 2; // 백색 (금)
+                    else if (g > r + 15 && g > b + 15) wood += 3; // 청녹색 (목)
+                    else if (r > g + 35 && r > b + 35) fire += 3; // 적색 (화)
+                    else if (r > 140 && g > 100 && b < 110) earth += 2.5; // 황토·갈색 (토)
+                }
+
+                const total = wood + fire + earth + metal + water;
+                return {
+                    wood: Math.round((wood / total) * 100),
+                    fire: Math.round((fire / total) * 100),
+                    earth: Math.round((earth / total) * 100),
+                    metal: Math.round((metal / total) * 100),
+                    water: Math.round((water / total) * 100)
+                };
+            } catch (e) {
+                return { wood: 15, fire: 20, earth: 30, metal: 20, water: 15 };
+            }
+        }
+
+        function renderOhaengBarAndLabels(barId, labelId, ratios) {
+            const barEl = document.getElementById(barId);
+            const labelEl = document.getElementById(labelId);
+            const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+            barEl.innerHTML = keys.map(k =>
+                `<div class="${OHAENG_META[k].bg} h-full transition-all duration-500" style="width: ${ratios[k]}%"></div>`
+            ).join('');
+
+            labelEl.innerHTML = keys.map(k =>
+                `<div class="${OHAENG_META[k].text}">${OHAENG_META[k].short} ${ratios[k]}%</div>`
+            ).join('');
+        }
+
+        function evaluateHarmony(ratios) {
+            const [lack1, lack2] = currentManseryeok.lacking;
+            const supplementScore = (ratios[lack1] || 0) * 1.1 + (ratios[lack2] || 0) * 0.8;
+            const rawScore = Math.min(98, Math.max(58, Math.round(55 + supplementScore * 0.65)));
+            return rawScore;
+        }
+
+        // ==========================================
+        // 5. UI 이벤트 바인딩
+        // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             // 탭 전환
-            document.querySelectorAll('.tab-btn').forEach(btn => {
+            const tabFood = document.getElementById('tab-food');
+            const tabLoc = document.getElementById('tab-location');
+            const secFood = document.getElementById('section-food');
+            const secLoc = document.getElementById('section-location');
+
+            tabFood.addEventListener('click', () => {
+                tabFood.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+                tabFood.classList.remove('text-gray-500');
+                tabLoc.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+                tabLoc.classList.add('text-gray-500');
+                secFood.classList.remove('hidden');
+                secLoc.classList.add('hidden');
+            });
+
+            tabLoc.addEventListener('click', () => {
+                tabLoc.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+                tabLoc.classList.remove('text-gray-500');
+                tabFood.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+                tabFood.classList.add('text-gray-500');
+                secLoc.classList.remove('hidden');
+                secFood.classList.add('hidden');
+            });
+
+            // 원국 상세 토글
+            document.getElementById('toggle-manseryeok-detail').addEventListener('click', () => {
+                document.getElementById('manseryeok-detail-panel').classList.toggle('hidden');
+            });
+
+            // 음식 입력창 제어
+            const foodInput = document.getElementById('food-input');
+            const clearFoodBtn = document.getElementById('clear-food-input');
+            foodInput.addEventListener('input', () => {
+                clearFoodBtn.classList.toggle('hidden', !foodInput.value.trim());
+            });
+            clearFoodBtn.addEventListener('click', () => {
+                foodInput.value = '';
+                clearFoodBtn.classList.add('hidden');
+                foodInput.focus();
+            });
+
+            // 빠른 음식 칩
+            document.querySelectorAll('.quick-food-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const target = btn.dataset.tab;
-                    document.querySelectorAll('.tab-btn').forEach(b => {
-                        b.className = 'tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800';
-                    });
-                    btn.className = 'tab-btn py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
-
-                    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-                    document.getElementById(`tab-${target}`).classList.remove('hidden');
+                    foodInput.value = btn.textContent;
+                    clearFoodBtn.classList.remove('hidden');
+                    document.getElementById('analyze-food-btn').click();
                 });
             });
 
-            // 개인 / 가족 모드 전환
-            document.getElementById('mode-personal').addEventListener('click', () => {
-                state.foodMode = 'personal';
-                document.getElementById('mode-personal').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 shadow-sm transition';
-                document.getElementById('mode-family').className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
-                document.getElementById('family-selector-box').classList.add('hidden');
-                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
-            });
+            // 사진 첨부 & 미리보기 (우측 상단 불필요 문구 없음)
+            const photoInput = document.getElementById('food-photo-input');
+            const previewBox = document.getElementById('photo-preview-box');
+            const previewImg = document.getElementById('photo-preview-img');
 
-            document.getElementById('mode-family').addEventListener('click', () => {
-                state.foodMode = 'family';
-                document.getElementById('mode-family').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 shadow-sm transition';
-                document.getElementById('mode-personal').className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
-                document.getElementById('family-selector-box').classList.remove('hidden');
-                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
-            });
-
-            // 음식 텍스트 판독
-            document.getElementById('btn-analyze-food').addEventListener('click', () => {
-                runFoodAnalysis({ usePhoto: false });
-            });
-
-            document.getElementById('food-query-input').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    runFoodAnalysis({ usePhoto: false });
-                }
-            });
-
-            // 빠른 태그 & 샘플 식단
-            document.querySelectorAll('.quick-food-tag').forEach(tag => {
-                tag.addEventListener('click', () => {
-                    const food = tag.dataset.food;
-                    document.getElementById('food-query-input').value = food;
-                    runFoodAnalysis({ usePhoto: false, queryOverride: food });
-                });
-            });
-
-            document.getElementById('btn-quick-sample').addEventListener('click', () => {
-                const samples = ['백합조개 칼국수', '검은콩 두부조림', '오리고기 부추무침', '현미밥과 된장국', '말고기 육회'];
-                const pick = samples[Math.floor(Math.random() * samples.length)];
-                document.getElementById('food-query-input').value = pick;
-                runFoodAnalysis({ usePhoto: false, queryOverride: pick });
-            });
-
-            // 사진 업로드 / 촬영 즉시 판독
-            const fileInput = document.getElementById('food-file-input');
-            fileInput.addEventListener('click', () => {
-                fileInput.value = '';
-            });
-            fileInput.addEventListener('change', async (e) => {
-                const file = e.target.files?.[0];
+            photoInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
                 if (!file) return;
-                try {
-                    document.getElementById('food-query-input').value = '';
-                    const compressed = await compressImageFile(file);
-                    state.currentPhotoBase64 = compressed.base64;
-                    state.currentPhotoMime = compressed.mime;
-
-                    document.getElementById('food-preview-img').src = compressed.dataUrl;
-                    document.getElementById('food-vision-badge').textContent = 'AI 본초 비전 분석 중...';
-                    document.getElementById('food-preview-box').classList.remove('hidden');
-
-                    await runFoodAnalysis({ usePhoto: true });
-                } catch (err) {
-                    showToast('사진을 불러오는 중 오류가 발생했습니다.');
-                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedPhotoBase64 = ev.target.result;
+                    previewImg.src = uploadedPhotoBase64;
+                    previewBox.classList.remove('hidden');
+                    showToast('음식 사진이 첨부되었습니다.');
+                };
+                reader.readAsDataURL(file);
             });
 
-            document.getElementById('btn-reanalyze-photo').addEventListener('click', () => {
-                if (state.currentPhotoBase64) {
-                    runFoodAnalysis({ usePhoto: true });
-                }
+            document.getElementById('remove-photo-btn').addEventListener('click', () => {
+                uploadedPhotoBase64 = null;
+                photoInput.value = '';
+                previewImg.src = '';
+                previewBox.classList.add('hidden');
             });
 
-            // 수동 재료 보정 토글 & 적용
-            document.getElementById('btn-toggle-edit-ingredients').addEventListener('click', () => {
-                document.getElementById('manual-ingredient-editor').classList.toggle('hidden');
-            });
-
-            document.getElementById('btn-apply-manual-ingredients').addEventListener('click', () => {
-                const val = document.getElementById('manual-ingredient-input').value.trim();
-                if (!val) {
-                    showToast('수정할 재료명을 입력해 주세요.');
+            // 음식 판독 실행
+            document.getElementById('analyze-food-btn').addEventListener('click', () => {
+                const text = foodInput.value.trim();
+                if (!text && !uploadedPhotoBase64) {
+                    showToast('음식 이름을 입력하거나 사진을 첨부해 주세요.');
                     return;
                 }
-                document.getElementById('food-query-input').value = val;
-                runFoodAnalysis({ usePhoto: false, queryOverride: val });
-                document.getElementById('manual-ingredient-editor').classList.add('hidden');
+
+                let ratios, notes, title;
+                if (text) {
+                    const res = analyzeFoodText(text);
+                    ratios = res.ratios;
+                    notes = res.notes;
+                    title = text;
+                } else {
+                    ratios = analyzeImageColors(previewImg);
+                    notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
+                    title = '첨부한 식단 사진';
+                }
+
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const [lack1, lack2] = currentManseryeok.lacking;
+
+                document.getElementById('food-result-title').textContent = title;
+                document.getElementById('food-harmony-score').textContent = `${score}점`;
+                document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+
+                const badge = document.getElementById('food-result-badge');
+                if (score >= 82) {
+                    badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                } else if (score >= 70) {
+                    badge.textContent = '👍 무난하고 조화로운 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                } else {
+                    badge.textContent = '⚖️ 부재료 보완이 필요한 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                }
+
+                renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
+
+                document.getElementById('food-analysis-desc').textContent =
+                    `판독 근거: ${notes.join(' · ')}. 현재 사주 원국에서 보충이 필요한 ${OHAENG_META[lack1].name}·${OHAENG_META[lack2].name} 기운과 대비해 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
+
+                const pairHints = {
+                    wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
+                    fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
+                    earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
+                    metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
+                    water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
+                };
+                document.getElementById('food-pairing-tip').textContent = pairHints[lack1];
+
+                document.getElementById('food-result-card').classList.remove('hidden');
             });
 
-            // 기록 비우기
-            document.getElementById('btn-clear-history').addEventListener('click', () => {
-                state.history = [];
-                saveHistory();
-                renderHistoryList();
-                showToast('최근 판독 기록을 비웠습니다.');
+            // 위치 환경 칩 선택
+            document.querySelectorAll('.loc-env-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.loc-env-chip').forEach(b => {
+                        b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
+                        b.classList.add('border-gray-200', 'bg-white', 'text-gray-600');
+                    });
+                    btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
+                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-600');
+                    selectedEnvType = btn.dataset.env;
+                });
             });
 
-            // 위치 기운 판독 & GPS
-            document.getElementById('btn-analyze-location').addEventListener('click', analyzeLocation);
-            document.getElementById('loc-place-type').addEventListener('change', analyzeLocation);
-            document.getElementById('loc-direction').addEventListener('change', analyzeLocation);
-
-            document.getElementById('btn-detect-gps').addEventListener('click', () => {
+            // GPS 감지
+            document.getElementById('gps-detect-btn').addEventListener('click', () => {
                 if (!navigator.geolocation) {
-                    showToast('이 브라우저에서는 GPS 위치 기능을 지원하지 않습니다.');
+                    showToast('이 브라우저에서는 GPS를 지원하지 않습니다.');
                     return;
                 }
-                showToast('현재 GPS 좌표를 확인하고 있습니다...');
+                showToast('현재 위치 좌표를 확인 중입니다...');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        const { latitude, longitude } = pos.coords;
-                        const bar = document.getElementById('gps-status-bar');
-                        bar.classList.remove('hidden');
-                        document.getElementById('gps-coord-text').textContent =
-                            `위도 ${latitude.toFixed(4)}° · 경도 ${longitude.toFixed(4)}°`;
-                        analyzeLocation();
-                        showToast('현재 위치의 방위·기운 분석을 완료했습니다.');
+                        const lat = pos.coords.latitude.toFixed(3);
+                        const lon = pos.coords.longitude.toFixed(3);
+                        document.getElementById('location-input').value = `현재 GPS 위치 (${lat}, ${lon})`;
+                        showToast('GPS 위치가 입력되었습니다.');
                     },
                     () => {
-                        showToast('위치 권한이 차단되어 선택된 장소 기준으로 분석합니다.');
-                        analyzeLocation();
+                        document.getElementById('location-input').value = '서울특별시 중심권';
+                        showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
                     }
                 );
             });
 
-            // 프로필 모달 열기/닫기/저장
-            document.getElementById('btn-open-profile-modal').addEventListener('click', () => {
-                resetProfileForm();
-                renderModalProfiles();
-                document.getElementById('profile-modal').classList.remove('hidden');
+            // 위치 판독 실행
+            document.getElementById('analyze-location-btn').addEventListener('click', () => {
+                const locText = document.getElementById('location-input').value.trim() || '현재 머무는 공간';
+                const envRatios = {
+                    city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
+                    nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
+                    water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
+                };
+
+                const ratios = { ...envRatios[selectedEnvType] };
+                if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
+                if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
+                if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
+
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const [lack1] = currentManseryeok.lacking;
+
+                document.getElementById('loc-result-title').textContent = locText;
+                document.getElementById('loc-harmony-score').textContent = `${score}점`;
+                document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+                renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
+
+                document.getElementById('loc-analysis-desc').textContent =
+                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. 내 사주의 부족한 ${OHAENG_META[lack1].name} 기운과 상호작용하여 에너지 순환을 돕습니다.`;
+                document.getElementById('loc-action-tip').textContent =
+                    `추천 개운 행동: ${OHAENG_META[lack1].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+
+                document.getElementById('location-result-card').classList.remove('hidden');
             });
 
-            document.getElementById('btn-edit-current-profile').addEventListener('click', () => {
-                renderModalProfiles();
-                document.getElementById('profile-modal').classList.remove('hidden');
-                const cur = getActiveProfile();
-                document.getElementById('profile-form-title').textContent = `✎ '${cur.name}' 정보 수정`;
-                document.getElementById('btn-reset-form').classList.remove('hidden');
-                document.getElementById('form-profile-id').value = cur.id;
-                document.getElementById('form-name').value = cur.name;
-                document.getElementById('form-gender').value = cur.gender;
-                document.getElementById('form-birth-date').value = cur.birthDate;
-                document.getElementById('form-birth-time').value = cur.birthTime;
-                document.getElementById('form-city').value = String(cur.longitude);
+            // 프로필 모달 열기/닫기
+            const modal = document.getElementById('profile-modal');
+            function renderProfileList() {
+                const list = document.getElementById('saved-profiles-list');
+                list.innerHTML = profiles.map(p => `
+                    <button type="button" data-id="${p.id}" class="prof-select-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${p.id === activeProfileId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'}">
+                        ${p.name}
+                    </button>
+                `).join('');
+
+                document.querySelectorAll('.prof-select-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeProfileId = btn.dataset.id;
+                        localStorage.setItem('ohaeng_active_profile', activeProfileId);
+                        const p = getActiveProfile();
+                        document.getElementById('prof-name').value = p.name;
+                        document.getElementById('prof-date').value = p.date;
+                        document.getElementById('prof-time').value = p.time;
+                        document.getElementById('prof-gender').value = p.gender;
+                        document.getElementById('prof-city').value = String(p.cityOffset);
+                        renderProfileList();
+                        updateHeaderAndManseryeok();
+                        showToast(`'${p.name}' 사주로 전환되었습니다.`);
+                    });
+                });
+            }
+
+            document.getElementById('open-profile-btn').addEventListener('click', () => {
+                const p = getActiveProfile();
+                document.getElementById('prof-name').value = p.name;
+                document.getElementById('prof-date').value = p.date;
+                document.getElementById('prof-time').value = p.time;
+                document.getElementById('prof-gender').value = p.gender;
+                document.getElementById('prof-city').value = String(p.cityOffset);
+                renderProfileList();
+                modal.classList.remove('hidden');
             });
 
-            document.getElementById('btn-close-profile-modal').addEventListener('click', () => {
-                document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('close-profile-btn').addEventListener('click', () => {
+                modal.classList.add('hidden');
             });
 
-            document.getElementById('btn-reset-form').addEventListener('click', resetProfileForm);
+            document.getElementById('save-profile-btn').addEventListener('click', () => {
+                const name = document.getElementById('prof-name').value.trim() || '내 명식';
+                const date = document.getElementById('prof-date').value || '1990-05-15';
+                const time = document.getElementById('prof-time').value || '10:30';
+                const gender = document.getElementById('prof-gender').value;
+                const cityOffset = Number(document.getElementById('prof-city').value);
 
-            document.getElementById('profile-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const editId = document.getElementById('form-profile-id').value;
-                const name = document.getElementById('form-name').value.trim();
-                const gender = document.getElementById('form-gender').value;
-                const birthDate = document.getElementById('form-birth-date').value;
-                const birthTime = document.getElementById('form-birth-time').value;
-                const citySelect = document.getElementById('form-city');
-                const longitude = parseFloat(citySelect.value);
-                const cityLabel = citySelect.options[citySelect.selectedIndex].text.split(' ')[0];
-
-                if (!name || !birthDate || !birthTime) return;
-
-                if (editId) {
-                    const idx = state.profiles.findIndex(p => p.id === editId);
-                    if (idx >= 0) {
-                        state.profiles[idx] = { id: editId, name, gender, birthDate, birthTime, longitude, cityLabel };
-                        state.activeProfileId = editId;
-                    }
+                const existingIdx = profiles.findIndex(p => p.name === name);
+                if (existingIdx >= 0) {
+                    profiles[existingIdx] = { ...profiles[existingIdx], date, time, gender, cityOffset };
+                    activeProfileId = profiles[existingIdx].id;
                 } else {
-                    const newId = 'p_' + Date.now();
-                    state.profiles.push({ id: newId, name, gender, birthDate, birthTime, longitude, cityLabel });
-                    state.activeProfileId = newId;
-                    if (!state.selectedFamilyIds.includes(newId)) state.selectedFamilyIds.push(newId);
+                    const newId = 'prof_' + Date.now();
+                    profiles.push({ id: newId, name, date, time, gender, cityOffset });
+                    activeProfileId = newId;
                 }
 
-                saveProfiles();
+                localStorage.setItem('ohaeng_profiles', JSON.stringify(profiles));
+                localStorage.setItem('ohaeng_active_profile', activeProfileId);
                 updateHeaderAndManseryeok();
-                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
-                document.getElementById('profile-modal').classList.add('hidden');
-                showToast(`${name}님의 만세력이 저장되었습니다.`);
+                modal.classList.add('hidden');
+                showToast(`'${name}' 진태양시 만세력이 적용되었습니다.`);
             });
 
             // 초기 실행
