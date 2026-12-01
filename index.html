@@ -217,27 +217,27 @@
                             <input id="tab-ms-name" type="text" placeholder="이름 입력 (예: 홍길동)" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
                         </div>
                         <div class="relative">
-                            <label class="block text-[11px] font-bold text-sub mb-1">출생지 <span class="text-muted font-medium">(국내·해외 한/영)</span></label>
-                            <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시" placeholder="서울, 도쿄, New York, LA..." class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
-                            <div id="ms-birthplace-ac" class="hidden absolute left-0 right-0 top-[calc(100%+4px)] z-30 bg-white rounded-xl shadow-lg border border-stone-200/90 divide-y divide-stone-100 max-h-48 overflow-y-auto"></div>
+                            <label class="block text-[11px] font-bold text-sub mb-1">출생지 <span class="text-muted font-medium">(도시·주·국가 선택)</span></label>
+                            <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시, 대한민국" placeholder="도시명 입력 (예: London, 광주, Paris...)" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-ink focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                            <div id="ms-birthplace-ac" class="hidden absolute right-0 w-[290px] max-w-[85vw] top-[calc(100%+4px)] z-30 bg-white rounded-xl shadow-xl border border-stone-200/90 divide-y divide-stone-100 max-h-60 overflow-y-auto"></div>
                         </div>
                     </div>
 
                     <div class="px-0.5">
-                        <span id="ms-solar-offset-badge" class="text-[10.5px] font-bold text-toss">서울특별시 · 127.0°E (표준 135°E) → 진태양시 -32분</span>
+                        <span id="ms-solar-offset-badge" class="text-[10.5px] font-bold text-toss">서울특별시, 대한민국 · 127.0°E (표준 135°E) → 진태양시 -32분</span>
                     </div>
 
                     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
                         <span class="text-[10.5px] font-semibold text-muted shrink-0 mr-0.5">주요도시:</span>
-                        <button type="button" data-ms-city="서울특별시" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">서울</button>
-                        <button type="button" data-ms-city="부산광역시" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">부산</button>
-                        <button type="button" data-ms-city="도쿄 (Tokyo)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">도쿄</button>
-                        <button type="button" data-ms-city="베이징 (Beijing)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">베이징</button>
-                        <button type="button" data-ms-city="뉴욕 (New York)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">뉴욕</button>
-                        <button type="button" data-ms-city="로스앤젤레스 (LA)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">LA</button>
-                        <button type="button" data-ms-city="런던 (London)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">런던</button>
-                        <button type="button" data-ms-city="파리 (Paris)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">파리</button>
-                        <button type="button" data-ms-city="시드니 (Sydney)" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">시드니</button>
+                        <button type="button" data-ms-city="서울특별시, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">서울</button>
+                        <button type="button" data-ms-city="부산광역시, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">부산</button>
+                        <button type="button" data-ms-city="도쿄 (Tokyo), Tokyo, Japan" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">도쿄</button>
+                        <button type="button" data-ms-city="베이징 (Beijing), Beijing, China" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">베이징</button>
+                        <button type="button" data-ms-city="뉴욕 (New York), New York, USA" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">뉴욕</button>
+                        <button type="button" data-ms-city="로스앤젤레스 (Los Angeles), California, USA" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">LA</button>
+                        <button type="button" data-ms-city="런던 (London), England, United Kingdom" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">런던</button>
+                        <button type="button" data-ms-city="파리 (Paris), Île-de-France, France" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">파리</button>
+                        <button type="button" data-ms-city="시드니 (Sydney), New South Wales, Australia" class="ms-city-chip px-2 py-0.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[11px] font-semibold text-sub shrink-0 transition">시드니</button>
                     </div>
 
                     <div>
@@ -622,67 +622,241 @@
         }
 
         const WORLD_BIRTHPLACES = [
-            { label: '서울특별시 (Seoul)',               aliases: ['서울', 'seoul', '경기', '수원', '성남', '용인', '고양', '분당', '판교', '춘천', '원주'], lon: 126.98, stdLon: 135 },
-            { label: '인천광역시 (Incheon)',             aliases: ['인천', 'incheon', '부천', '김포', '강화'], lon: 126.70, stdLon: 135 },
-            { label: '대전·세종·충청 (Daejeon)',         aliases: ['대전', 'daejeon', '세종', '청주', '천안', '아산', '충주'], lon: 127.38, stdLon: 135 },
-            { label: '광주·전라 (Gwangju)',              aliases: ['광주', 'gwangju', '전주', '목포', '여수', '순천', '익산'], lon: 126.85, stdLon: 135 },
-            { label: '대구·경북 (Daegu)',                aliases: ['대구', 'daegu', '구미', '안동', '경산', '강릉', '속초'], lon: 128.60, stdLon: 135 },
-            { label: '부산·울산·경남 (Busan)',           aliases: ['부산', 'busan', '울산', 'ulsan', '창원', '김해', '포항', '경주', '진주'], lon: 129.07, stdLon: 135 },
-            { label: '제주특별자치도 (Jeju)',            aliases: ['제주', 'jeju', '서귀포'], lon: 126.53, stdLon: 135 },
-            { label: '도쿄 (Tokyo, Japan)',              aliases: ['도쿄', '동경', 'tokyo', '요코하마', 'yokohama', '지바', '사이타마'], lon: 139.69, stdLon: 135 },
-            { label: '오사카·교토 (Osaka, Japan)',       aliases: ['오사카', 'osaka', '교토', 'kyoto', '고베', 'kobe', '나고야', 'nagoya'], lon: 135.50, stdLon: 135 },
-            { label: '후쿠오카 (Fukuoka, Japan)',        aliases: ['후쿠오카', 'fukuoka', '규슈', '삿포로', 'sapporo'], lon: 130.40, stdLon: 135 },
-            { label: '베이징 (Beijing, China)',          aliases: ['베이징', '북경', 'beijing', '톈진', 'tianjin', '칭다오', 'qingdao', '선양', '하얼빈', '연변'], lon: 116.40, stdLon: 120 },
-            { label: '상하이 (Shanghai, China)',         aliases: ['상하이', '상해', 'shanghai', '항저우', 'hangzhou', '난징', '쑤저우'], lon: 121.47, stdLon: 120 },
-            { label: '홍콩·선전 (Hong Kong)',            aliases: ['홍콩', 'hong kong', 'hongkong', '선전', 'shenzhen', '광저우', 'guangzhou', '마카오', 'macau'], lon: 114.17, stdLon: 120 },
-            { label: '타이베이 (Taipei, Taiwan)',        aliases: ['타이베이', '대만', '타이완', 'taipei', 'taiwan', '가오슝'], lon: 121.56, stdLon: 120 },
-            { label: '싱가포르 (Singapore)',             aliases: ['싱가포르', '싱가폴', 'singapore', '쿠알라룸푸르', 'kuala lumpur'], lon: 103.82, stdLon: 120 },
-            { label: '방콕 (Bangkok, Thailand)',         aliases: ['방콕', '태국', 'bangkok', 'thailand', '치앙마이'], lon: 100.50, stdLon: 105 },
-            { label: '하노이·호치민 (Vietnam)',          aliases: ['하노이', 'hanoi', '호치민', 'ho chi minh', '베트남', 'vietnam', '다낭', 'danang'], lon: 105.83, stdLon: 105 },
-            { label: '마닐라 (Manila, Philippines)',     aliases: ['마닐라', '필리핀', 'manila', 'philippines', '세부', 'cebu'], lon: 120.98, stdLon: 120 },
-            { label: '자카르타 (Jakarta, Indonesia)',    aliases: ['자카르타', '인도네시아', 'jakarta', 'indonesia', '발리', 'bali'], lon: 106.85, stdLon: 105 },
-            { label: '뉴델리 (New Delhi, India)',        aliases: ['뉴델리', '델리', '인도', 'new delhi', 'delhi', 'india', '뭄바이', 'mumbai'], lon: 77.21, stdLon: 82.5 },
-            { label: '뉴욕 (New York, USA)',             aliases: ['뉴욕', 'new york', 'newyork', 'nyc', '보스턴', 'boston', '워싱턴', 'washington', '필라델피아', '애틀랜타', 'atlanta', '마이애미', 'miami'], lon: -74.00, stdLon: -75 },
-            { label: '시카고 (Chicago, USA)',            aliases: ['시카고', 'chicago', '휴스턴', 'houston', '댈러스', 'dallas', '텍사스', 'texas'], lon: -87.63, stdLon: -90 },
-            { label: '로스앤젤레스 (Los Angeles, USA)',  aliases: ['로스앤젤레스', 'la', 'los angeles', '캘리포니아', 'california', '샌디에이고', '라스베이거스', 'las vegas'], lon: -118.24, stdLon: -120 },
-            { label: '샌프란시스코 (San Francisco)',     aliases: ['샌프란시스코', 'san francisco', '실리콘밸리', '산호세', 'san jose'], lon: -122.42, stdLon: -120 },
-            { label: '시애틀 (Seattle, USA)',            aliases: ['시애틀', 'seattle', '포틀랜드', 'portland'], lon: -122.33, stdLon: -120 },
-            { label: '호놀룰루 (Honolulu, Hawaii)',      aliases: ['하와이', '호놀룰루', 'hawaii', 'honolulu'], lon: -157.86, stdLon: -150 },
-            { label: '토론토 (Toronto, Canada)',         aliases: ['토론토', 'toronto', '몬트리올', 'montreal', '오타와', '캐나다'], lon: -79.38, stdLon: -75 },
-            { label: '밴쿠버 (Vancouver, Canada)',       aliases: ['밴쿠버', 'vancouver', '캘거리', 'calgary'], lon: -123.12, stdLon: -120 },
-            { label: '런던 (London, UK)',                aliases: ['런던', '영국', 'london', 'uk', 'united kingdom', '맨체스터', '에든버러', '더블린', 'dublin'], lon: -0.12, stdLon: 0 },
-            { label: '파리 (Paris, France)',             aliases: ['파리', '프랑스', 'paris', 'france', '리옹', '니스'], lon: 2.35, stdLon: 15 },
-            { label: '베를린·프랑크푸르트 (Germany)',    aliases: ['베를린', '독일', '프랑크푸르트', '뮌헨', 'berlin', 'germany', 'frankfurt', 'munich'], lon: 13.40, stdLon: 15 },
-            { label: '로마·밀라노 (Italy)',              aliases: ['로마', '이탈리아', '밀라노', 'rome', 'italy', 'milan'], lon: 12.50, stdLon: 15 },
-            { label: '마드리드·바르셀로나 (Spain)',      aliases: ['마드리드', '바르셀로나', '스페인', 'madrid', 'barcelona', 'spain'], lon: -3.70, stdLon: 15 },
-            { label: '취리히·제네바 (Switzerland)',      aliases: ['취리히', '스위스', '제네바', 'zurich', 'switzerland', 'geneva', '암스테르담', 'amsterdam'], lon: 8.54, stdLon: 15 },
-            { label: '시드니·멜버른 (Australia)',        aliases: ['시드니', '멜버른', '호주', 'sydney', 'melbourne', 'australia', '브리즈번', 'brisbane'], lon: 151.21, stdLon: 150 },
-            { label: '오클랜드 (Auckland, NZ)',          aliases: ['오클랜드', '뉴질랜드', 'auckland', 'new zealand', '웰링턴'], lon: 174.76, stdLon: 180 }
-        ];
+            // 대한민국 주요 및 동명 시·군 구분
+            { label: '서울특별시, 대한민국',                         aliases: ['서울', 'seoul'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '부산광역시, 대한민국',                         aliases: ['부산', 'busan'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '인천광역시, 대한민국',                         aliases: ['인천', 'incheon'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '대구광역시, 대한민국',                         aliases: ['대구', 'daegu'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '대전광역시, 대한민국',                         aliases: ['대전', 'daejeon'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '광주광역시, 대한민국',                         aliases: ['광주', 'gwangju'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '광주시, 경기도, 대한민국',                     aliases: ['광주', '경기 광주', 'gwangju gyeonggi'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '울산광역시, 대한민국',                         aliases: ['울산', 'ulsan'], lon: 129.31, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '세종특별자치시, 대한민국',                     aliases: ['세종', 'sejong'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '수원시, 경기도, 대한민국',                     aliases: ['수원', 'suwon', '경기'], lon: 127.03, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '성남시, 경기도, 대한민국',                     aliases: ['성남', '분당', '판교', 'seongnam'], lon: 127.14, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '고양시, 경기도, 대한민국',                     aliases: ['고양', '일산', 'goyang'], lon: 126.83, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '용인시, 경기도, 대한민국',                     aliases: ['용인', 'yongin'], lon: 127.18, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '춘천시, 강원특별자치도, 대한민국',             aliases: ['춘천', '강원', 'chuncheon'], lon: 127.73, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '강릉시, 강원특별자치도, 대한민국',             aliases: ['강릉', '속초', 'gangneung'], lon: 128.90, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '고성군, 강원특별자치도, 대한민국',             aliases: ['고성', '강원 고성', 'goseong gangwon'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '고성군, 경상남도, 대한민국',                   aliases: ['고성', '경남 고성', 'goseong gyeongnam'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '청주시, 충청북도, 대한민국',                   aliases: ['청주', '충북', 'cheongju'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '천안시, 충청남도, 대한민국',                   aliases: ['천안', '아산', '충남', 'cheonan'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '전주시, 전북특별자치도, 대한민국',             aliases: ['전주', '익산', '군산', '전북', 'jeonju'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '여수시, 전라남도, 대한민국',                   aliases: ['여수', '순천', '목포', '전남', 'yeosu'], lon: 127.66, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '포항시, 경상북도, 대한민국',                   aliases: ['포항', '경주', '구미', '안동', '경북', 'pohang'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '창원시, 경상남도, 대한민국',                   aliases: ['창원', '김해', '진주', '거제', '경남', 'changwon'], lon: 128.68, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
+            { label: '제주시, 제주특별자치도, 대한민국',             aliases: ['제주', '서귀포', 'jeju'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul', isKorea: true, country: 'KR' },
 
-        function resolveBirthplaceInfo(placeStr) {
-            const raw = String(placeStr || '').trim();
-            const calcOffset = (lon, stdLon) => Math.round((lon - stdLon) * 4);
-            if (!raw) {
-                return { display: '서울특별시 (Seoul)', lon: 126.98, stdLon: 135, offsetMins: calcOffset(126.98, 135), matched: true };
-            }
-            const lower = raw.toLowerCase();
-            for (const item of WORLD_BIRTHPLACES) {
-                if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
-                    return {
-                        display: item.label,
-                        lon: item.lon,
-                        stdLon: item.stdLon,
-                        offsetMins: calcOffset(item.lon, item.stdLon),
-                        matched: true
-                    };
-                }
-            }
-            return { display: raw, lon: null, stdLon: null, offsetMins: 0, matched: false };
+            // 동명 해외 주요 도시들 (국가·주 명확 구분)
+            { label: '런던 (London), England, United Kingdom',       aliases: ['런던', '영국', 'london', 'uk', 'united kingdom'], lon: -0.12, stdLon: 0, tz: 'Europe/London', country: 'GB' },
+            { label: '런던 (London), Ontario, Canada',               aliases: ['런던', '캐나다 런던', 'london', 'ontario', 'canada'], lon: -81.25, stdLon: -75, tz: 'America/Toronto', country: 'CA' },
+            { label: '파리 (Paris), Île-de-France, France',          aliases: ['파리', '프랑스', 'paris', 'france'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris', country: 'FR' },
+            { label: '파리 (Paris), Texas, USA',                     aliases: ['파리', '텍사스 파리', 'paris', 'texas', 'usa'], lon: -95.55, stdLon: -90, tz: 'America/Chicago', country: 'US' },
+            { label: '그랑빌 (Granville), Normandy, France',         aliases: ['그랑빌', 'granville', '노르망디', 'normandy', 'france'], lon: -1.60, stdLon: 15, tz: 'Europe/Paris', country: 'FR' },
+            { label: '캠브리지 (Cambridge), England, United Kingdom', aliases: ['캠브리지', '케임브리지', 'cambridge', 'uk', 'england'], lon: 0.12, stdLon: 0, tz: 'Europe/London', country: 'GB' },
+            { label: '캠브리지 (Cambridge), Massachusetts, USA',     aliases: ['캠브리지', '케임브리지', 'cambridge', 'massachusetts', 'boston'], lon: -71.11, stdLon: -75, tz: 'America/New_York', country: 'US' },
+            { label: '포틀랜드 (Portland), Oregon, USA',             aliases: ['포틀랜드', 'portland', 'oregon'], lon: -122.68, stdLon: -120, tz: 'America/Los_Angeles', country: 'US' },
+            { label: '포틀랜드 (Portland), Maine, USA',              aliases: ['포틀랜드', 'portland', 'maine'], lon: -70.26, stdLon: -75, tz: 'America/New_York', country: 'US' },
+            { label: '산호세 (San Jose), California, USA',           aliases: ['산호세', '새너제이', 'san jose', 'california', '실리콘밸리'], lon: -121.89, stdLon: -120, tz: 'America/Los_Angeles', country: 'US' },
+            { label: '산호세 (San José), San José, Costa Rica',      aliases: ['산호세', '코스타리카', 'san jose', 'costa rica'], lon: -84.09, stdLon: -90, tz: 'America/Costa_Rica', country: 'CR' },
+            { label: '발렌시아 (Valencia), Valencia, Spain',         aliases: ['발렌시아', 'valencia', 'spain', '스페인'], lon: -0.38, stdLon: 15, tz: 'Europe/Madrid', country: 'ES' },
+            { label: '발렌시아 (Valencia), Carabobo, Venezuela',     aliases: ['발렌시아', 'valencia', 'venezuela', '베네수엘라'], lon: -68.01, stdLon: -60, tz: 'America/Caracas', country: 'VE' },
+
+            // 아시아·미주·유럽·오세아니아 대표 도시
+            { label: '도쿄 (Tokyo), Tokyo, Japan',                   aliases: ['도쿄', '동경', 'tokyo', 'japan', '일본'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo', country: 'JP' },
+            { label: '오사카 (Osaka), Osaka, Japan',                 aliases: ['오사카', 'osaka', '교토', 'kyoto', 'japan'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo', country: 'JP' },
+            { label: '후쿠오카 (Fukuoka), Fukuoka, Japan',           aliases: ['후쿠오카', 'fukuoka', '삿포로', 'sapporo', 'japan'], lon: 130.40, stdLon: 135, tz: 'Asia/Tokyo', country: 'JP' },
+            { label: '베이징 (Beijing), Beijing, China',             aliases: ['베이징', '북경', 'beijing', 'china', '중국'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai', country: 'CN' },
+            { label: '상하이 (Shanghai), Shanghai, China',           aliases: ['상하이', '상해', 'shanghai', 'china'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai', country: 'CN' },
+            { label: '홍콩 (Hong Kong), Hong Kong SAR',              aliases: ['홍콩', 'hong kong', 'hongkong'], lon: 114.17, stdLon: 120, tz: 'Asia/Hong_Kong', country: 'HK' },
+            { label: '타이베이 (Taipei), Taiwan',                    aliases: ['타이베이', '대만', '타이완', 'taipei', 'taiwan'], lon: 121.56, stdLon: 120, tz: 'Asia/Taipei', country: 'TW' },
+            { label: '싱가포르 (Singapore), Singapore',              aliases: ['싱가포르', '싱가폴', 'singapore'], lon: 103.82, stdLon: 120, tz: 'Asia/Singapore', country: 'SG' },
+            { label: '방콕 (Bangkok), Thailand',                     aliases: ['방콕', '태국', 'bangkok', 'thailand'], lon: 100.50, stdLon: 105, tz: 'Asia/Bangkok', country: 'TH' },
+            { label: '하노이 (Hanoi), Vietnam',                      aliases: ['하노이', 'hanoi', '베트남', 'vietnam'], lon: 105.83, stdLon: 105, tz: 'Asia/Ho_Chi_Minh', country: 'VN' },
+            { label: '호치민 (Ho Chi Minh City), Vietnam',           aliases: ['호치민', 'ho chi minh', '사이공', 'vietnam'], lon: 106.63, stdLon: 105, tz: 'Asia/Ho_Chi_Minh', country: 'VN' },
+            { label: '뉴욕 (New York), New York, USA',               aliases: ['뉴욕', 'new york', 'newyork', 'nyc', 'usa'], lon: -74.00, stdLon: -75, tz: 'America/New_York', country: 'US' },
+            { label: '보스턴 (Boston), Massachusetts, USA',          aliases: ['보스턴', 'boston', 'massachusetts', 'usa'], lon: -71.06, stdLon: -75, tz: 'America/New_York', country: 'US' },
+            { label: '워싱턴 D.C. (Washington), D.C., USA',          aliases: ['워싱턴', 'washington', 'dc', 'usa'], lon: -77.04, stdLon: -75, tz: 'America/New_York', country: 'US' },
+            { label: '시카고 (Chicago), Illinois, USA',              aliases: ['시카고', 'chicago', 'illinois', 'usa'], lon: -87.63, stdLon: -90, tz: 'America/Chicago', country: 'US' },
+            { label: '휴스턴 (Houston), Texas, USA',                 aliases: ['휴스턴', 'houston', '댈러스', 'dallas', 'texas', 'usa'], lon: -95.37, stdLon: -90, tz: 'America/Chicago', country: 'US' },
+            { label: '로스앤젤레스 (Los Angeles), California, USA',  aliases: ['로스앤젤레스', 'la', 'los angeles', 'california', 'usa'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles', country: 'US' },
+            { label: '샌프란시스코 (San Francisco), California, USA', aliases: ['샌프란시스코', 'san francisco', 'california', 'usa'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles', country: 'US' },
+            { label: '시애틀 (Seattle), Washington, USA',            aliases: ['시애틀', 'seattle', 'washington', 'usa'], lon: -122.33, stdLon: -120, tz: 'America/Los_Angeles', country: 'US' },
+            { label: '호놀룰루 (Honolulu), Hawaii, USA',             aliases: ['하와이', '호놀룰루', 'hawaii', 'honolulu', 'usa'], lon: -157.86, stdLon: -150, tz: 'Pacific/Honolulu', country: 'US' },
+            { label: '토론토 (Toronto), Ontario, Canada',            aliases: ['토론토', 'toronto', 'ontario', 'canada', '캐나다'], lon: -79.38, stdLon: -75, tz: 'America/Toronto', country: 'CA' },
+            { label: '밴쿠버 (Vancouver), British Columbia, Canada', aliases: ['밴쿠버', 'vancouver', 'bc', 'canada', '캐나다'], lon: -123.12, stdLon: -120, tz: 'America/Vancouver', country: 'CA' },
+            { label: '베를린 (Berlin), Berlin, Germany',             aliases: ['베를린', '독일', 'berlin', 'germany'], lon: 13.40, stdLon: 15, tz: 'Europe/Berlin', country: 'DE' },
+            { label: '프랑크푸르트 (Frankfurt), Hesse, Germany',      aliases: ['프랑크푸르트', 'frankfurt', 'germany', '독일'], lon: 8.68, stdLon: 15, tz: 'Europe/Berlin', country: 'DE' },
+            { label: '로마 (Rome), Lazio, Italy',                    aliases: ['로마', '이탈리아', 'rome', 'italy'], lon: 12.50, stdLon: 15, tz: 'Europe/Rome', country: 'IT' },
+            { label: '밀라노 (Milan), Lombardy, Italy',              aliases: ['밀라노', 'milan', 'italy', '이탈리아'], lon: 9.19, stdLon: 15, tz: 'Europe/Rome', country: 'IT' },
+            { label: '마드리드 (Madrid), Madrid, Spain',             aliases: ['마드리드', 'madrid', 'spain', '스페인'], lon: -3.70, stdLon: 15, tz: 'Europe/Madrid', country: 'ES' },
+            { label: '취리히 (Zurich), Zurich, Switzerland',         aliases: ['취리히', '스위스', 'zurich', 'switzerland'], lon: 8.54, stdLon: 15, tz: 'Europe/Zurich', country: 'CH' },
+            { label: '시드니 (Sydney), New South Wales, Australia',  aliases: ['시드니', '호주', 'sydney', 'australia'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney', country: 'AU' },
+            { label: '멜버른 (Melbourne), Victoria, Australia',      aliases: ['멜버른', 'melbourne', 'australia', '호주'], lon: 144.96, stdLon: 150, tz: 'Australia/Melbourne', country: 'AU' },
+            { label: '오클랜드 (Auckland), Auckland, New Zealand',   aliases: ['오클랜드', '뉴질랜드', 'auckland', 'new zealand'], lon: 174.76, stdLon: 180, tz: 'Pacific/Auckland', country: 'NZ' }
+        ];
+        const DYNAMIC_BIRTHPLACE_CACHE = {};
+
+        // 균시차(Equation of Time, EoT) 천문 계산 (단위: 분, -14.2분 ~ +16.4분)
+        function calcEquationOfTimeMins(y, m, d) {
+            const startOfYear = Date.UTC(y, 0, 0);
+            const currentDay = Date.UTC(y, m - 1, d);
+            const doy = Math.floor((currentDay - startOfYear) / 86400000);
+            const b = ((2 * Math.PI) / 365) * (doy - 81);
+            const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+            return Math.round(eot * 10) / 10;
         }
 
-        function getBirthplaceSolarOffsetMins(placeStr) {
-            return resolveBirthplaceInfo(placeStr).offsetMins;
+        // IANA 타임존 DB를 이용한 출생일 당시의 실제 UTC 오프셋 및 표준 자오선 역산
+        function getIanaHistoricalStdLon(tz, y, m, d, hh = 12, mm = 0) {
+            if (!tz) return null;
+            try {
+                const probeUtc = new Date(Date.UTC(y, m - 1, d, hh, mm));
+                const dtf = new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz,
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                });
+                const parts = dtf.formatToParts(probeUtc);
+                const map = {};
+                parts.forEach(p => { map[p.type] = p.value; });
+                const ly = Number(map.year);
+                const lm = Number(map.month);
+                const ld = Number(map.day);
+                let lhh = Number(map.hour);
+                if (lhh === 24) lhh = 0;
+                const lmm = Number(map.minute);
+                const localAsUtc = Date.UTC(ly, lm - 1, ld, lhh, lmm);
+                const offsetMins = Math.round((localAsUtc - probeUtc.getTime()) / 60000);
+                const effectiveStdLon = Math.round((offsetMins / 4) * 10) / 10;
+                const hSign = offsetMins >= 0 ? '+' : '-';
+                const absM = Math.abs(offsetMins);
+                const hPart = Math.floor(absM / 60);
+                const mPart = absM % 60;
+                const utcLabel = `UTC${hSign}${hPart}${mPart ? ':' + String(mPart).padStart(2, '0') : ''}`;
+                return { effectiveStdLon, offsetMins, utcLabel };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // 전 세계 모든 국가 및 연·월·일별 역사적 표준 자오선(stdLon) 및 서머타임(DST) 판정
+        function getHistoricalTimezoneRule(matchedItem, y, m, d, hh = 12, mm = 0) {
+            const ymd = y * 10000 + m * 100 + d;
+            const countryCode = matchedItem.country || (matchedItem.isKorea ? 'KR' : (matchedItem.tz === 'Europe/Paris' ? 'FR' : 'OTHER'));
+
+            // 1. 대한민국 근현대 표준시 (127.5°E / 135°E) 및 1948~1988 서머타임 정밀 규칙
+            if (countryCode === 'KR') {
+                let stdLon = 135;
+                let ruleNote = '표준 135°E';
+                if (ymd < 19080401) {
+                    stdLon = 127.5;
+                    ruleNote = '대한제국 이전 127.5°E';
+                } else if (ymd >= 19080401 && ymd <= 19111231) {
+                    stdLon = 127.5;
+                    ruleNote = '구한말 표준 127.5°E';
+                } else if (ymd >= 19540321 && ymd <= 19610809) {
+                    stdLon = 127.5;
+                    ruleNote = '1954~61 표준 127.5°E';
+                }
+
+                let dstMins = 0;
+                if ((ymd >= 19480601 && ymd <= 19480912) ||
+                    (ymd >= 19490403 && ymd <= 19490910) ||
+                    (ymd >= 19500401 && ymd <= 19500909) ||
+                    (ymd >= 19510506 && ymd <= 19510908) ||
+                    (ymd >= 19550505 && ymd <= 19550908) ||
+                    (ymd >= 19560520 && ymd <= 19560929) ||
+                    (ymd >= 19570505 && ymd <= 19570921) ||
+                    (ymd >= 19580504 && ymd <= 19580920) ||
+                    (ymd >= 19590503 && ymd <= 19590919) ||
+                    (ymd >= 19600501 && ymd <= 19600917) ||
+                    (ymd >= 19870510 && ymd <= 19871010) ||
+                    (ymd >= 19880508 && ymd <= 19881008)) {
+                    dstMins = -60;
+                    ruleNote += ' · 서머타임 -60분';
+                }
+                return { stdLon, dstMins, ruleNote };
+            }
+
+            // 2. 프랑스 1911.03.10 이전 파리 자오선(2.34°E) 예외 보정
+            if (countryCode === 'FR' && ymd < 19110311) {
+                return { stdLon: 2.34, dstMins: 0, ruleNote: '프랑스 구 파리표준시 2.34°E (UTC+0:09)' };
+            }
+
+            // 3. 전 세계 모든 해외 지역(미국·유럽·아시아·오세아니아): IANA 타임존 DB에서 출생 연·월·일 당시의 실제 표준시·서머타임 자동 역산
+            const iana = getIanaHistoricalStdLon(matchedItem.tz, y, m, d, hh, mm);
+            if (iana) {
+                const isDstDiff = Math.abs(iana.effectiveStdLon - matchedItem.stdLon) >= 1;
+                const lonText = iana.effectiveStdLon >= 0 ? `${iana.effectiveStdLon}°E` : `${Math.abs(iana.effectiveStdLon)}°W`;
+                return {
+                    stdLon: iana.effectiveStdLon,
+                    dstMins: 0,
+                    ruleNote: `${iana.utcLabel} · 당시 표준 ${lonText}${isDstDiff ? ' (서머타임/역사표준시 반영)' : ''}`
+                };
+            }
+
+            const fallbackStd = matchedItem.stdLon;
+            return {
+                stdLon: fallbackStd,
+                dstMins: 0,
+                ruleNote: `표준 ${fallbackStd >= 0 ? fallbackStd + '°E' : Math.abs(fallbackStd) + '°W'}`
+            };
+        }
+
+        function resolveBirthplaceInfo(placeStr, dateParts = null) {
+            const raw = String(placeStr || '').trim();
+            const y = dateParts?.y || 1990;
+            const m = dateParts?.m || 5;
+            const d = dateParts?.d || 15;
+            const hh = dateParts?.hh ?? 12;
+            const mm = dateParts?.mm ?? 0;
+            const eotMins = calcEquationOfTimeMins(y, m, d);
+
+            let matchedItem = null;
+            if (!raw) {
+                matchedItem = WORLD_BIRTHPLACES[0];
+            } else if (DYNAMIC_BIRTHPLACE_CACHE[raw]) {
+                matchedItem = DYNAMIC_BIRTHPLACE_CACHE[raw];
+            } else {
+                const lower = raw.toLowerCase();
+                matchedItem = WORLD_BIRTHPLACES.find(item => item.label.toLowerCase() === lower)
+                    || WORLD_BIRTHPLACES.find(item => item.aliases.some(a => lower.includes(a)))
+                    || null;
+            }
+
+            if (matchedItem) {
+                const hist = getHistoricalTimezoneRule(matchedItem, y, m, d, hh, mm);
+                const lonDiffMins = Math.round((matchedItem.lon - hist.stdLon) * 4);
+                const totalOffsetMins = Math.round(lonDiffMins + eotMins + hist.dstMins);
+                return {
+                    display: matchedItem.label,
+                    lon: matchedItem.lon,
+                    stdLon: hist.stdLon,
+                    lonDiffMins,
+                    eotMins,
+                    dstMins: hist.dstMins,
+                    ruleNote: hist.ruleNote,
+                    offsetMins: totalOffsetMins,
+                    matched: true
+                };
+            }
+            return {
+                display: raw,
+                lon: null,
+                stdLon: null,
+                lonDiffMins: 0,
+                eotMins,
+                dstMins: 0,
+                ruleNote: '현지 표준시',
+                offsetMins: Math.round(eotMins),
+                matched: false
+            };
+        }
+
+        function getBirthplaceSolarOffsetMins(placeStr, dateParts = null) {
+            return resolveBirthplaceInfo(placeStr, dateParts).offsetMins;
         }
 
         function calculateFullManseryeok(rawDt, opts = {}) {
@@ -692,7 +866,7 @@
             const gender = opts.gender || 'M';
             const calType = opts.calType || 'solar';
             const leapType = opts.leapType || 'normal';
-            const solarOffsetMins = getBirthplaceSolarOffsetMins(opts.birthplace);
+            const solarOffsetMins = getBirthplaceSolarOffsetMins(opts.birthplace, parsed);
 
             let { y, m, d, hh, mm, hasTime } = parsed;
             let calcDate = new Date(Date.UTC(y, m - 1, d, hh, mm));
@@ -727,10 +901,11 @@
             const monthOffsetFromIn = (monthBranchIdx - 2 + 12) % 12;
             const monthStemIdx = (inMonthStemStart + monthOffsetFromIn) % 10;
 
+            // 정밀 일진(日柱) 산출: 한국천문연구원 공식 만세력 기준 (1900-01-01 = 갑술일, stem=0, branch=10)
             const dayUtc = Date.UTC(sy, sm - 1, sd);
             const baseUtc = Date.UTC(1900, 0, 1);
             const diffDays = Math.floor((dayUtc - baseUtc) / 86400000);
-            const dayStemIdx = ((diffDays % 10) + 10) % 10;
+            const dayStemIdx = (((0 + diffDays) % 10) + 10) % 10;
             const dayBranchIdx = (((10 + diffDays) % 12) + 12) % 12;
 
             const buildPillarObj = (key, label, sIdx, bIdx, isDayMaster = false) => ({
@@ -747,7 +922,8 @@
             let hourPillar = null;
             if (hasTime) {
                 const totalMins = shh * 60 + smm;
-                const hourBranchIdx = Math.floor(((totalMins + 30) % 1440) / 120);
+                // 정통 시진 경계 (23:00~01:00 자시, 01:00~03:00 축시 ...)
+                const hourBranchIdx = Math.floor(((totalMins + 60) % 1440) / 120);
                 const ziHourStemStart = (dayStemIdx % 5) * 2;
                 const hourStemIdx = (ziHourStemStart + hourBranchIdx) % 10;
                 hourPillar = buildPillarObj('hour', '시주', hourStemIdx, hourBranchIdx, false);
@@ -1227,16 +1403,18 @@
             const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
             const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
             const birthplace = document.getElementById('tab-ms-birthplace').value.trim();
-            const bpInfo = resolveBirthplaceInfo(birthplace);
+            const parsedForBadge = parseRawDateTime12(rawDt, unknownTime);
+            const bpInfo = resolveBirthplaceInfo(birthplace, parsedForBadge);
             const bpBadgeEl = document.getElementById('ms-solar-offset-badge');
             if (bpBadgeEl) {
                 const sign = bpInfo.offsetMins > 0 ? '+' : '';
+                const eotSign = bpInfo.eotMins > 0 ? '+' : '';
                 if (bpInfo.matched) {
                     const lonTxt = bpInfo.lon >= 0 ? `${bpInfo.lon.toFixed(1)}°E` : `${Math.abs(bpInfo.lon).toFixed(1)}°W`;
-                    const stdTxt = bpInfo.stdLon >= 0 ? `${bpInfo.stdLon}°E` : `${Math.abs(bpInfo.stdLon)}°W`;
-                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (표준 ${stdTxt}) → 진태양시 ${sign}${bpInfo.offsetMins}분`;
+                    const lonDiffSign = bpInfo.lonDiffMins > 0 ? '+' : '';
+                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (${bpInfo.ruleNote}) · 경도 ${lonDiffSign}${bpInfo.lonDiffMins}분 + 균시차 ${eotSign}${bpInfo.eotMins}분 = ${sign}${bpInfo.offsetMins}분`;
                 } else {
-                    bpBadgeEl.textContent = `${bpInfo.display} · 현지 표준시 기준 적용`;
+                    bpBadgeEl.textContent = `${bpInfo.display} · 균시차 ${eotSign}${bpInfo.eotMins}분 반영`;
                 }
             }
 
@@ -2462,30 +2640,86 @@
 
             const bpInputEl = document.getElementById('tab-ms-birthplace');
             const bpAcBox = document.getElementById('ms-birthplace-ac');
-            bpInputEl.addEventListener('input', (e) => {
-                const q = (e.target.value || '').trim().toLowerCase();
-                if (!q) {
+            let bpFetchTimer = null;
+
+            const renderBirthplaceDropdown = (items, isRemote = false) => {
+                if (!items || items.length === 0) {
                     bpAcBox.classList.add('hidden');
                     return;
                 }
-                const matches = WORLD_BIRTHPLACES.filter(item =>
-                    item.label.toLowerCase().includes(q) || item.aliases.some(a => a.includes(q))
-                ).slice(0, 8);
-                if (matches.length === 0) {
-                    bpAcBox.classList.add('hidden');
-                    return;
-                }
-                bpAcBox.innerHTML = matches.map(item => {
+                const headerHtml = isRemote
+                    ? `<div class="px-3 py-1 bg-canvas text-[10px] font-bold text-sub">🌍 전 세계 지명 검색 결과 (지역명, 주/도, 국가명)</div>`
+                    : `<div class="px-3 py-1 bg-canvas text-[10px] font-bold text-sub">📍 출생지 선택 (동명 도시 구분)</div>`;
+
+                bpAcBox.innerHTML = headerHtml + items.map(item => {
+                    const lonTxt = item.lon >= 0 ? `${item.lon.toFixed(1)}°E` : `${Math.abs(item.lon).toFixed(1)}°W`;
                     const off = Math.round((item.lon - item.stdLon) * 4);
                     const sign = off > 0 ? '+' : '';
                     return `
-                        <button type="button" data-pick-bp="${escapeHtml(item.label)}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-canvas flex items-center justify-between gap-2 transition">
-                            <span class="text-[12px] font-bold text-ink truncate">${escapeHtml(item.label)}</span>
-                            <span class="text-[10.5px] font-semibold text-toss shrink-0">표준 ${item.stdLon >= 0 ? item.stdLon + '°E' : Math.abs(item.stdLon) + '°W'} (${sign}${off}분)</span>
+                        <button type="button" data-pick-bp="${escapeHtml(item.label)}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-tossSoft/50 flex items-center justify-between gap-2 transition">
+                            <span class="text-[12px] font-bold text-ink leading-snug">${escapeHtml(item.label)}</span>
+                            <span class="text-[10px] font-semibold text-toss shrink-0">${lonTxt} (${sign}${off}분)</span>
                         </button>
                     `;
                 }).join('');
                 bpAcBox.classList.remove('hidden');
+            };
+
+            bpInputEl.addEventListener('input', (e) => {
+                const rawVal = (e.target.value || '').trim();
+                const q = rawVal.toLowerCase();
+                if (bpFetchTimer) clearTimeout(bpFetchTimer);
+                if (!q) {
+                    bpAcBox.classList.add('hidden');
+                    return;
+                }
+
+                // 1. 내장 동명 도시 DB에서 부분 일치 모두 검색 (런던 입력 시 영국 런던 & 캐나다 런던 동시 표시)
+                const localMatches = WORLD_BIRTHPLACES.filter(item =>
+                    item.label.toLowerCase().includes(q) || item.aliases.some(a => a.includes(q) || q.includes(a))
+                ).slice(0, 10);
+
+                if (localMatches.length > 0) {
+                    renderBirthplaceDropdown(localMatches, false);
+                }
+
+                // 2. 내장 DB에 없거나 2글자 이상 검색 시 전 세계 지오코딩 API(Open-Meteo)로 '도시명, 주/도, 국가명' 실시간 조회
+                if (rawVal.length >= 2) {
+                    bpFetchTimer = setTimeout(async () => {
+                        try {
+                            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(rawVal)}&count=8&language=ko&format=json`);
+                            if (!res.ok) return;
+                            const data = await res.json();
+                            if (!Array.isArray(data.results) || data.results.length === 0) return;
+
+                            const remoteItems = data.results.map(r => {
+                                const parts = [r.name, r.admin1, r.country].filter(Boolean);
+                                const uniqueParts = parts.filter((v, idx) => parts.indexOf(v) === idx);
+                                const label = uniqueParts.join(', ');
+                                const tz = r.timezone || 'UTC';
+                                const iana = getIanaHistoricalStdLon(tz, 2000, 1, 15, 12, 0);
+                                const stdLon = iana ? iana.effectiveStdLon : Math.round(r.longitude / 15) * 15;
+                                const obj = {
+                                    label,
+                                    aliases: [r.name.toLowerCase()],
+                                    lon: Number(r.longitude),
+                                    stdLon,
+                                    tz,
+                                    isKorea: r.country_code === 'KR',
+                                    country: r.country_code || 'OTHER'
+                                };
+                                DYNAMIC_BIRTHPLACE_CACHE[label] = obj;
+                                return obj;
+                            });
+
+                            const merged = [...localMatches];
+                            remoteItems.forEach(ri => {
+                                if (!merged.some(m => m.label === ri.label)) merged.push(ri);
+                            });
+                            renderBirthplaceDropdown(merged.slice(0, 10), localMatches.length === 0);
+                        } catch (_) {}
+                    }, 300);
+                }
             });
             bpInputEl.addEventListener('change', () => {
                 renderManseryeokTab(false, true);
