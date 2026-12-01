@@ -121,7 +121,7 @@
                         <div class="flex gap-2">
                             <div class="relative flex-1">
                                 <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
-                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 배, 무, 오리고기, 양갈비)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 모과, 배, 무, 오리고기)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
                             </div>
                             <button id="btn-analyze-food" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
                                 판독
@@ -1765,6 +1765,17 @@
         }
 
         const MASTER_FOOD_PRESETS = {
+            '모과 (목과 木瓜 · 과실)': {
+                name: '모과 (목과 木瓜 · 과실)',
+                stateType: 'raw',
+                stateLabel: '식재료 · 서근활락(舒筋活絡) 약용 과실',
+                dominant: 'wood',
+                ratios: { wood: 55, fire: 0, earth: 25, metal: 20, water: 0 },
+                summary: '울퉁불퉁한 노란 껍질과 향긋한 산미(酸味)를 지닌 모과(木瓜)는 이름 그대로 간(肝)과 근육·관절을 부드럽게 펴주는 목(木 55%)과 비위 습기를 다스리는 토(土 25%), 기관지를 수렴하는 금(金 20%) 기운의 본초 과실입니다.',
+                baseReason: '동의보감 본초 성질(목과 木瓜): 산미(酸味) 입간·서근 목(木) 55% + 화위(和胃)·거습 토(土) 25% + 떫은 수렴 금(金) 20%',
+                cookingReason: '생과는 매우 단단하고 떫어 모과청·모과차로 숙성하거나 달여 마실 때 향기와 약성이 가장 잘 우러납니다.',
+                tip: '목(木) 기운이 약해 근육이 잘 뭉치거나 기관지가 약한 분께 좋으며, 위산이 많거나 변비가 심한 분은 진하게 많이 드시지 마세요.'
+            },
             '배 (과일 생식)': {
                 name: '배 (과일 생식)',
                 stateType: 'raw',
@@ -1845,6 +1856,7 @@
         };
 
         const INGREDIENT_TOKENS = [
+            { kw: ['모과', '목과', '모과차', '모과청', '퀸스'], ratios: { wood: 55, fire: 0, earth: 25, metal: 20, water: 0 }, note: '모과(木瓜 · 동의보감 서근활락 목·토·금)' },
             { kw: ['배', '나주배', '신고배', '배숙'], ratios: { wood: 0, fire: 0, earth: 15, metal: 45, water: 40 }, note: '배(윤폐청열 금·수)' },
             { kw: ['무', '무생채', '깍두기', '동치미', '무국'], ratios: { wood: 10, fire: 0, earth: 25, metal: 50, water: 15 }, note: '무(신미 숙강·소화 금·토)' },
             { kw: ['오리', '압육', '훈제오리', '오리로스', '오리탕'], ratios: { wood: 10, fire: 10, earth: 25, metal: 0, water: 55 }, note: '오리고기(동의보감 수금 凉性)' },
@@ -1939,42 +1951,138 @@
         }
 
         async function callBackendVisionAI(imageBase64, mimeType, query, mode) {
-            const herbStandardInstruction = `[필수 오행 본초 기준: 황제내경·동의보감 오곡·오과·오축·오채]
-- 오곡 맥(麥: 밀, 밀가루, 보리, 우동, 국수, 빵, 라면) = 목(木) 중심 (우동의 경우 면이 주재료이므로 목(木) 45~50%, 육수 수(水) 25~30%, 토(土) 15%)
-- 오곡 서(黍: 기장, 수수) = 화(火) 중심
-- 오곡 직(稷: 조, 옥수수, 감자, 고구마) = 토(土) 중심
-- 오곡 도(稻: 벼, 쌀, 밥, 떡) = 금(金) 중심
-- 오곡 두(豆: 콩, 두부, 된장) = 수(水) 중심
-- 오축: 닭=목(木), 양=화(火), 소=토(土), 말=금(金), 돼지·오리=수(水)
-- 어류 정밀 분류: 고등어·꽁치·삼치·갈치(등푸른생선, 황제내경 오취 腥=금)=금(金) 45%·수(水) 35%, 붕어·잉어·미꾸라지·메기(민물어류, 동의보감 보비위)=토(土) 55%·수(水) 30%, 일반 바다생선·해산물=수(水) 65%
-- 오과·오채: 감귤·나물=목(木), 배·복숭아·무·파·마늘=금(金), 미역·다시마=수(水)
-위 기준을 반드시 적용하여 밀가루·면 요리는 목(木), 등푸른생선은 금(金), 붕어·잉어는 토(土) 중심으로 판독하고 근거를 작성하세요.`;
+            const herbStandardInstruction = `당신은 『황제내경(黃帝內經)』과 『동의보감(東醫寶鑑)』의 오곡·오과·오축·오채·오미 정통 본초 체계에 기반한 식재료 및 음식 판독 전문가입니다.
+사용자가 보낸 사진(또는 텍스트)을 정밀하게 관찰하여 정확한 한국어 품목명을 식별하고, 오행 비율(wood, fire, earth, metal, water 합계 100)을 JSON으로 반환하세요.
+
+[필수 준수 기준 - 황제내경·동의보감 정통 오행 배속]
+0. 시각 구별 주의:
+   - 울퉁불퉁한 노란 껍질에 사과·배처럼 단단한 흰 과육과 갈색 씨방이 있는 과일은 유자·배가 아니라 반드시 '모과(木瓜)'로 식별하고 목(木) 55%, 토(土) 25%, 금(金) 20%로 판독할 것.
+   - 우동·칼국수·국수·라면 등 밀가루 면 요리는 면(맥 麥=목)이 주재료이므로 목(木) 45~50%, 육수 수(水) 25~30%, 토(土) 15% 중심으로 판독할 것.
+1. 오곡(五穀):
+   - 맥(麥 · 밀, 밀가루, 보리, 우동, 국수, 빵, 라면): 목(木) 55%, 토(土) 20%, 수(水) 20%, 화(火) 5%
+   - 서(黍 · 기장, 수수): 화(火) 55%, 토(土) 25%, 목(木) 15%, 수(水) 5%
+   - 직(稷 · 조, 옥수수, 감자, 고구마): 토(土) 65%, 수(水) 15%, 화(火) 10%, 목(木) 10%
+   - 도(稻 · 벼, 쌀, 밥, 현미, 떡): 금(金) 50%, 토(土) 30%, 수(水) 15%, 목(木) 5%
+   - 두(豆 · 콩, 두부, 된장, 청국장): 수(水) 60%, 토(土) 20%, 목(木) 15%, 금(金) 5%
+2. 오과(五果) 및 약용 과실:
+   - 모과(木瓜 · 퀸스): 목(木) 55%, 토(土) 25%, 금(金) 20%
+   - 이(李 · 자두, 감귤, 오렌지, 레몬, 매실): 목(木) 55%, 수(水) 25%, 토(土) 15%, 화(火) 5%
+   - 행(杏 · 살구, 앵두): 화(火) 50%, 목(木) 25%, 토(土) 15%, 금(金) 10%
+   - 조(棗 · 대추, 감, 곶감): 토(土) 60%, 화(火) 15%, 목(木) 15%, 수(水) 10%
+   - 도·리(桃梨 · 복숭아, 배, 사과): 금(金) 50%, 수(水) 30%, 토(土) 15%, 목(木) 5%
+   - 율(栗 · 밤, 호두, 잣): 수(水) 55%, 토(土) 25%, 금(金) 10%, 목(木) 10%
+3. 오축(五畜) 및 수산물:
+   - 계(雞 · 닭고기, 달걀): 목(木) 55%, 화(火) 25%, 토(土) 15%, 수(水) 5%
+   - 양(羊 · 양고기, 염소고기): 화(火) 70%, 토(土) 15%, 목(木) 10%, 수(水) 5%
+   - 우(牛 · 소고기, 한우): 토(土) 70%, 수(水) 15%, 화(火) 10%, 목(木) 5%
+   - 마(馬 · 말고기): 금(金) 55%, 화(火) 25%, 토(土) 15%, 수(水) 5%
+   - 체·압(彘鴨 · 돼지고기, 오리고기): 수(水) 60%, 토(土) 20%, 목(木) 10%, 화(火) 5%, 금(金) 5%
+   - 어류 정밀 분류:
+     * 고등어·꽁치·삼치·갈치(등푸른생선, 황제내경 오취 腥=금): 금(金) 45%, 수(水) 35%, 화(火) 15%, 토(土) 5%
+     * 붕어·잉어·미꾸라지·메기(민물어류, 동의보감 감평 보비위): 토(土) 55%, 수(水) 30%, 목(木) 10%, 화(火) 5%
+     * 일반 바다생선·갑각류·해조류: 수(水) 65%, 토(土) 15%, 목(木) 10%, 화(火) 5%, 금(金) 5%
+4. 오채(五菜) 및 기타:
+   - 구·규(韭葵 · 부추, 시금치, 상추, 씀바귀, 봄나물): 목(木) 55%, 화(火) 15%, 수(水) 15%, 토(土) 15%
+   - 해(薤 · 달래, 염교): 화(火) 45%, 목(木) 30%, 토(土) 10%, 수(水) 10%, 금(金) 5%
+   - 토채(호박, 아욱, 버섯): 토(土) 60%, 목(木) 20%, 수(水) 15%, 화(火) 5%
+   - 총(蔥 · 파, 마늘, 양파, 무, 고추, 생강): 금(金) 55%, 토(土) 20%, 화(火) 10%, 목(木) 10%, 수(水) 5%
+   - 곽(藿 · 콩잎, 미역, 다시마, 김): 수(水) 65%, 목(木) 15%, 토(土) 10%, 금(金) 10%
+   - 그 외 등록되지 않은 전 세계 모든 식재료·과일·요리도 색·기미(五味)·생장환경·조리법을 분석하여 오행 비율을 산출할 것.
+
+반드시 아래 JSON 형식으로만 응답하세요:
+{
+  "name": "식별된 정확한 한국어 품목명",
+  "stateType": "raw 또는 cooked",
+  "stateLabel": "오곡/오과/오축/오채 분류 및 상태 설명",
+  "ratios": { "wood": 20, "fire": 20, "earth": 20, "metal": 20, "water": 20 },
+  "summary": "핵심 설명 1~2문장",
+  "baseReason": "황제내경·동의보감 본초 근거",
+  "cookingReason": "조리·생식 상태 반영 근거",
+  "tip": "섭취 및 체질 팁"
+}`;
 
             const enrichedQuery = query
-                ? `${query}\n\n${herbStandardInstruction}`
+                ? `사용자 보조 힌트: ${query}\n\n${herbStandardInstruction}`
                 : herbStandardInstruction;
 
+            // 1단계: Vercel 배포 서버(/api/analyze) 우선 호출
             try {
                 const res = await fetch('/api/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ imageBase64, mimeType, query: enrichedQuery, mode })
                 });
-                const data = await res.json().catch(() => null);
-                if (!res.ok) {
-                    return { __error: data?.error || `서버 응답 오류 (${res.status})` };
+                if (res.ok) {
+                    const data = await res.json().catch(() => null);
+                    if (data && data.name && data.ratios) {
+                        return {
+                            ...data,
+                            pipelineSource: 'Gemini 비전 AI · 황제내경 본초 판독',
+                            confidence: 0.98
+                        };
+                    }
                 }
-                if (!data || !data.name || !data.ratios) {
-                    return { __error: 'AI 응답 형식이 올바르지 않습니다.' };
-                }
-                return {
-                    ...data,
-                    pipelineSource: 'Gemini 비전 AI · 황제내경 본초 판독',
-                    confidence: 0.97
-                };
-            } catch (err) {
-                return { __error: err.message || '네트워크 연결 실패' };
+            } catch (_) {}
+
+            // 2단계: 브라우저 직접 Gemini Vision API 호출 (Preview 환경 및 서버 미응답 시 즉시 작동, 지수 백오프 적용)
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const parts = [{ text: `${enrichedQuery}\n\n분석 모드: ${mode || 'auto'}` }];
+            if (imageBase64) {
+                parts.push({
+                    inlineData: {
+                        mimeType: mimeType || 'image/jpeg',
+                        data: imageBase64
+                    }
+                });
             }
+
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    temperature: 0.2
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const directRes = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!directRes.ok) {
+                        if (attempt < delays.length && (directRes.status === 429 || directRes.status >= 500)) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        return { __error: `비전 AI 응답 오류 (${directRes.status})` };
+                    }
+                    const directJson = await directRes.json();
+                    const rawText = directJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) {
+                        return { __error: '비전 AI 응답이 비어 있습니다.' };
+                    }
+                    const cleanJsonStr = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                    const parsed = JSON.parse(cleanJsonStr);
+                    if (parsed && parsed.name && parsed.ratios) {
+                        return {
+                            ...parsed,
+                            pipelineSource: 'Gemini 비전 AI · 황제내경 본초 판독',
+                            confidence: 0.98
+                        };
+                    }
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                        continue;
+                    }
+                    return { __error: err.message || '비전 AI 연결 실패' };
+                }
+            }
+            return { __error: '비전 AI 판독 시간 초과' };
         }
 
         function analyzeImagePixelsLocally(dataUrl, mode) {
@@ -1988,20 +2096,20 @@
                         canvas.width = size;
                         canvas.height = size;
                         const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, size, size);
-                        const pixels = ctx.getImageData(0, 0, size, size).data;
-
-                        let total = 0, greenLeaf = 0, citrusOrange = 0, redMeat = 0, brightWhite = 0, goldenBrown = 0;
+                        let total = 0, greenLeaf = 0, citrusOrange = 0, brightYellow = 0, redMeat = 0, brightWhite = 0, goldenBrown = 0;
                         for (let i = 0; i < pixels.length; i += 4) {
                             const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
                             total++;
                             if (g > r + 10 && g > b + 15 && g > 65) greenLeaf++;
                             if (r > 175 && g > 85 && g < 195 && b < 85 && (r - b) > 105) citrusOrange++;
+                            if (r > 180 && g > 165 && b < 110 && Math.abs(r - g) < 45) brightYellow++;
                             if (r > 125 && r > g * 1.45 && r > b * 1.45 && g < 120) redMeat++;
                             if (r > 205 && g > 205 && b > 195) brightWhite++;
                             if (r > 165 && g > 120 && b > 55 && b < 130 && r > g && g > b) goldenBrown++;
                         }
-                        if (brightWhite / total > 0.25 && greenLeaf / total > 0.12) {
+                        if (brightYellow / total > 0.14 && brightWhite / total > 0.18) {
+                            resolve({ ...MASTER_FOOD_PRESETS['모과 (목과 木瓜 · 과실)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.90 });
+                        } else if (brightWhite / total > 0.25 && greenLeaf / total > 0.12) {
                             resolve({ ...MASTER_FOOD_PRESETS['무 (생무 · 뿌리채소)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
                         } else if (goldenBrown / total > 0.24 && brightWhite / total > 0.12) {
                             resolve({ ...MASTER_FOOD_PRESETS['배 (과일 생식)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
