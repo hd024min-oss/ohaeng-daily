@@ -1765,6 +1765,17 @@
         }
 
         const MASTER_FOOD_PRESETS = {
+            '우엉 (우방근 牛蒡根 · 근채)': {
+                name: '우엉 (우방근 牛蒡根 · 근채)',
+                stateType: 'raw',
+                stateLabel: '식재료 · 동의보감 신고한(辛苦寒) 약성 뿌리채소',
+                dominant: 'metal',
+                ratios: { wood: 10, fire: 0, earth: 20, metal: 40, water: 30 },
+                summary: '짙은 갈색 껍질과 치밀한 흰 속살을 지닌 우엉(우방근)은 『동의보감』에서 성질이 차갑고(寒=수) 맛이 맵고 쓰며(辛苦=금·화) 폐경·위경의 열독을 소통시키는 금(金 40%) · 수(水 30%) · 토(土 20%) 중심 본초 뿌리채소입니다.',
+                baseReason: '동의보감 본초 성질(우방근 牛蒡根): 신미(辛味) 발산·폐기 소통 금(金) 40% + 한량(寒凉) 청열·진액 수(水) 30% + 근채 토(土) 20%',
+                cookingReason: '생우엉·우엉차로 활용할 때 청열·해독 작용이 가장 선명하며, 조림으로 익히면 단맛(토)과 온기가 보태집니다.',
+                tip: '화(火)가 많아 인후·피부에 열독이 오르거나 변비가 있는 분께 특히 좋으며, 속이 매우 차고 설사가 잦은 분은 소량만 드세요.'
+            },
             '모과 (목과 木瓜 · 과실)': {
                 name: '모과 (목과 木瓜 · 과실)',
                 stateType: 'raw',
@@ -2102,7 +2113,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, size, size);
                         const pixels = ctx.getImageData(0, 0, size, size).data;
-                        let total = 0, greenLeaf = 0, citrusOrange = 0, brightYellow = 0, redMeat = 0, brightWhite = 0, goldenBrown = 0;
+                        let total = 0, greenLeaf = 0, citrusOrange = 0, brightYellow = 0, redMeat = 0, brightWhite = 0, goldenBrown = 0, darkEarthBrown = 0;
                         for (let i = 0; i < pixels.length; i += 4) {
                             const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
                             total++;
@@ -2112,8 +2123,11 @@
                             if (r > 125 && r > g * 1.45 && r > b * 1.45 && g < 120) redMeat++;
                             if (r > 205 && g > 205 && b > 195) brightWhite++;
                             if (r > 165 && g > 120 && b > 55 && b < 130 && r > g && g > b) goldenBrown++;
+                            if (r >= 65 && r <= 155 && g >= 45 && g <= 120 && b >= 25 && b <= 90 && r > g && g > b) darkEarthBrown++;
                         }
-                        if (brightYellow / total > 0.14 && brightWhite / total > 0.18) {
+                        if (darkEarthBrown / total > 0.28 && brightWhite / total > 0.03 && brightWhite / total < 0.25 && greenLeaf / total < 0.12) {
+                            resolve({ ...MASTER_FOOD_PRESETS['우엉 (우방근 牛蒡根 · 근채)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.90 });
+                        } else if (brightYellow / total > 0.14 && brightWhite / total > 0.18) {
                             resolve({ ...MASTER_FOOD_PRESETS['모과 (목과 木瓜 · 과실)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.90 });
                         } else if (brightWhite / total > 0.25 && greenLeaf / total > 0.12) {
                             resolve({ ...MASTER_FOOD_PRESETS['무 (생무 · 뿌리채소)'], pipelineSource: '로컬 시각 패턴 판독', confidence: 0.88 });
