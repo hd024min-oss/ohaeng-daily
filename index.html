@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행일상 · 음식·영양제·위치 판독기</title>
+    <title>오행일상 · 음식·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <script>
@@ -42,105 +42,105 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-                    <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted font-medium transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span class="text-[11px]">기록 · 밸런스</span>
-                    </button>
-                </nav>
+        @keyframes spinFast {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast { animation: spinFast 0.75s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+    <div class="w-full max-w-md bg-canvas min-h-screen flex flex-col relative shadow-xl">
 
-                <!-- 명식 전환 & 만세력 추가/수정 바텀시트 -->
-                <div id="profiles-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end justify-center">
-                    <div class="w-full max-w-md bg-white rounded-t-[28px] p-5 pb-7 max-h-[88vh] overflow-y-auto space-y-4 animate-slide-up">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-[17px] font-extrabold text-ink">기준 명식 · 가족 관리</h3>
-                                <p class="text-[12px] text-sub mt-0.5">누구의 체질 기준으로 판독할지 선택하세요</p>
+        <!-- 상단 헤더 -->
+        <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-toss shrink-0"></span>
+                <h1 class="text-[18px] font-extrabold tracking-tight text-ink shrink-0">오행일상</h1>
+            </div>
+            <button id="btn-open-profiles" type="button" class="flex items-center gap-1.5 bg-white hover:bg-stone-50 active:scale-[0.98] transition px-3 py-1.5 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.05)] border border-stone-200/70 shrink-0">
+                <span id="header-profile-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="header-profile-name" class="text-[12.5px] font-bold text-ink">나 (본인)</span>
+                <span id="header-profile-need" class="text-[11px] font-bold text-toss">수 필요</span>
+                <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </button>
+        </header>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="flex-1 px-4 pb-24 space-y-3.5 overflow-y-auto">
+
+            <!-- 탭 1: 음식 · 식재료 스캔 -->
+            <section id="tab-food" class="space-y-3.5">
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-[18px] font-extrabold tracking-tight text-ink">무엇을 드시나요?</h2>
+                            <p class="text-[12px] text-sub mt-0.5">전통 본초·오미 DB + 비전 AI 즉시 판독</p>
+                        </div>
+                        <span id="active-need-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-tossSoft text-toss shrink-0">보완 목표 · 수(水)</span>
+                    </div>
+
+                    <!-- 분석 모드 세그먼트 -->
+                    <div class="grid grid-cols-3 gap-1 p-1 bg-canvas rounded-2xl">
+                        <button type="button" data-food-mode="auto" class="food-mode-btn py-2 rounded-xl text-[12px] font-bold transition bg-white text-ink shadow-sm">자동 판별</button>
+                        <button type="button" data-food-mode="raw" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">식재료(조리 전)</button>
+                        <button type="button" data-food-mode="cooked" class="food-mode-btn py-2 rounded-xl text-[12px] font-semibold transition text-sub">요리(조리 후)</button>
+                    </div>
+
+                    <!-- 사진 스캔 드롭존 -->
+                    <div id="food-dropzone" class="relative rounded-2xl bg-canvas hover:bg-stone-200/60 transition overflow-hidden border border-transparent hover:border-stone-300">
+                        <input id="food-file-input" type="file" accept="image/*" class="hidden" />
+                        <label id="food-upload-empty" for="food-file-input" class="py-5 px-4 flex items-center gap-3.5 cursor-pointer select-none">
+                            <div class="w-12 h-12 rounded-2xl bg-toss text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                             </div>
-                            <button id="btn-close-profiles" type="button" class="w-8 h-8 rounded-full bg-canvas flex items-center justify-center text-sub hover:text-ink">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/></svg>
+                            <div class="text-left min-w-0">
+                                <p class="text-[14px] font-bold text-ink">사진으로 바로 스캔하기</p>
+                                <p class="text-[12px] text-sub mt-0.5 truncate">음식, 나물, 과일, 육류 사진 즉시 자동 판독</p>
+                            </div>
+                            <svg class="w-4 h-4 text-muted ml-auto shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                        </label>
+                        <div id="food-preview-box" class="hidden">
+                            <div class="relative">
+                                <img id="food-preview-img" src="" alt="음식 이미지" class="w-full h-44 object-cover" />
+                                <button id="btn-clear-food-photo" type="button" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition" title="사진 지우기">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/></svg>
+                                </button>
+                                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                                    <label for="food-file-input" class="px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold cursor-pointer hover:bg-black/80">다른 사진</label>
+                                    <button id="btn-analyze-food-photo-now" type="button" class="px-3.5 py-1.5 rounded-full bg-toss hover:bg-blue-600 text-white text-[11.5px] font-bold shadow-md transition">
+                                        다시 판독하기 →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 텍스트 검색 + 실시간 자동완성 -->
+                    <div class="relative">
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+                                <input id="food-text-input" type="text" autocomplete="off" placeholder="음식·나물·식재료 검색 (예: 배, 무, 오리고기, 양갈비)" class="w-full pl-9 pr-3 py-3 rounded-2xl bg-canvas text-[13px] font-medium text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-toss/40 focus:bg-white transition" />
+                            </div>
+                            <button id="btn-analyze-food" type="button" class="px-5 py-3 rounded-2xl bg-toss hover:bg-blue-600 active:scale-[0.97] text-white text-[13px] font-bold transition shrink-0 shadow-sm">
+                                판독
                             </button>
                         </div>
+                        <div id="food-autocomplete" class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-20 bg-white rounded-2xl shadow-lg border border-stone-200/80 divide-y divide-stone-100 overflow-hidden"></div>
+                    </div>
 
-                        <div id="modal-profile-list" class="space-y-2"></div>
-
-                        <form id="form-add-profile" class="pt-3 border-t border-stone-100 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <p id="prof-form-title" class="text-[13px] font-extrabold text-ink">+ 가족 · 지인 명식 추가</p>
-                                <button id="btn-cancel-edit-prof" type="button" class="hidden text-[11.5px] font-bold text-muted hover:text-ink">새로 추가 모드로</button>
-                            </div>
-                            <input id="edit-prof-id" type="hidden" value="" />
-                            <div class="grid grid-cols-2 gap-2">
-                                <input id="new-prof-name" type="text" required placeholder="이름 (예: 김민수)" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-toss/40" />
-                                <select id="new-prof-group" class="px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-semibold text-ink focus:outline-none">
-                                    <option value="가족">가족</option>
-                                    <option value="친구·지인">친구·지인</option>
-                                    <option value="직장·거래처">직장·거래처</option>
-                                </select>
-                            </div>
-
-                            <!-- 만세력 생년월일시 입력 영역 -->
-                            <div class="p-3 rounded-2xl bg-canvas/80 space-y-2.5 border border-stone-200/70">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11.5px] font-extrabold text-ink">📅 만세력 생년월일시 (건강 오행 자동 산출)</span>
-                                    <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-stone-200/70">
-                                        <button type="button" data-cal-type="solar" class="cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-toss text-white">양력</button>
-                                        <button type="button" data-cal-type="lunar" class="cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold text-sub">음력</button>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input id="new-prof-birth" type="date" value="1990-05-15" class="px-2.5 py-2 rounded-xl bg-white text-[12px] font-bold text-ink border border-stone-200/70 focus:outline-none focus:ring-2 focus:ring-toss/40" />
-                                    <select id="new-prof-hour" class="px-2.5 py-2 rounded-xl bg-white text-[12px] font-bold text-ink border border-stone-200/70 focus:outline-none">
-                                        <option value="-1">출생시간 모름</option>
-                                        <option value="0">자시 (23:30~01:29)</option>
-                                        <option value="2">축시 (01:30~03:29)</option>
-                                        <option value="4">인시 (03:30~05:29)</option>
-                                        <option value="6">묘시 (05:30~07:29)</option>
-                                        <option value="8">진시 (07:30~09:29)</option>
-                                        <option value="10" selected>사시 (09:30~11:29)</option>
-                                        <option value="12">오시 (11:30~13:29)</option>
-                                        <option value="14">미시 (13:30~15:29)</option>
-                                        <option value="16">신시 (15:30~17:29)</option>
-                                        <option value="18">유시 (17:30~19:29)</option>
-                                        <option value="20">술시 (19:30~21:29)</option>
-                                        <option value="22">해시 (21:30~23:29)</option>
-                                    </select>
-                                </div>
-                                <!-- 실시간 산출된 사주 팔자 4주 미리보기 -->
-                                <div id="manseryeok-preview-box" class="bg-white rounded-xl p-2.5 border border-stone-200/60 space-y-1.5">
-                                    <div class="flex items-center justify-between text-[11px]">
-                                        <span class="font-bold text-sub">산출 원국 (시·일·월·년)</span>
-                                        <span id="manseryeok-auto-badge" class="text-[10.5px] font-bold text-toss">건강 균형 오행 자동 반영됨</span>
-                                    </div>
-                                    <div id="manseryeok-pillars-grid" class="grid grid-cols-4 gap-1.5 text-center"></div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-sub mb-1">건강 보완 오행 (직접 수정 가능)</label>
-                                    <select id="new-prof-need" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-toss focus:outline-none">
-                                        <option value="wood">목(木) · 간담·순환</option>
-                                        <option value="fire">화(火) · 심혈·온기</option>
-                                        <option value="earth" selected>토(土) · 비위·소화</option>
-                                        <option value="metal">금(金) · 폐·호흡기</option>
-                                        <option value="water">수(水) · 신장·진액</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-sub mb-1">과잉·주의 오행 (직접 수정 가능)</label>
-                                    <select id="new-prof-excess" class="w-full px-3 py-2.5 rounded-xl bg-canvas text-[13px] font-bold text-yukaRed focus:outline-none">
-                                        <option value="wood">목(木) 강함</option>
-                                        <option value="fire" selected>화(火) 강함</option>
-                                        <option value="earth">토(土) 강함</option>
-                                        <option value="metal">금(金) 강함</option>
-                                        <option value="water">수(水) 강함</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <button id="btn-submit-profile" type="submit" class="w-full py-3 rounded-2xl bg-ink hover:bg-stone-800 text-white text-[13px] font-bold transition">
-                                명식 저장하기
-                            </button>
-                        </form>
+                    <!-- 빠른 비교 칩 -->
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-semibold text-muted">바로 테스트해 보기</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-quick-food="배 (과일 생식)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍐 배</button>
+                            <button type="button" data-quick-food="무 (생무 · 뿌리채소)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥕 무</button>
+                            <button type="button" data-quick-food="오리고기 (압육 · 수금)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🦆 오리고기</button>
+                            <button type="button" data-quick-food="씀바귀 (고채 · 봄나물)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🌱 씀바귀</button>
+                            <button type="button" data-quick-food="감귤 (귤)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍊 감귤</button>
+                            <button type="button" data-quick-food="생 양고기 · 양갈비 (프렌치랙)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🍖 생 양갈비</button>
+                            <button type="button" data-quick-food="생 소고기 (조리 전 원재료)" data-quick-mode="raw" class="quick-food-btn px-3 py-1.5 rounded-full bg-canvas hover:bg-stone-200/80 text-[12px] font-semibold text-ink transition">🥩 생 소고기</button>
+                        </div>
                     </div>
                 </div>
 
@@ -224,7 +224,7 @@
             </button>
         </nav>
 
-        <!-- 명식 전환 & 간편 추가 바텀시트 -->
+        <!-- 명식 전환 & 만세력 추가/수정 바텀시트 -->
         <div id="profiles-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end justify-center">
             <div class="w-full max-w-md bg-white rounded-t-[28px] p-5 pb-7 max-h-[88vh] overflow-y-auto space-y-4 animate-slide-up">
                 <div class="flex items-center justify-between">
@@ -328,7 +328,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = "ohaeng_daily_v14_state";
+        const STORAGE_KEY = "ohaeng_daily_v15_state";
 
         const ELEMENTS = {
             wood:  { key: 'wood',  ko: '목', hanja: '木', label: '목(木)', color: '#10B981', soft: '#ECFDF5', text: '#047857' },
@@ -347,9 +347,6 @@
             { id: 'p_team',   name: '박팀장',    group: '직장·거래처', needEl: 'earth', excessEl: 'wood',  birthDate: '1984-03-18', birthHour: 6,  calType: 'solar', pillarsText: '갑자 · 정묘 · 을묘 · 기묘' }
         ];
 
-        // ============================================================
-        // 내장 만세력 계산 엔진 (천간·지지·24절기 근사·건강 오행 균형 산출)
-        // ============================================================
         const STEMS = [
             { ko: '갑', hanja: '甲', el: 'wood' },
             { ko: '을', hanja: '乙', el: 'wood' },
@@ -480,6 +477,163 @@
         }
 
         let profileFormCalType = 'solar';
+        let lastDeletedProfile = null;
+        let toastTimer = null;
+
+        let state = {
+            activeTab: 'food',
+            foodMode: 'auto',
+            activeProfileId: 'p_me',
+            profiles: [...DEFAULT_PROFILES],
+            history: [],
+            learnedFoods: {},
+            currentFoodResult: null,
+            currentLocResult: null,
+            foodRankGroup: '전체',
+            locRankGroup: '전체',
+            foodCompanionIds: [],
+            locCompanionIds: [],
+            uploadedImageBase64: null,
+            uploadedImageMime: null,
+            uploadedImagePreviewUrl: null,
+            uploadedImageFileName: ''
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) state.profiles = parsed.profiles;
+                if (parsed.activeProfileId && state.profiles.some(p => p.id === parsed.activeProfileId)) {
+                    state.activeProfileId = parsed.activeProfileId;
+                } else {
+                    state.activeProfileId = state.profiles[0].id;
+                }
+                if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 40);
+                if (parsed.learnedFoods && typeof parsed.learnedFoods === 'object') state.learnedFoods = parsed.learnedFoods;
+            } catch (_) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    activeProfileId: state.activeProfileId,
+                    profiles: state.profiles,
+                    history: state.history.map(h => ({ ...h, thumb: null })),
+                    learnedFoods: state.learnedFoods
+                }));
+            } catch (_) {}
+        }
+
+        function getActiveProfile() {
+            return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizeRatios(raw) {
+            const obj = {};
+            let sum = 0;
+            ELEMENT_KEYS.forEach(k => {
+                const v = Math.max(0, Number(raw?.[k]) || 0);
+                obj[k] = v;
+                sum += v;
+            });
+            if (sum <= 0) return { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
+            let acc = 0;
+            ELEMENT_KEYS.forEach((k, idx) => {
+                if (idx === ELEMENT_KEYS.length - 1) {
+                    obj[k] = Math.max(0, 100 - acc);
+                } else {
+                    obj[k] = Math.round((obj[k] / sum) * 100);
+                    acc += obj[k];
+                }
+            });
+            return obj;
+        }
+
+        function getDominantElement(ratios) {
+            let best = 'earth';
+            let maxVal = -1;
+            ELEMENT_KEYS.forEach(k => {
+                if ((ratios[k] || 0) > maxVal) {
+                    maxVal = ratios[k];
+                    best = k;
+                }
+            });
+            return best;
+        }
+
+        function formatShortTime(iso) {
+            if (!iso) return '방금';
+            try {
+                const d = new Date(iso);
+                return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            } catch (_) {
+                return '오늘';
+            }
+        }
+
+        function showToast(msg, withUndo = false) {
+            const el = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const undoBtn = document.getElementById('toast-undo');
+            msgEl.textContent = msg;
+            undoBtn.classList.toggle('hidden', !withUndo);
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), withUndo ? 4500 : 2800);
+        }
+
+        function compressImageFile(file, maxDim = 800) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('파일 읽기 실패'));
+                reader.onload = () => {
+                    const rawUrl = String(reader.result || '');
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('이미지 디코딩 실패'));
+                    img.onload = () => {
+                        try {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w >= h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+                            const commaIdx = compressedUrl.indexOf(',');
+                            resolve({
+                                previewUrl: compressedUrl,
+                                base64: commaIdx > -1 ? compressedUrl.slice(commaIdx + 1) : '',
+                                mimeType: 'image/jpeg'
+                            });
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.src = rawUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
 
         function updateManseryeokPreview(autoApplyElements = true) {
             const birthVal = document.getElementById('new-prof-birth')?.value;
@@ -533,21 +687,6 @@
             document.getElementById('btn-submit-profile').textContent = '명식 저장하기';
             document.getElementById('btn-cancel-edit-prof').classList.add('hidden');
             document.getElementById('new-prof-name').value = '';
-            document.getElementById('new-prof-birth').value = '1990-05-15';
-            document.getElementById('new-prof-hour').value = '10';
-            profileFormCalType = 'solar';
-            syncCalTypeButtons();
-            updateManseryeokPreview(true);
-        }
-
-        function syncCalTypeButtons() {
-            document.querySelectorAll('.cal-type-btn').forEach(btn => {
-                const active = btn.dataset.calType === profileFormCalType;
-                btn.className = `cal-type-btn px-2 py-0.5 rounded-md text-[10.5px] transition ${active ? 'font-bold bg-toss text-white' : 'font-semibold text-sub'}`;
-            });
-        }
-
-        let lastDeletedProfile = null;
             document.getElementById('new-prof-birth').value = '1990-05-15';
             document.getElementById('new-prof-hour').value = '10';
             profileFormCalType = 'solar';
@@ -1103,158 +1242,6 @@
             resultEl.classList.remove('hidden');
         }
 
-        const SUPPLEMENT_PRESETS = {
-            '마그네슘 L-트레온산 (Magtein)': {
-                name: '마그네슘 L-트레온산 (Magtein)',
-                grade: '우수 · 고순도',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '금(金) 숙강·진정 · 수(水) 보조',
-                cautionEl: 'water',
-                additives: [
-                    { name: '식물성 셀룰로오스 캡슐', risk: '안전', color: '#00B074' },
-                    { name: '스테아린산마그네슘 (소량)', risk: '무난', color: '#F59E0B' }
-                ],
-                summary: '뇌혈관장벽(BBB) 투과율이 높은 특허 원료로, 들뜬 양기(火·木)를 아래로 가라앉히는 금(金)의 숙강·이완 작용이 뛰어납니다.',
-                constitutionAlert: '수(水)·금(金) 기운이 지나치게 강해 혈압이 낮거나 기력이 처지는 분은 취침 전 소량부터 시작하세요.'
-            },
-            '6년근 홍삼정 스틱': {
-                name: '6년근 홍삼정 스틱',
-                grade: '체질 확인 필요',
-                gradeColor: '#F59E0B',
-                gradeSoft: '#FFFBEB',
-                actionAxis: '화(火) 대보원기 · 승양(升陽)',
-                cautionEl: 'fire',
-                additives: [
-                    { name: '6년근 홍삼농축액 100%', risk: '안전', color: '#00B074' },
-                    { name: '합성 착향료·보존료 무첨가', risk: '안전', color: '#00B074' }
-                ],
-                summary: '원료 순도는 최상급이나, 인삼을 찌고 말리는 과정에서 온열·발산(화 75%) 성질이 극대화된 고농축 보양제입니다.',
-                constitutionAlert: '화(火) 기운이 과잉인 분(상열감·불면·구건)에게는 열을 가중할 수 있어 선물 전 상대 체질 확인을 권장합니다.'
-            },
-            '고함량 활성 비타민B군': {
-                name: '고함량 활성 비타민B군',
-                grade: '양호 · 에너지 대사',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '목(木)·화(火) 대사 촉진',
-                cautionEl: 'fire',
-                additives: [
-                    { name: '벤포티아민·활성형 B12', risk: '안전', color: '#00B074' },
-                    { name: '이산화규소·HPMC 코팅제', risk: '주의(부형제)', color: '#F59E0B' }
-                ],
-                summary: '에너지 연소와 간 대사를 빠르게 끌어올리는 목·화 성향의 고함량 복합제입니다.',
-                constitutionAlert: '화(火)가 강해 저녁에 심장이 두근거리거나 잠들기 어려운 분은 반드시 아침 식후에 복용하세요.'
-            },
-            '밀크씨슬 실리마린': {
-                name: '밀크씨슬 실리마린',
-                grade: '우수 · 간담 소통',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '목(木) 간담 해독 · 청열',
-                cautionEl: 'wood',
-                additives: [
-                    { name: '카르두스 마리아누스 추출물', risk: '안전', color: '#00B074' },
-                    { name: '결정셀룰로오스', risk: '안전', color: '#00B074' }
-                ],
-                summary: '엉겅퀴 종자에서 추출한 실리마린 성분으로, 간담의 열독과 울체를 풀어주는 목(木) 기운의 대표 허브입니다.',
-                constitutionAlert: '목(木)이 지나치게 강해 예민하거나 속쓰림이 잦은 분은 식후 복용을 권장합니다.'
-            },
-            '알티지(rTG) 오메가3': {
-                name: '알티지(rTG) 오메가3',
-                grade: '우수 · 혈행 윤조',
-                gradeColor: '#00B074',
-                gradeSoft: '#ECFDF5',
-                actionAxis: '수(水) 진액·혈행 순환',
-                cautionEl: 'water',
-                additives: [
-                    { name: '저온 초임계 rTG 어유', risk: '안전', color: '#00B074' },
-                    { name: '비타민E(산화방지)', risk: '안전', color: '#00B074' }
-                ],
-                summary: '혈관 내 노폐물 배출과 윤활을 돕는 수(水) 기운 중심의 필수 지방산입니다.',
-                constitutionAlert: '토(土)·수(水)가 과해 평소 소화력이 약하고 묽은 변을 보시는 분은 식사 직후 섭취하세요.'
-            }
-        };
-
-        function runSupplementAnalysis(overrideName = null) {
-            const inputEl = document.getElementById('supp-text-input');
-            if (overrideName !== null) inputEl.value = overrideName;
-            const query = inputEl.value.trim() || (state.suppImageFileName ? `라벨 스캔 (${state.suppImageFileName})` : '');
-            if (!query && !state.suppImageBase64) {
-                showToast('영양제 이름을 입력하거나 라벨 사진을 첨부해 주세요.');
-                return;
-            }
-
-            const loadingEl = document.getElementById('supp-loading');
-            const resultEl = document.getElementById('supp-result-area');
-            resultEl.classList.add('hidden');
-            loadingEl.classList.remove('hidden');
-
-            setTimeout(() => {
-                loadingEl.classList.add('hidden');
-                let found = SUPPLEMENT_PRESETS[query];
-                if (!found) {
-                    const keyMatch = Object.keys(SUPPLEMENT_PRESETS).find(k => k.includes(query) || query.includes(k.split(' ')[0]));
-                    found = keyMatch ? SUPPLEMENT_PRESETS[keyMatch] : {
-                        name: query || '건강기능식품 라벨 판독',
-                        grade: '양호 · 표준 성분',
-                        gradeColor: '#00B074',
-                        gradeSoft: '#ECFDF5',
-                        actionAxis: '토(土)·수(水) 균형 보조',
-                        cautionEl: 'earth',
-                        additives: [
-                            { name: '주원료 표준 함량 충족', risk: '안전', color: '#00B074' },
-                            { name: '정제 부형제 최소 사용', risk: '무난', color: '#F59E0B' }
-                        ],
-                        summary: '일상적인 영양 균형을 보조하는 표준 배합 제품으로, 특정 오행을 과도하게 치우치게 하지 않습니다.',
-                        constitutionAlert: '현재 기준 명식의 과잉 오행과 겹치는 고함량 단일 성분만 피하시면 무난하게 복용 가능합니다.'
-                    };
-                }
-                state.currentSuppResult = found;
-                renderSupplementResult(found);
-            }, 350);
-        }
-
-        function renderSupplementResult(res) {
-            const resultEl = document.getElementById('supp-result-area');
-            const activeProf = getActiveProfile();
-            const isCautionMatch = activeProf.excessEl === res.cautionEl;
-
-            resultEl.innerHTML = `
-                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background-color:${res.gradeSoft}; color:${res.gradeColor};">${escapeHtml(res.grade)}</span>
-                            <h3 class="text-[18px] font-extrabold text-ink mt-2">${escapeHtml(res.name)}</h3>
-                            <p class="text-[12px] font-semibold text-sub mt-0.5">작용 기전: ${escapeHtml(res.actionAxis)}</p>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl ${isCautionMatch ? 'bg-red-50 border border-red-200/80' : 'bg-tossSoft/70'} space-y-1">
-                        <p class="text-[12px] font-extrabold ${isCautionMatch ? 'text-yukaRed' : 'text-toss'}">
-                            ${isCautionMatch ? `⚠️ ${escapeHtml(activeProf.name)}님 과잉 오행(${ELEMENTS[activeProf.excessEl].label}) 주의 대상` : `✓ ${escapeHtml(activeProf.name)}님 체질 기준 복용 적합`}
-                        </p>
-                        <p class="text-[12px] text-ink leading-relaxed">${escapeHtml(res.constitutionAlert)}</p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <p class="text-[12px] font-bold text-ink">원료 · 첨가물 점검</p>
-                        <div class="divide-y divide-stone-100">
-                            ${res.additives.map(ad => `
-                                <div class="py-2 flex items-center justify-between text-[12.5px]">
-                                    <span class="font-medium text-ink">${escapeHtml(ad.name)}</span>
-                                    <span class="font-extrabold text-[11.5px]" style="color:${ad.color};">${escapeHtml(ad.risk)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <p class="text-[12.5px] text-sub leading-relaxed pt-1 border-t border-stone-100">${escapeHtml(res.summary)}</p>
-                </div>
-            `;
-            resultEl.classList.remove('hidden');
-        }
-
         const LOCATION_PRESETS = {
             '서울 종로구 북촌·삼청동': {
                 place: '서울 종로구 북촌·삼청동',
@@ -1306,7 +1293,6 @@
 
             let found = null;
 
-            // 1) Vercel /api/analyze 서버를 통해 좌표 역추적 행정동 + 지형·풍수 AI 판독 우선 호출
             try {
                 const res = await fetch('/api/analyze', {
                     method: 'POST',
@@ -1327,7 +1313,6 @@
                 }
             } catch (_) {}
 
-            // 2) 서버 미연결 환경일 때 로컬 프리셋·키워드 판독 백업
             if (!found) {
                 const targetName = place || (coords ? `현재 GPS 위치 (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : '현재 위치');
                 found = LOCATION_PRESETS[targetName];
