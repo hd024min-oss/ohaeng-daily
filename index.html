@@ -122,7 +122,10 @@
                         <div id="food-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-stone-200 bg-canvas">
                             <img id="food-preview-img" src="" alt="첨부 음식 미리보기" class="w-full max-h-52 object-cover" />
                             <div class="p-2.5 bg-white/95 backdrop-blur-sm flex items-center justify-between gap-2">
-                                <button id="btn-clear-food-photo" type="button" class="px-3 py-1.5 rounded-xl bg-canvas text-[11.5px] font-bold text-sub hover:text-yukaRed">사진 삭제</button>
+                                <label for="food-file-input" class="px-3.5 py-1.5 rounded-xl bg-canvas hover:bg-stone-200/80 text-[11.5px] font-bold text-ink cursor-pointer inline-flex items-center gap-1 transition">
+                                    <svg class="w-3.5 h-3.5 text-toss" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"/></svg>
+                                    <span>다른 사진</span>
+                                </label>
                                 <button id="btn-analyze-food-photo-now" type="button" class="px-3.5 py-1.5 rounded-xl bg-toss text-white text-[11.5px] font-bold">이 사진 다시 판독</button>
                             </div>
                         </div>
@@ -2621,8 +2624,8 @@
                 }
             });
 
-            document.getElementById('btn-clear-food-photo').addEventListener('click', clearFoodPhoto);
-            document.getElementById('btn-analyze-food-photo-now').addEventListener('click', () => {
+            document.getElementById('btn-clear-food-photo')?.addEventListener('click', clearFoodPhoto);
+            document.getElementById('btn-analyze-food-photo-now')?.addEventListener('click', () => {
                 runFoodAnalysis(document.getElementById('food-text-input').value.trim(), state.foodMode);
             });
 
