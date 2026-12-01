@@ -1937,11 +1937,25 @@
         }
 
         async function callBackendVisionAI(imageBase64, mimeType, query, mode) {
+            const herbStandardInstruction = `[필수 오행 본초 기준: 황제내경·동의보감 오곡·오과·오축·오채]
+- 오곡 맥(麥: 밀, 밀가루, 보리, 우동, 국수, 빵, 라면) = 목(木) 중심 (우동의 경우 면이 주재료이므로 목(木) 45~50%, 육수 수(水) 25~30%, 토(土) 15%)
+- 오곡 서(黍: 기장, 수수) = 화(火) 중심
+- 오곡 직(稷: 조, 옥수수, 감자, 고구마) = 토(土) 중심
+- 오곡 도(稻: 벼, 쌀, 밥, 떡) = 금(金) 중심
+- 오곡 두(豆: 콩, 두부, 된장) = 수(水) 중심
+- 오축: 닭=목(木), 양=화(火), 소=토(土), 말=금(金), 돼지·오리·해산물=수(水)
+- 오과·오채: 감귤·나물=목(木), 배·복숭아·무·파·마늘=금(金), 미역·다시마=수(水)
+위 기준을 반드시 적용하여 밀가루·면 요리를 토(土)가 아닌 목(木) 중심으로 판독하고 근거를 작성하세요.`;
+
+            const enrichedQuery = query
+                ? `${query}\n\n${herbStandardInstruction}`
+                : herbStandardInstruction;
+
             try {
                 const res = await fetch('/api/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ imageBase64, mimeType, query, mode })
+                    body: JSON.stringify({ imageBase64, mimeType, query: enrichedQuery, mode })
                 });
                 const data = await res.json().catch(() => null);
                 if (!res.ok) {
@@ -1952,7 +1966,7 @@
                 }
                 return {
                     ...data,
-                    pipelineSource: 'Gemini 비전 AI 정밀 판독',
+                    pipelineSource: 'Gemini 비전 AI · 황제내경 본초 판독',
                     confidence: 0.97
                 };
             } catch (err) {
