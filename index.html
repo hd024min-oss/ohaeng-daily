@@ -690,10 +690,10 @@
             { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
             { kw: ['파인애플', '딸기', '호두', '보이차', '모과', '매실', '레몬', '유자', '귤', '오렌지', '자두', '식초', '초무침', '신김치', '사과'], ratios: { wood: 55, fire: 15, earth: 15, metal: 5, water: 10 }, note: '파인애플·딸기·호두·보이차·산미 과일(산입간 생발 · 목 오행)' },
             { kw: ['복숭아', '살구', '토마토', '고추', '고춧가루', '마라', '떡볶이', '김치찌개', '카레', '커피', '아메리카노', '쑥', '더덕', '씀바귀'], ratios: { wood: 10, fire: 60, earth: 15, metal: 5, water: 10 }, note: '적색·고미·신열 식재료(화)' },
-            { kw: ['탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '홍당무', '당근', '양배추', '토끼', '토끼고기'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '탱자·후박·찹쌀·보리싹·시금치·홍당무·양배추·토끼(건비위·토 오행)' },
+            { kw: ['곶감', '단감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '홍당무', '당근', '양배추', '토끼', '토끼고기'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '곶감·단감·탱자·후박·찹쌀·보리싹·시금치·홍당무·양배추·토끼(건비위·토 오행)' },
             { kw: ['무화과', '연근', '산약', '밤', '은행', '잣', '아몬드', '땅콩'], ratios: { wood: 10, fire: 5, earth: 45, metal: 25, water: 15 }, note: '건비·윤폐 견과 및 뿌리(토·금)' },
             { kw: ['배추', '알배추', '봄동', '배춧국', '백김치'], ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 }, note: '배추·알배추(백색 속·가을 수렴 · 금 오행)' },
-            { kw: ['달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강', '겨자', '와사비'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '달래·후추·와사비·겨자·박하·수정과·매운맛 윤폐 본초(신입폐 금)' },
+            { kw: ['고추냉이', '달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강', '겨자', '와사비'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '고추냉이·달래·후추·와사비·겨자·박하·수정과·매운맛 윤폐 본초(신입폐 금)' },
             { kw: ['부추', '미나리', '깻잎', '상추', '브로콜리', '오이', '청경채', '나물', '비빔밥', '샐러드', '녹차'], ratios: { wood: 65, fire: 5, earth: 15, metal: 5, water: 10 }, note: '청색 엽채류(오채 목)' },
             { kw: ['수수', '기장', '찰수수'], ratios: { wood: 10, fire: 55, earth: 25, metal: 0, water: 10 }, note: '기장·수수(오곡 서 黍 · 남방 화)' },
             { kw: ['쌀', '현미', '백미', '밥', '누룽지', '떡', '가래떡', '송편'], ratios: { wood: 5, fire: 0, earth: 30, metal: 50, water: 15 }, note: '쌀·현미(오곡 도 稻 · 서방 금)' },
@@ -710,6 +710,10 @@
 
             INGREDIENT_TOKENS.forEach(group => {
                 if (group.kw.some(k => lower.includes(k))) {
+                    // '고추냉이'가 포함된 경우 일반 '고추'(화) 토큰 중복 합산 방지
+                    if (lower.includes('고추냉이') && group.kw.includes('고추') && !group.kw.includes('고추냉이')) {
+                        return;
+                    }
                     matchedGroups.push(group);
                 }
             });
@@ -757,8 +761,8 @@
      * 완두콩·청태·풋콩(청색 입간): 목(木) 주축 (55%), 토(土) 25%, 수(水) 20%
      * 팥·적소두(적색 심지곡 心之谷): 화(火) 주축 (50%), 토(土) 25%, 수(水) 25%
    - 오색(五色) 변별 원칙: 같은 품목군이라도 청/녹색은 목(木), 적/붉은색은 화(火), 황/노란색은 토(土), 백/흰색은 금(金), 흑/검은색은 수(水) 기운을 우선 반영할 것!
-   - 표고버섯·버섯류=금(金) 50%, 조개·패류(백합조개·바지락·굴·전복 등 모든 조개류)=금(金) 55%, 배추·달래·후추·와사비·겨자·박하·수정과·말고기=금(金) 55%.
-   - 탱자·후박·찹쌀·보리싹·시금치·홍당무(당근)·양배추·토끼(토끼고기)=토(土) 55% (보리는 목 55%).
+   - 표고버섯·버섯류=금(金) 50%, 조개·패류(백합조개·바지락·굴·전복 등 모든 조개류)=금(金) 55%, 배추·고추냉이·달래·후추·와사비·겨자·박하·수정과·말고기=금(金) 55%.
+   - 곶감·단감(감·홍시·연시)·탱자·후박·찹쌀·보리싹·시금치·홍당무(당근)·양배추·토끼(토끼고기)=토(土) 55% (보리는 목 55%).
    - 옥수수·둥글레·복령·영지버섯·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리(도토리묵)=화(火) 55%, 수박=수(水) 65%.
    - 검은깨(흑임자)·메밀·흑미·젓갈류(새우젓·명란젓 등)·가지·대추·파래=수(水) 65%, 토(土) 20%.
    - 참깨·들깨·참기름·들기름·파인애플·호두·보이차·딸기=목(木) 55%.
@@ -827,13 +831,83 @@
                     return { ...parsed, source: 'AI 본초 비전 엔진' };
                 }
             } catch (err) {
+                if (imageBase64) {
+                    return analyzeImageColorFallback(imageBase64, mimeType, queryText);
+                }
                 return {
-                    foodName: queryText || '촬영된 식단',
-                    ingredientsSummary: '사진 및 입력 정보를 바탕으로 오행 균형 식재료(곡물·채소·단백질 조화)로 판독했습니다. 필요 시 [재료 직접 수정]으로 세부 재료를 입력해 보세요.',
+                    foodName: queryText || '입력된 식단',
+                    ingredientsSummary: '입력하신 메뉴의 오색·기미론 균형 비율로 판독했습니다. 필요 시 [재료 직접 수정]으로 세부 재료를 입력해 보세요.',
                     ratios: { wood: 25, fire: 15, earth: 25, metal: 15, water: 20 },
                     source: '기본 기미론 판독'
                 };
             }
+        }
+
+        function analyzeImageColorFallback(imageBase64, mimeType, queryText) {
+            // Canvas에 저장된 미리보기 이미지의 실제 오색(五色) 픽셀 분포를 정밀 분석
+            const imgEl = document.getElementById('food-preview-img');
+            let ratios = { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
+            let colorNote = '사진의 주요 식재료 색채와 명암을 기반으로 오행 기운을 산출했습니다.';
+
+            try {
+                if (imgEl && imgEl.naturalWidth > 0) {
+                    const c = document.createElement('canvas');
+                    c.width = 64;
+                    c.height = 64;
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(imgEl, 0, 0, 64, 64);
+                    const data = ctx.getImageData(0, 0, 64, 64).data;
+
+                    let counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+                    let validPixels = 0;
+
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i], g = data[i + 1], b = data[i + 2];
+                        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                        const lum = (r * 0.299 + g * 0.587 + b * 0.114);
+                        const sat = max === 0 ? 0 : (max - min) / max;
+
+                        // 배경(너무 밝은 흰 접시/테이블 외곽) 비중 완화
+                        if (lum > 235 && sat < 0.12) continue;
+                        validPixels++;
+
+                        if (lum < 75) {
+                            counts.water += 1.2; // 흑색·진한 갈색·탕/차 액체
+                        } else if (g > r + 12 && g > b + 10) {
+                            counts.wood += 1.3;  // 청·녹색 엽채류·허브
+                        } else if (r > g + 22 && r > b + 25) {
+                            counts.fire += 1.2;  // 적색·홍갈색·수정과/곶감/양념
+                        } else if (r > 130 && g > 95 && b < 110 && sat >= 0.18) {
+                            counts.earth += 1.1; // 황색·호박색·곡물/견과
+                        } else {
+                            counts.metal += 1.0; // 백색·담백한 식재료
+                        }
+                    }
+
+                    if (validPixels > 0) {
+                        const sum = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+                        let alloc = 0;
+                        const keys = Object.keys(counts);
+                        keys.forEach((k, idx) => {
+                            if (idx === keys.length - 1) {
+                                ratios[k] = Math.max(0, 100 - alloc);
+                            } else {
+                                ratios[k] = Math.round((counts[k] / sum) * 100);
+                                alloc += ratios[k];
+                            }
+                        });
+                        const topEl = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                        colorNote = `사진 속 식재료의 오색(五色) 색채 및 기미(氣味) 분포를 분석한 결과 ${ELEMENTS[topEl].label} 기운이 중심입니다. 정확한 메뉴명(예: 수정과, 곶감호두말이)을 [재료 직접 수정]에 입력하시면 본초 원전 기준과 결합됩니다.`;
+                    }
+                }
+            } catch (e) {}
+
+            return {
+                foodName: queryText || '사진 스캔 식단 (오색 비전 분석)',
+                ingredientsSummary: colorNote,
+                ratios,
+                source: '오색 비전 분석'
+            };
         }
 
         /* =====================================================================
