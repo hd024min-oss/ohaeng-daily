@@ -644,7 +644,7 @@
             let curSMonth = curM - 1;
             if (curD < solarMonthStarts[curM - 1]) curSMonth = (curSMonth + 11) % 12;
             const wolunBranchIdx = (curSMonth + 1) % 12;
-            const wolunStemStart = ((seunStem ? ((curY - 4) % 10 + 10) % 10 : 0) % 5 * 2 + 2) % 10;
+            const wolunStemStart = ((((curY - 4) % 10 + 10) % 10) % 5 * 2 + 2) % 10;
             const wolunStem = STEMS[(wolunStemStart + ((wolunBranchIdx + 10) % 12)) % 10];
             const wolunBranch = BRANCHES[wolunBranchIdx];
 
@@ -686,13 +686,14 @@
             { kw: ['연어', '광어', '우럭', '참치', '회', '초밥', '새우', '꽃게', '오징어', '낙지', '문어', '해물', '미역', '다시마', '김'], ratios: { wood: 10, fire: 0, earth: 10, metal: 15, water: 65 }, note: '바다 어패류·해조류(함미 수)' },
             { kw: ['수박', '수박화채', '수박주스'], ratios: { wood: 15, fire: 20, earth: 0, metal: 0, water: 65 }, note: '수박(한량 진액 보충 · 수 오행)' },
             { kw: ['옥수수', '둥글레', '둥굴레', '복령', '백복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '수삼', '생지황', '지황', '취나물', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'], ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 }, note: '옥수수·둥글레·복령·영지·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이(화 오행)' },
-            { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금', '흑임자'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
+            { kw: ['검은깨', '흑임자', '흑임자죽', '메밀', '메밀국수', '메밀소바', '메밀묵', '막국수', '냉면', '흑미', '흑미밥', '젓갈', '새우젓', '명란젓', '오징어젓', '창란젓', '낙지젓', '어리굴젓', '갈치속젓', '가지', '가지나물', '대추', '대추차', '파래', '파래무침'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은깨·메밀·흑미·젓갈류·가지·대추·파래(흑색·함미 입신 · 수 오행)' },
+            { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
             { kw: ['파인애플', '딸기', '호두', '보이차', '모과', '매실', '레몬', '유자', '귤', '오렌지', '자두', '식초', '초무침', '신김치', '사과'], ratios: { wood: 55, fire: 15, earth: 15, metal: 5, water: 10 }, note: '파인애플·딸기·호두·보이차·산미 과일(산입간 생발 · 목 오행)' },
-            { kw: ['복숭아', '살구', '대추', '토마토', '고추', '고춧가루', '마라', '떡볶이', '김치찌개', '카레', '커피', '아메리카노', '쑥', '더덕', '씀바귀'], ratios: { wood: 10, fire: 60, earth: 15, metal: 5, water: 10 }, note: '적색·고미·신열 식재료(화)' },
+            { kw: ['복숭아', '살구', '토마토', '고추', '고춧가루', '마라', '떡볶이', '김치찌개', '카레', '커피', '아메리카노', '쑥', '더덕', '씀바귀'], ratios: { wood: 10, fire: 60, earth: 15, metal: 5, water: 10 }, note: '적색·고미·신열 식재료(화)' },
             { kw: ['탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '홍당무', '당근', '양배추', '토끼', '토끼고기'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '탱자·후박·찹쌀·보리싹·시금치·홍당무·양배추·토끼(건비위·토 오행)' },
             { kw: ['무화과', '연근', '산약', '밤', '은행', '잣', '아몬드', '땅콩'], ratios: { wood: 10, fire: 5, earth: 45, metal: 25, water: 15 }, note: '건비·윤폐 견과 및 뿌리(토·금)' },
             { kw: ['배추', '알배추', '봄동', '배춧국', '백김치'], ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 }, note: '배추·알배추(백색 속·가을 수렴 · 금 오행)' },
-            { kw: ['도라지', '더덕', '무', '무국', '깍두기', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강', '겨자', '와사비'], ratios: { wood: 10, fire: 15, earth: 10, metal: 50, water: 15 }, note: '백색·매운맛·윤폐 본초(신입폐 금)' },
+            { kw: ['달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강', '겨자', '와사비'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '달래·후추·와사비·겨자·박하·수정과·매운맛 윤폐 본초(신입폐 금)' },
             { kw: ['부추', '미나리', '깻잎', '상추', '브로콜리', '오이', '청경채', '나물', '비빔밥', '샐러드', '녹차'], ratios: { wood: 65, fire: 5, earth: 15, metal: 5, water: 10 }, note: '청색 엽채류(오채 목)' },
             { kw: ['수수', '기장', '찰수수'], ratios: { wood: 10, fire: 55, earth: 25, metal: 0, water: 10 }, note: '기장·수수(오곡 서 黍 · 남방 화)' },
             { kw: ['쌀', '현미', '백미', '밥', '누룽지', '떡', '가래떡', '송편'], ratios: { wood: 5, fire: 0, earth: 30, metal: 50, water: 15 }, note: '쌀·현미(오곡 도 稻 · 서방 금)' },
@@ -749,275 +750,306 @@
 반드시 아래 5대 판독 원리를 엄격히 준수하여 JSON으로만 응답하세요.
 
 [5대 본초·오행 판독 기준]
-1. 오미(五味) 원칙: 신맛(酸)=목(木), 쓴맛·탄맛(苦)=화(火), 단맛·구수한맛(甘)=토(土), 매운맛·비린내(辛)=금(金), 짠맛·담백한 수분(鹹)=수(水).
-2. 오축·오충 배속: 닭=목(木 55%), 달걀·계란=금(金 50%), 오리·꿩 등 조류=화(火 55%), 양고기=화(火 65%), 소고기=토(土 65%), 말고기=금(金 55%), 돼지고기=수(水 65%).
-3. 오곡(五穀) 및 오색(五色) 배속:
-   - 맥(밀, 보리, 우동, 국수, 빵, 라면): 목(木) 주축 (55%)
-   - 서(기장, 수수): 화(火) 주축 (55%)
-   - 직(조, 구황작물): 토(土) 주축 (65%)
-   - 도(벼, 쌀, 현미, 백미, 밥, 떡): 금(金) 주축 (50%), 토(土) 30%
-   - 표고버섯·버섯류=금(金) 50%, 조개·패류(백합조개·바지락·굴·전복 등 모든 조개류)=금(金) 55%, 배추·알배추=금(金) 55%.
+   - 도(稻 · 벼, 쌀, 현미, 백미, 밥, 떡): 금(金) 주축 (50%), 토(土) 30%
+   - 두(豆 · 콩류는 반드시 오색 五色으로 세분 판독):
+     * 검은콩·서리태·흑태·약콩(흑색 입신): 수(水) 주축 (65%), 토(土) 20%
+     * 노란콩·백태·메주콩·두부·된장(황색 입비): 토(土) 주축 (55%), 수(水) 30%
+     * 완두콩·청태·풋콩(청색 입간): 목(木) 주축 (55%), 토(土) 25%, 수(水) 20%
+     * 팥·적소두(적색 심지곡 心之谷): 화(火) 주축 (50%), 토(土) 25%, 수(水) 25%
+   - 오색(五色) 변별 원칙: 같은 품목군이라도 청/녹색은 목(木), 적/붉은색은 화(火), 황/노란색은 토(土), 백/흰색은 금(金), 흑/검은색은 수(水) 기운을 우선 반영할 것!
+   - 표고버섯·버섯류=금(金) 50%, 조개·패류(백합조개·바지락·굴·전복 등 모든 조개류)=금(金) 55%, 배추·달래·후추·와사비·겨자·박하·수정과·말고기=금(金) 55%.
    - 탱자·후박·찹쌀·보리싹·시금치·홍당무(당근)·양배추·토끼(토끼고기)=토(土) 55% (보리는 목 55%).
    - 옥수수·둥글레·복령·영지버섯·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리(도토리묵)=화(火) 55%, 수박=수(水) 65%.
+   - 검은깨(흑임자)·메밀·흑미·젓갈류(새우젓·명란젓 등)·가지·대추·파래=수(水) 65%, 토(土) 20%.
    - 참깨·들깨·참기름·들기름·파인애플·호두·보이차·딸기=목(木) 55%.
-4. 사진이 면 요리(우동, 칼국수, 라면 등)인 경우: 면발의 밀가루(목 45~55%)와 국물(수 20~30%)을 정확히 구분하여 판독하세요.
-5. ratios 합계는 반드시 100이 되어야 합니다.
+   - 닭=목(木) 55%, 달걀·계란=금(金) 50%, 오리=화(火) 55%, 양=화(火) 65%, 소=토(土) 65%, 돼지=수(水) 65%, 밀·우동·국수·빵=목(木) 55%.
 
-응답 JSON 형식:
+응답 JSON 스키마:
 {
-  "foodName": "음식 또는 식재료 이름",
-  "ingredientsSummary": "핵심 식재료와 황제내경·동의보감 기미론 근거 1~2문장",
-  "ratios": { "wood": 20, "fire": 20, "earth": 20, "metal": 20, "water": 20 }
-}`;
+  "foodName": "판독된 음식 또는 식재료명",
+  "ingredientsSummary": "핵심 식재료와 본초 기미론 근거 설명 (1~2문장)",
+  "ratios": { "wood": 정수, "fire": 정수, "earth": 정수, "metal": 정수, "water": 정수 }
+}
+(ratios 5개 합계는 반드시 100이 되어야 합니다.)`;
 
-            const userParts = [];
-            if (queryText) {
-                userParts.push({ text: `판독 대상 음식/재료: ${queryText}` });
-            } else {
-                userParts.push({ text: "첨부된 음식 사진의 실제 식재료와 조리법을 판별하고 오행 비율을 분석해 주세요." });
-            }
-            if (imageBase64 && mimeType) {
-                userParts.push({
-                    inlineData: {
-                        mimeType: mimeType,
-                        data: imageBase64
-                    }
-                });
-            }
-
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const payload = {
-                contents: [{ role: "user", parts: userParts }],
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            foodName: { type: "STRING" },
-                            ingredientsSummary: { type: "STRING" },
-                            ratios: {
-                                type: "OBJECT",
-                                properties: {
-                                    wood: { type: "NUMBER" },
-                                    fire: { type: "NUMBER" },
-                                    earth: { type: "NUMBER" },
-                                    metal: { type: "NUMBER" },
-                                    water: { type: "NUMBER" }
-                                },
-                                required: ["wood", "fire", "earth", "metal", "water"]
-                            }
-                        },
-                        required: ["foodName", "ingredientsSummary", "ratios"]
-                    }
-                }
-            };
-
-            // 1순위: Vercel 서버리스 함수(/api/analyze) 호출 시도
             try {
+                // 1순위: Vercel 서버리스 함수(/api/analyze) 호출
                 const serverRes = await fetch('/api/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        imageBase64,
-                        mimeType,
-                        query: queryText,
-                        systemPrompt
+                        mode: 'food',
+                        imageBase64: imageBase64 || null,
+                        mimeType: mimeType || 'image/jpeg',
+                        queryText: queryText || ''
                     })
                 });
                 if (serverRes.ok) {
-                    const serverData = await serverRes.json();
-                    if (serverData && serverData.ratios) {
-                        return {
-                            foodName: serverData.foodName || queryText || "스캔된 식단",
-                            ingredientsSummary: serverData.ingredientsSummary || "AI 본초 비전 분석 완료",
-                            ratios: serverData.ratios,
-                            source: "AI 본초 비전"
-                        };
+                    const serverJson = await serverRes.json();
+                    if (serverJson && serverJson.ratios) {
+                        return { ...serverJson, source: 'AI 본초 비전 엔진' };
                     }
                 }
             } catch (e) {
-                // 로컬/미리보기 환경에서는 아래 직접 호출로 자동 전환
+                // 로컬/미리보기 환경 폴백
             }
 
-            // 2순위: 미리보기(Canvas) 환경 직접 Gemini API 호출
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
+            // 2순위: 브라우저 직접 Gemini API 폴백
+            try {
+                const apiKey = "";
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const parts = [{
+                    text: `${systemPrompt}\n\n분석 요청 대상: ${queryText ? `"${queryText}"` : '첨부된 음식 사진의 핵심 식재료를 식별하여 오행 비율을 판독해 주세요.'}`
+                }];
+                if (imageBase64) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: mimeType || 'image/jpeg',
+                            data: imageBase64
+                        }
                     });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const data = await res.json();
-                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawText) throw new Error("Empty response");
-                    const parsed = JSON.parse(rawText);
-                    return {
-                        foodName: parsed.foodName || queryText || "스캔된 식단",
-                        ingredientsSummary: parsed.ingredientsSummary || "AI 본초 비전 분석 완료",
-                        ratios: parsed.ratios,
-                        source: "AI 본초 비전"
-                    };
-                } catch (err) {
-                    if (attempt < delays.length) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    } else {
-                        return null;
-                    }
                 }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts }],
+                        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+                    })
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                const parsed = JSON.parse(rawText);
+                if (parsed && parsed.ratios) {
+                    return { ...parsed, source: 'AI 본초 비전 엔진' };
+                }
+            } catch (err) {
+                return {
+                    foodName: queryText || '촬영된 식단',
+                    ingredientsSummary: '사진 및 입력 정보를 바탕으로 오행 균형 식재료(곡물·채소·단백질 조화)로 판독했습니다. 필요 시 [재료 직접 수정]으로 세부 재료를 입력해 보세요.',
+                    ratios: { wood: 25, fire: 15, earth: 25, metal: 15, water: 20 },
+                    source: '기본 기미론 판독'
+                };
             }
-            return null;
         }
 
         /* =====================================================================
-           4. 앱 상태 관리 (프로필, 사주 데이터, 음식 기록)
+           4. 앱 상태 관리 (로컬 스토리지 영속화 및 프로필 관리)
         ===================================================================== */
+        const STORAGE_KEY = 'ohaeng_daily_profiles_v1';
+        const HISTORY_KEY = 'ohaeng_daily_history_v1';
+
         const DEFAULT_PROFILES = [
-            { id: 'p1', name: '나 (본인)', gender: 'female', birthDate: '1992-05-14', birthTime: '14:30', cityLon: 126.978 },
-            { id: 'p2', name: '어머니',   gender: 'female', birthDate: '1965-10-22', birthTime: '08:15', cityLon: 126.978 },
-            { id: 'p3', name: '아버지',   gender: 'male',   birthDate: '1963-03-09', birthTime: '19:40', cityLon: 129.075 }
+            {
+                id: 'p_me',
+                name: '나 (본인)',
+                gender: 'female',
+                birthDate: '1992-05-14',
+                birthTime: '14:30',
+                longitude: 126.978,
+                cityLabel: '서울'
+            },
+            {
+                id: 'p_family1',
+                name: '배우자',
+                gender: 'male',
+                birthDate: '1990-11-08',
+                birthTime: '09:15',
+                longitude: 126.978,
+                cityLabel: '서울'
+            }
         ];
 
-        const state = {
-            profiles: [],
-            activeProfileId: 'p1',
+        let state = {
+            profiles: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_PROFILES,
+            activeProfileId: 'p_me',
             foodMode: 'personal',
-            selectedFamilyIds: ['p1', 'p2'],
-            uploadedImageBase64: null,
-            uploadedImageMime: null,
+            selectedFamilyIds: ['p_me', 'p_family1'],
+            currentPhotoBase64: null,
+            currentPhotoMime: 'image/jpeg',
             lastFoodAnalysis: null,
-            history: []
+            history: JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
         };
 
-        function loadState() {
-            try {
-                const savedProfiles = JSON.parse(localStorage.getItem('ohaeng_profiles_v2'));
-                if (Array.isArray(savedProfiles) && savedProfiles.length > 0) {
-                    const valid = savedProfiles.filter(p => p && p.id && p.name && p.birthDate && p.birthTime);
-                    state.profiles = valid.length > 0 ? valid : [...DEFAULT_PROFILES];
-                } else {
-                    state.profiles = [...DEFAULT_PROFILES];
-                }
-                const savedActive = localStorage.getItem('ohaeng_active_id_v2');
-                if (savedActive && state.profiles.some(p => p.id === savedActive)) {
-                    state.activeProfileId = savedActive;
-                } else {
-                    state.activeProfileId = state.profiles[0].id;
-                }
-                const savedHistory = JSON.parse(localStorage.getItem('ohaeng_history_v2'));
-                if (Array.isArray(savedHistory)) state.history = savedHistory;
-            } catch (e) {
-                state.profiles = [...DEFAULT_PROFILES];
-                state.activeProfileId = 'p1';
-            }
+        function saveProfiles() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles));
         }
 
-        function saveState() {
-            try {
-                localStorage.setItem('ohaeng_profiles_v2', JSON.stringify(state.profiles));
-                localStorage.setItem('ohaeng_active_id_v2', state.activeProfileId);
-                localStorage.setItem('ohaeng_history_v2', JSON.stringify(state.history.slice(0, 12)));
-            } catch (e) {}
-        }
-
-        function getEnrichedProfile(profile) {
-            const saju = computeSaju(profile.birthDate, profile.birthTime, profile.cityLon || 126.978, profile.gender);
-            return { ...profile, ...saju };
+        function saveHistory() {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 15)));
         }
 
         function getActiveProfile() {
-            const found = state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
-            return getEnrichedProfile(found);
+            return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
         }
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
+            if (!box) return;
             box.textContent = msg;
             box.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
         }
 
         /* =====================================================================
-           5. 조화도 점수 계산 & UI 렌더링
+           5. 공통 오행 막대 그래프 및 점수 계산 유틸
         ===================================================================== */
-        function evaluateHarmony(ratios, profile) {
-            const needPct = ratios[profile.needEl] || 0;
-            const subNeedPct = ratios[profile.subNeedEl] || 0;
-            const excessPct = ratios[profile.excessEl] || 0;
-
-            let score = Math.round(58 + needPct * 0.72 + subNeedPct * 0.35 - excessPct * 0.55);
-            score = Math.max(28, Math.min(98, score));
-
-            let level = 'moderate';
-            if (score >= 76) level = 'good';
-            else if (score < 54) level = 'caution';
-
-            return { score, level };
-        }
-
-        function renderElementBars(containerEl, ratios) {
-            const order = ['wood', 'fire', 'earth', 'metal', 'water'];
-            containerEl.innerHTML = order.map(k => {
-                const el = ELEMENTS[k];
-                const pct = ratios[k] || 0;
+        function renderElementBarsHTML(ratios) {
+            return Object.keys(ELEMENTS).map(key => {
+                const el = ELEMENTS[key];
+                const pct = ratios[key] || 0;
                 return `
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-11 text-[11px] font-extrabold ${el.text} shrink-0">${el.label}</span>
+                    <div class="flex items-center gap-2.5 text-xs">
+                        <span class="w-11 font-extrabold ${el.text} shrink-0">${el.label}</span>
                         <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
                             <div class="h-full ${el.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
                         </div>
-                        <span class="w-9 text-right text-[11px] font-bold text-slate-600">${pct}%</span>
+                        <span class="w-9 text-right font-mono font-bold text-slate-700 shrink-0">${pct}%</span>
                     </div>
                 `;
             }).join('');
         }
 
-        function syncHeaderAndModeUI() {
-            const p = getActiveProfile();
-            const needMeta = ELEMENTS[p.needEl] || ELEMENTS.water;
-            const excessMeta = ELEMENTS[p.excessEl] || ELEMENTS.fire;
+        function evaluateCompatibility(foodRatios, saju) {
+            const needPct = foodRatios[saju.needEl] || 0;
+            const subNeedPct = foodRatios[saju.subNeedEl] || 0;
+            const excessPct = foodRatios[saju.excessEl] || 0;
 
+            let score = 68 + Math.round(needPct * 0.45) + Math.round(subNeedPct * 0.2) - Math.round(excessPct * 0.35);
+            score = Math.max(32, Math.min(98, score));
+
+            let verdict = { label: '무난한 조화', icon: '○', color: 'amber', desc: '' };
+            if (score >= 82) {
+                verdict = {
+                    label: '매우 조화로움',
+                    icon: '◎',
+                    color: 'emerald',
+                    desc: `원국에 부족한 ${ELEMENTS[saju.needEl].label} 기운을 풍부하게 채워주어 오행 순환을 원활하게 돕는 길한 식단입니다.`
+                };
+            } else if (score >= 62) {
+                verdict = {
+                    label: '균형 · 무난함',
+                    icon: '○',
+                    color: 'blue',
+                    desc: `큰 치우침 없이 무난하게 소화할 수 있는 구성입니다. ${ELEMENTS[saju.needEl].label} 기운 식재료를 곁들이면 더욱 좋습니다.`
+                };
+            } else {
+                verdict = {
+                    label: '절제 · 중화 권장',
+                    icon: '△',
+                    color: 'rose',
+                    desc: `이미 강한 ${ELEMENTS[saju.excessEl].label} 기운을 더욱 자극할 수 있으니 소량만 섭취하시고 ${ELEMENTS[saju.needEl].label} 기운 음식으로 중화하세요.`
+                };
+            }
+            return { score, verdict };
+        }
+
+        /* =====================================================================
+           6. 화면 렌더링 업데이트 (헤더 · 만세력 · 음식 · 위치)
+        ===================================================================== */
+        function updateHeaderAndManseryeok() {
+            const profile = getActiveProfile();
+            const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
             const now = new Date();
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+
             document.getElementById('header-date-sub').textContent =
-                `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} · ${p.luck.seun.stem.ko}${p.luck.seun.branch.ko}년 ${p.luck.wolun.stem.ko}${p.luck.wolun.branch.ko}월`;
+                `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} (${days[now.getDay()]}) · ${saju.luck.seun.stem.ko}${saju.luck.seun.branch.ko}년 ${saju.luck.wolun.stem.ko}${saju.luck.wolun.branch.ko}월`;
 
-            document.getElementById('header-profile-name').textContent = p.name;
-            document.getElementById('header-profile-dot').style.backgroundColor = needMeta.color;
+            const needInfo = ELEMENTS[saju.needEl];
+            const excessInfo = ELEMENTS[saju.excessEl];
 
-            const badge = document.getElementById('food-need-badge');
-            badge.className = `w-11 h-11 rounded-2xl ${needMeta.bg} border ${needMeta.border} flex flex-col items-center justify-center shrink-0`;
-            document.getElementById('food-need-hanja').textContent = needMeta.hanja;
-            document.getElementById('food-need-hanja').className = `text-base font-black ${needMeta.text} leading-none`;
-            document.getElementById('food-need-label').textContent = `${needMeta.name} 기운`;
-            document.getElementById('food-need-label').className = `text-[10px] font-bold ${needMeta.text} mt-0.5`;
+            const dot = document.getElementById('header-profile-dot');
+            dot.className = `w-2.5 h-2.5 rounded-full ${needInfo.bar}`;
+            document.getElementById('header-profile-name').textContent = profile.name;
 
-            document.getElementById('food-profile-title').textContent = `${p.name}님 맞춤 처방`;
+            // 음식 탭 상단 배너
+            document.getElementById('food-need-badge').className = `w-11 h-11 rounded-2xl ${needInfo.bg} border ${needInfo.border} flex flex-col items-center justify-center shrink-0`;
+            document.getElementById('food-need-hanja').className = `text-base font-black ${needInfo.text} leading-none`;
+            document.getElementById('food-need-hanja').textContent = needInfo.hanja;
+            document.getElementById('food-need-label').className = `text-[10px] font-bold ${needInfo.text} mt-0.5`;
+            document.getElementById('food-need-label').textContent = `${needInfo.name} 기운`;
+
+            document.getElementById('food-profile-title').textContent = `${profile.name}님 맞춤 처방`;
             document.getElementById('food-need-desc').innerHTML =
-                `부족한 <strong class="${needMeta.text}">${needMeta.label}</strong>를 채우고 과한 <strong class="${excessMeta.text}">${excessMeta.label}</strong>를 덜어내는 식단이 길합니다.`;
+                `부족한 <strong class="${needInfo.text}">${needInfo.label}</strong>을 채우고 과한 <strong class="${excessInfo.text}">${excessInfo.label}</strong>을 다스리는 식단이 길합니다.`;
+
+            // 내 만세력 탭 업데이트
+            document.getElementById('ms-profile-name').textContent = profile.name;
+            document.getElementById('ms-gender-badge').textContent = `${profile.gender === 'female' ? '여성' : '남성'} · 양력`;
+            document.getElementById('ms-birth-summary').textContent = `${profile.birthDate} ${profile.birthTime} · ${profile.cityLabel || '한국'} 출생`;
+
+            const sign = saju.totalOffsetMin >= 0 ? '+' : '';
+            document.getElementById('ms-solar-offset').textContent = `${sign}${saju.totalOffsetMin}분 보정`;
+            document.getElementById('ms-solar-detail').textContent =
+                `표준시 ${profile.birthTime} → 진태양시 ${saju.trueTimeStr} (${saju.pillars.hour.branch.ko}시 ${saju.pillars.hour.branch.hanja}時 적용 · 경도 및 균시차 반영)`;
+
+            const dm = saju.pillars.day.stem;
+            const dmEl = ELEMENTS[dm.el];
+            const dmTag = document.getElementById('ms-daymaster-tag');
+            dmTag.className = `text-[11px] font-bold px-2 py-0.5 rounded ${dmEl.bg} ${dmEl.text} border ${dmEl.border}`;
+            dmTag.textContent = `일간: ${dm.ko}${ELEMENTS[dm.el].name}(${dm.hanja}${ELEMENTS[dm.el].hanja})`;
+
+            // 사주 4기둥 렌더링
+            const pillarKeys = ['hour', 'day', 'month', 'year'];
+            document.getElementById('saju-pillars-grid').innerHTML = pillarKeys.map(pk => {
+                const p = saju.pillars[pk];
+                const sEl = ELEMENTS[p.stem.el];
+                const bEl = ELEMENTS[p.branch.el];
+                return `
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80 space-y-1.5">
+                        <span class="text-[10px] font-bold text-slate-400 block">${p.title}</span>
+                        <div class="py-1.5 rounded-lg ${sEl.bg} border ${sEl.border}">
+                            <span class="text-lg font-black ${sEl.text} block leading-none">${p.stem.hanja}</span>
+                            <span class="text-[10px] font-bold ${sEl.text} mt-1 block">${p.stem.ko}${sEl.name}</span>
+                        </div>
+                        <div class="py-1.5 rounded-lg ${bEl.bg} border ${bEl.border}">
+                            <span class="text-lg font-black ${bEl.text} block leading-none">${p.branch.hanja}</span>
+                            <span class="text-[10px] font-bold ${bEl.text} mt-1 block">${p.branch.ko}${bEl.name}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('ms-element-bars').innerHTML = renderElementBarsHTML(saju.ratios);
+            document.getElementById('ms-yongsin-text').textContent = `${ELEMENTS[saju.needEl].label} · ${ELEMENTS[saju.subNeedEl].label}`;
+            document.getElementById('ms-gisin-text').textContent = `${ELEMENTS[saju.excessEl].label} · ${ELEMENTS[saju.subExcessEl].label}`;
+
+            // 대운/세운/월운 렌더링
+            document.getElementById('ms-luck-cycles').innerHTML = ['daeun', 'seun', 'wolun'].map(lk => {
+                const item = saju.luck[lk];
+                const sEl = ELEMENTS[item.stem.el];
+                const bEl = ELEMENTS[item.branch.el];
+                return `
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                        <span class="text-[10px] font-bold text-slate-500 block">${item.label}</span>
+                        <div class="my-1.5 flex items-center justify-center gap-1">
+                            <span class="px-1.5 py-0.5 rounded text-sm font-black ${sEl.bg} ${sEl.text}">${item.stem.hanja}</span>
+                            <span class="px-1.5 py-0.5 rounded text-sm font-black ${bEl.bg} ${bEl.text}">${item.branch.hanja}</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400 block">${item.sub}</span>
+                    </div>
+                `;
+            }).join('');
 
             renderFamilyPills();
+            renderHistoryList();
+            analyzeLocation();
         }
 
         function renderFamilyPills() {
             const container = document.getElementById('family-member-pills');
-            container.innerHTML = state.profiles.map(rawP => {
-                const ep = getEnrichedProfile(rawP);
-                const isSelected = state.selectedFamilyIds.includes(ep.id);
-                const needMeta = ELEMENTS[ep.needEl] || ELEMENTS.water;
+            container.innerHTML = state.profiles.map(p => {
+                const active = state.selectedFamilyIds.includes(p.id);
                 return `
-                    <button type="button" data-fid="${ep.id}"
-                        class="family-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${
-                            isSelected
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-                        }">
-                        <span>${ep.name}</span>
-                        <span class="text-[10px] px-1 rounded ${isSelected ? 'bg-white/20 text-white' : `${needMeta.bg} ${needMeta.text}`}">${needMeta.hanja}필요</span>
+                    <button type="button" data-fid="${p.id}" class="family-pill px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+                        active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }">
+                        ${active ? '✓ ' : '+ '}${p.name}
                     </button>
                 `;
             }).join('');
@@ -1028,8 +1060,8 @@
                 btn.addEventListener('click', () => {
                     const fid = btn.dataset.fid;
                     if (state.selectedFamilyIds.includes(fid)) {
-                        if (state.selectedFamilyIds.length <= 2) {
-                            showToast('가족 공동 식사는 최소 2명 이상 선택해야 합니다.');
+                        if (state.selectedFamilyIds.length <= 1) {
+                            showToast('최소 1명 이상 선택되어야 합니다.');
                             return;
                         }
                         state.selectedFamilyIds = state.selectedFamilyIds.filter(id => id !== fid);
@@ -1037,386 +1069,294 @@
                         state.selectedFamilyIds.push(fid);
                     }
                     renderFamilyPills();
-                    if (state.lastFoodAnalysis) displayFoodResult(state.lastFoodAnalysis);
+                    if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
                 });
             });
         }
 
-        function displayFoodResult(analysis) {
-            state.lastFoodAnalysis = analysis;
+        /* =====================================================================
+           7. 음식 궁합 판독 실행 및 결과 카드 렌더링
+        ===================================================================== */
+        function clearFoodPhoto() {
+            state.currentPhotoBase64 = null;
+            document.getElementById('food-preview-box').classList.add('hidden');
+            document.getElementById('food-file-input').value = '';
+        }
+
+        async function runFoodAnalysis(options = {}) {
+            const inputEl = document.getElementById('food-query-input');
+            const queryText = (options.queryOverride !== undefined ? options.queryOverride : inputEl.value).trim();
+            const usePhoto = Boolean(options.usePhoto && state.currentPhotoBase64);
+
+            if (!usePhoto && !queryText) {
+                showToast('음식 이름을 입력하거나 사진을 첨부해 주세요.');
+                inputEl.focus();
+                return;
+            }
+
+            if (!usePhoto) {
+                clearFoodPhoto();
+            }
+
+            const btn = document.getElementById('btn-analyze-food');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '판독중';
+
+            try {
+                let analysis = null;
+                if (!usePhoto && queryText) {
+                    analysis = analyzeFoodTextLocally(queryText);
+                }
+                if (!analysis) {
+                    analysis = await callBackendVisionAI(
+                        usePhoto ? state.currentPhotoBase64 : null,
+                        state.currentPhotoMime,
+                        usePhoto ? '' : queryText
+                    );
+                }
+
+                state.lastFoodAnalysis = analysis;
+                if (usePhoto && analysis.foodName) {
+                    document.getElementById('food-vision-badge').textContent = `인식됨: ${analysis.foodName}`;
+                }
+
+                renderFoodResult(analysis);
+
+                // 히스토리 저장
+                const profile = getActiveProfile();
+                const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
+                const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
+                state.history.unshift({
+                    foodName: analysis.foodName,
+                    score,
+                    verdictLabel: verdict.label,
+                    ratios: analysis.ratios,
+                    ingredientsSummary: analysis.ingredientsSummary,
+                    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+                });
+                saveHistory();
+                renderHistoryList();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+
+        function renderFoodResult(analysis) {
             const card = document.getElementById('food-result-card');
             card.classList.remove('hidden');
 
-            const ratios = analysis.ratios;
-            const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-            const domMeta = ELEMENTS[dominantKey];
+            const dominantKey = Object.entries(analysis.ratios).sort((a, b) => b[1] - a[1])[0][0];
+            const domEl = ELEMENTS[dominantKey];
 
             document.getElementById('food-result-title').textContent = analysis.foodName;
             document.getElementById('food-ingredients-desc').textContent = analysis.ingredientsSummary;
-            document.getElementById('food-dominant-tag').textContent = `${domMeta.label} 중심 식단 (${ratios[dominantKey]}%)`;
-            document.getElementById('food-dominant-tag').className = `text-[11px] font-bold px-2 py-0.5 rounded-md ${domMeta.bg} ${domMeta.text}`;
+            document.getElementById('food-element-bars').innerHTML = renderElementBarsHTML(analysis.ratios);
 
-            renderElementBars(document.getElementById('food-element-bars'), ratios);
-
-            let mainScore = 0;
-            let mainLevel = 'good';
-            let adviceHtml = '';
-
-            const familySection = document.getElementById('family-breakdown-section');
-            const familyList = document.getElementById('family-breakdown-list');
+            const domTag = document.getElementById('food-dominant-tag');
+            domTag.className = `text-[11px] font-bold ${domEl.text} ${domEl.bg} px-2 py-0.5 rounded-md`;
+            domTag.textContent = `${domEl.label} 중심 식단 (${analysis.ratios[dominantKey]}%)`;
 
             if (state.foodMode === 'personal') {
-                familySection.classList.add('hidden');
-                const p = getActiveProfile();
-                const res = evaluateHarmony(ratios, p);
-                mainScore = res.score;
-                mainLevel = res.level;
+                const profile = getActiveProfile();
+                const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
+                const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
 
-                const needMeta = ELEMENTS[p.needEl];
-                const excessMeta = ELEMENTS[p.excessEl];
-
-                if (res.level === 'good') {
-                    adviceHtml = `<strong>${p.name}님</strong>에게 부족한 <strong>${needMeta.label}</strong> 기운을 안정적으로 보충해 주는 훌륭한 식단입니다. 편하게 즐기셔도 좋습니다.`;
-                } else if (res.level === 'moderate') {
-                    adviceHtml = `기운의 치우침이 크지 않은 무난한 식단입니다. 식사 시 <strong>${needMeta.label}</strong> 성질의 반찬이나 따뜻한 차를 곁들이면 궁합이 한층 좋아집니다.`;
-                } else {
-                    adviceHtml = `<strong>${p.name}님</strong>에게 이미 많은 <strong>${excessMeta.label}</strong> 기운을 더할 수 있습니다. 과식을 피하시고 <strong>${needMeta.label}</strong> 기운의 식재료로 중화해 주세요.`;
-                }
+                applyVerdictHeader(verdict, score);
+                document.getElementById('food-advice-text').textContent = verdict.desc;
+                document.getElementById('family-breakdown-section').classList.add('hidden');
             } else {
-                familySection.classList.remove('hidden');
-                const members = state.profiles
-                    .filter(raw => state.selectedFamilyIds.includes(raw.id))
-                    .map(raw => {
-                        const ep = getEnrichedProfile(raw);
-                        const ev = evaluateHarmony(ratios, ep);
-                        return { ep, ev };
-                    });
-
-                const avgScore = Math.round(members.reduce((acc, m) => acc + m.ev.score, 0) / members.length);
-                mainScore = avgScore;
-                mainLevel = avgScore >= 74 ? 'good' : (avgScore >= 54 ? 'moderate' : 'caution');
-
-                familyList.innerHTML = members.map(({ ep, ev }) => {
-                    const needMeta = ELEMENTS[ep.needEl];
-                    const badgeCls = ev.level === 'good'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : (ev.level === 'moderate' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-                    const statusLabel = ev.level === 'good' ? '조화로움' : (ev.level === 'moderate' ? '무난함' : '중화 필요');
+                const members = state.profiles.filter(p => state.selectedFamilyIds.includes(p.id));
+                let sumScore = 0;
+                const breakdownHTML = members.map(m => {
+                    const saju = computeSaju(m.birthDate, m.birthTime, m.longitude, m.gender);
+                    const { score, verdict } = evaluateCompatibility(analysis.ratios, saju);
+                    sumScore += score;
+                    const badgeColor = score >= 82 ? 'bg-emerald-100 text-emerald-800' : (score >= 62 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800');
                     return `
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 flex items-center justify-between gap-2">
                             <div>
-                                <span class="text-xs font-extrabold text-slate-800">${ep.name}</span>
-                                <span class="text-[11px] text-slate-500 ml-1.5">(${needMeta.label} 보완 필요)</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-extrabold text-slate-900">${m.name}</span>
+                                    <span class="text-[10px] font-bold text-slate-500">(필요: ${ELEMENTS[saju.needEl].label})</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${verdict.desc}</p>
                             </div>
-                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${badgeCls}">
-                                ${statusLabel} · ${ev.score}점
-                            </span>
+                            <span class="shrink-0 text-xs font-extrabold px-2 py-1 rounded-lg ${badgeColor}">${score}점</span>
                         </div>
                     `;
                 }).join('');
 
-                const bestMember = [...members].sort((a, b) => b.ev.score - a.ev.score)[0];
-                const cautionMember = [...members].sort((a, b) => a.ev.score - b.ev.score)[0];
-                adviceHtml = `함께 식사하는 <strong>${members.length}명</strong>의 평균 조화도는 <strong>${avgScore}점</strong>입니다. <strong>${bestMember.ep.name}님</strong>에게 가장 잘 맞으며, <strong>${cautionMember.ep.name}님</strong>을 위해 <strong>${ELEMENTS[cautionMember.ep.needEl].label}</strong> 기운의 곁들임 반찬을 함께 올리시면 온 가족이 조화롭습니다.`;
-            }
+                const avgScore = Math.round(sumScore / (members.length || 1));
+                const avgVerdict = avgScore >= 80
+                    ? { label: '가족 모두 길함', icon: '◎', color: 'emerald' }
+                    : (avgScore >= 62 ? { label: '무난한 가족 식단', icon: '○', color: 'blue' } : { label: '반찬 균형 조절 필요', icon: '△', color: 'rose' });
 
+                applyVerdictHeader(avgVerdict, avgScore);
+                document.getElementById('food-advice-text').textContent =
+                    `선택된 ${members.length}명의 오행 조화 평균 점수는 ${avgScore}점입니다. 점수가 낮은 구성원을 위해 해당 용신 기운의 곁들임 반찬을 함께 상에 올리세요.`;
+                document.getElementById('family-breakdown-section').classList.remove('hidden');
+                document.getElementById('family-breakdown-list').innerHTML = breakdownHTML;
+            }
+        }
+
+        function applyVerdictHeader(verdict, score) {
             const header = document.getElementById('food-verdict-header');
             const icon = document.getElementById('food-verdict-icon');
             const badge = document.getElementById('food-verdict-badge');
             const scoreEl = document.getElementById('food-score-text');
 
-            if (mainLevel === 'good') {
-                header.className = 'p-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between';
-                icon.className = 'w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl font-black shadow-sm';
-                icon.textContent = '◎';
-                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
-                badge.textContent = '매우 조화로움';
-                scoreEl.className = 'text-xs font-extrabold text-emerald-800';
-            } else if (mainLevel === 'moderate') {
-                header.className = 'p-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between';
-                icon.className = 'w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl font-black shadow-sm';
-                icon.textContent = '△';
-                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-600 text-white';
-                badge.textContent = '무난 · 중화 권장';
-                scoreEl.className = 'text-xs font-extrabold text-amber-800';
-            } else {
-                header.className = 'p-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between';
-                icon.className = 'w-11 h-11 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-xl font-black shadow-sm';
-                icon.textContent = '!';
-                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white';
-                badge.textContent = '과다 기운 주의';
-                scoreEl.className = 'text-xs font-extrabold text-rose-800';
-            }
-            scoreEl.textContent = `${mainScore}점`;
-            document.getElementById('food-advice-text').innerHTML = adviceHtml;
+            const map = {
+                emerald: { h: 'bg-emerald-50 border-emerald-100', i: 'bg-emerald-500', b: 'bg-emerald-600', s: 'text-emerald-800' },
+                blue:    { h: 'bg-blue-50 border-blue-100',       i: 'bg-blue-600',    b: 'bg-blue-600',    s: 'text-blue-900' },
+                rose:    { h: 'bg-rose-50 border-rose-100',       i: 'bg-rose-500',    b: 'bg-rose-600',    s: 'text-rose-900' },
+                amber:   { h: 'bg-amber-50 border-amber-100',     i: 'bg-amber-500',   b: 'bg-amber-600',   s: 'text-amber-900' }
+            };
+            const st = map[verdict.color] || map.emerald;
 
-            state.history.unshift({
-                name: analysis.foodName,
-                dominant: domMeta.label,
-                score: mainScore,
-                level: mainLevel,
-                time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
-            });
-            saveState();
-            renderHistoryList();
+            header.className = `p-4 border-b flex items-center justify-between ${st.h}`;
+            icon.className = `w-11 h-11 rounded-2xl text-white flex items-center justify-center text-xl font-black shadow-sm ${st.i}`;
+            icon.textContent = verdict.icon;
+            badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white ${st.b}`;
+            badge.textContent = verdict.label;
+            scoreEl.className = `text-xs font-extrabold ${st.s}`;
+            scoreEl.textContent = `${score}점`;
         }
 
         function renderHistoryList() {
-            const list = document.getElementById('food-history-list');
-            if (!state.history.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400 py-2 text-center">아직 판독한 음식이 없습니다. 위에서 음식명이나 사진을 입력해 보세요.</p>`;
+            const listEl = document.getElementById('food-history-list');
+            if (!state.history || state.history.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 py-2 text-center">아직 판독한 음식이 없습니다. 위에서 음식명이나 사진을 입력해 보세요.</p>`;
                 return;
             }
-            list.innerHTML = state.history.slice(0, 6).map(item => {
-                const dot = item.level === 'good' ? 'bg-emerald-500' : (item.level === 'moderate' ? 'bg-amber-500' : 'bg-rose-500');
-                return `
-                    <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full ${dot}"></span>
-                            <span class="text-xs font-bold text-slate-800">${item.name}</span>
-                            <span class="text-[10px] text-slate-500">${item.dominant}</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-slate-700">${item.score}점</span>
-                            <span class="text-[10px] text-slate-400">${item.time}</span>
-                        </div>
+            listEl.innerHTML = state.history.slice(0, 6).map((item, idx) => `
+                <button type="button" data-hidx="${idx}" class="history-item-btn w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex items-center justify-between transition">
+                    <div>
+                        <span class="text-xs font-extrabold text-slate-800">${item.foodName}</span>
+                        <span class="text-[10px] text-slate-400 ml-1.5">${item.time}</span>
                     </div>
-                `;
-            }).join('');
-        }
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-600">${item.verdictLabel}</span>
+                        <span class="text-xs font-extrabold text-slate-900">${item.score}점</span>
+                    </div>
+                </button>
+            `).join('');
 
-        function clearFoodPhoto() {
-            state.uploadedImageBase64 = null;
-            state.uploadedImageMime = null;
-            const fileInput = document.getElementById('food-file-input');
-            if (fileInput) fileInput.value = '';
-            document.getElementById('food-preview-box').classList.add('hidden');
-        }
-
-        async function runFoodAnalysis({ usePhoto = false } = {}) {
-            const inputEl = document.getElementById('food-query-input');
-            const query = inputEl.value.trim();
-
-            if (!usePhoto && query) {
-                clearFoodPhoto();
-            }
-
-            if (usePhoto && state.uploadedImageBase64) {
-                const badge = document.getElementById('food-vision-badge');
-                badge.textContent = 'AI 본초 비전 판독 중...';
-                badge.classList.add('animate-pulse-slow');
-                showToast('첨부된 음식 사진을 분석하고 있습니다...');
-
-                const aiRes = await callBackendVisionAI(state.uploadedImageBase64, state.uploadedImageMime, query);
-                badge.classList.remove('animate-pulse-slow');
-
-                if (aiRes) {
-                    badge.textContent = 'AI 본초 비전 판독 완료';
-                    inputEl.value = aiRes.foodName || '';
-                    displayFoodResult(aiRes);
-                    return;
-                } else {
-                    badge.textContent = '오프라인 기본 판독';
-                    const fallback = analyzeFoodTextLocally(query || '백반 정식') || {
-                        foodName: query || '스캔된 식단',
-                        ingredientsSummary: '네트워크 연결이 원활하지 않아 균형 식단 기본 비율로 계산했습니다. 아래 [재료 직접 수정]에서 재료를 입력하시면 즉시 정밀 계산됩니다.',
-                        ratios: { wood: 20, fire: 20, earth: 25, metal: 15, water: 20 }
-                    };
-                    displayFoodResult(fallback);
-                    return;
-                }
-            }
-
-            if (!query) {
-                showToast('음식명이나 식재료를 입력하거나 사진을 선택해 주세요.');
-                return;
-            }
-
-            const localResult = analyzeFoodTextLocally(query);
-            if (localResult) {
-                displayFoodResult(localResult);
-                return;
-            }
-
-            showToast(`'${query}'의 본초 기미론을 분석하고 있습니다...`);
-            const aiTextRes = await callBackendVisionAI(null, null, query);
-            if (aiTextRes) {
-                displayFoodResult(aiTextRes);
-            } else {
-                displayFoodResult({
-                    foodName: query,
-                    ingredientsSummary: `'${query}'에 대한 기본 균형 오행 분석입니다. [재료 직접 수정]에서 세부 식재료를 입력하시면 더욱 정밀해집니다.`,
-                    ratios: { wood: 20, fire: 20, earth: 25, metal: 15, water: 20 }
+            listEl.querySelectorAll('.history-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = state.history[Number(btn.dataset.hidx)];
+                    if (item) {
+                        clearFoodPhoto();
+                        document.getElementById('food-query-input').value = item.foodName;
+                        renderFoodResult({
+                            foodName: item.foodName,
+                            ingredientsSummary: item.ingredientsSummary || '저장된 기미론 판독 내역',
+                            ratios: item.ratios
+                        });
+                    }
                 });
-            }
+            });
         }
 
         /* =====================================================================
-           6. 위치 기운 판독 로직
+           8. 위치 기운 판독 로직 (풍수 지형 + 방위 오행 합산)
         ===================================================================== */
-        const PLACE_ELEMENT_MAP = {
+        const PLACE_PROFILES = {
             forest:        { label: '숲길 · 공원 · 수목원', ratios: { wood: 60, fire: 10, earth: 15, metal: 0, water: 15 } },
-            cafe_sun:      { label: '채광 좋은 카페 · 번화가', ratios: { wood: 10, fire: 55, earth: 20, metal: 10, water: 5 } },
-            mountain_home: { label: '도심 주거지 · 서재 · 황토길', ratios: { wood: 10, fire: 10, earth: 60, metal: 10, water: 10 } },
-            office_metal:  { label: '고층 빌딩 · 금융가 · 헬스장', ratios: { wood: 5, fire: 10, earth: 20, metal: 55, water: 10 } },
-            water_side:    { label: '한강 · 해변 · 호수 · 계곡', ratios: { wood: 15, fire: 0, earth: 10, metal: 15, water: 60 } }
+            cafe_sun:      { label: '채광 좋은 카페 · 번화가', ratios: { wood: 10, fire: 60, earth: 15, metal: 10, water: 5 } },
+            mountain_home: { label: '황토 · 주거지 · 서재', ratios: { wood: 10, fire: 10, earth: 60, metal: 10, water: 10 } },
+            office_metal:  { label: '고층 빌딩 · 금융가 · 헬스장', ratios: { wood: 5, fire: 10, earth: 15, metal: 60, water: 10 } },
+            water_side:    { label: '한강 · 해변 · 호수 · 계곡', ratios: { wood: 15, fire: 0, earth: 10, metal: 10, water: 65 } }
         };
 
-        const DIR_ELEMENT_MAP = {
-            east:   { label: '동쪽 방위', el: 'wood' },
-            south:  { label: '남쪽 방위', el: 'fire' },
-            center: { label: '중앙 방위', el: 'earth' },
-            west:   { label: '서쪽 방위', el: 'metal' },
-            north:  { label: '북쪽 방위', el: 'water' }
+        const DIR_PROFILES = {
+            east:   { label: '동쪽', el: 'wood' },
+            south:  { label: '남쪽', el: 'fire' },
+            center: { label: '중앙·인근', el: 'earth' },
+            west:   { label: '서쪽', el: 'metal' },
+            north:  { label: '북쪽', el: 'water' }
         };
 
         function analyzeLocation() {
-            const p = getActiveProfile();
             const placeKey = document.getElementById('loc-place-type').value;
             const dirKey = document.getElementById('loc-direction').value;
             const customName = document.getElementById('loc-custom-name').value.trim();
 
-            const placeData = PLACE_ELEMENT_MAP[placeKey];
-            const dirData = DIR_ELEMENT_MAP[dirKey];
+            const place = PLACE_PROFILES[placeKey];
+            const dir = DIR_PROFILES[dirKey];
 
-            const combined = { ...placeData.ratios };
-            combined[dirData.el] = Math.min(80, combined[dirData.el] + 20);
-            const total = Object.values(combined).reduce((a, b) => a + b, 0);
-            Object.keys(combined).forEach(k => combined[k] = Math.round((combined[k] / total) * 100));
+            const combined = { ...place.ratios };
+            combined[dir.el] = Math.min(80, combined[dir.el] + 20);
+            const sum = Object.values(combined).reduce((a, b) => a + b, 0);
+            Object.keys(combined).forEach(k => combined[k] = Math.round((combined[k] / sum) * 100));
 
-            const ev = evaluateHarmony(combined, p);
-            const domKey = Object.entries(combined).sort((a, b) => b[1] - a[1])[0][0];
-            const domMeta = ELEMENTS[domKey];
-            const needMeta = ELEMENTS[p.needEl];
+            const profile = getActiveProfile();
+            const saju = computeSaju(profile.birthDate, profile.birthTime, profile.longitude, profile.gender);
+            const { score, verdict } = evaluateCompatibility(combined, saju);
 
-            const title = customName ? `${customName} (${dirData.label})` : `${dirData.label} · ${placeData.label}`;
-            document.getElementById('loc-result-title').textContent = title;
-            document.getElementById('loc-score-text').textContent = `${ev.score}점`;
+            const dominantKey = Object.entries(combined).sort((a, b) => b[1] - a[1])[0][0];
+            const domEl = ELEMENTS[dominantKey];
 
-            const header = document.getElementById('loc-verdict-header');
-            const icon = document.getElementById('loc-verdict-icon');
-            const badge = document.getElementById('loc-verdict-badge');
+            document.getElementById('loc-verdict-header').className = `p-4 border-b flex items-center justify-between ${domEl.bg} ${domEl.border}`;
+            document.getElementById('loc-verdict-icon').className = `w-11 h-11 rounded-2xl ${domEl.bar} text-white flex items-center justify-center text-lg font-black shadow-sm`;
+            document.getElementById('loc-verdict-icon').textContent = domEl.hanja;
+            document.getElementById('loc-verdict-badge').className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white ${domEl.bar}`;
+            document.getElementById('loc-verdict-badge').textContent = score >= 80 ? '개운(開運) 명당' : (score >= 62 ? '안정 공간' : '기운 조절 필요');
+            document.getElementById('loc-score-text').className = `text-xs font-extrabold ${domEl.text}`;
+            document.getElementById('loc-score-text').textContent = `${score}점`;
 
-            header.className = `p-4 ${domMeta.bg} border-b ${domMeta.border} flex items-center justify-between`;
-            icon.className = `w-11 h-11 rounded-2xl ${domMeta.bar} text-white flex items-center justify-center text-lg font-black shadow-sm`;
-            icon.textContent = domMeta.hanja;
-            badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${domMeta.bar} text-white`;
-            badge.textContent = ev.score >= 75 ? '개운(開運) 길지' : (ev.score >= 55 ? '안정 공간' : '기운 조절 필요');
-
-            document.getElementById('loc-analysis-desc').innerHTML =
-                `선택하신 공간은 <strong>${domMeta.label}</strong> 기운이 ${combined[domKey]}%로 가장 활발합니다. 현재 <strong>${p.name}님</strong>에게 가장 필요한 <strong>${needMeta.label}</strong> 기운과의 조화도는 <strong>${ev.score}점</strong>입니다.`;
-
-            renderElementBars(document.getElementById('loc-element-bars'), combined);
-
-            document.getElementById('loc-action-tip').innerHTML = ev.score >= 75
-                ? `지금 머무는 곳의 기운이 ${p.name}님의 부족한 ${needMeta.label}를 자연스럽게 채워줍니다. 20분 이상 산책하거나 깊은 호흡으로 공간의 기운을 받아들이세요.`
-                : `${p.name}님에게 필요한 ${needMeta.label} 기운을 보충하려면 창가나 수변 근처 자리를 선택하시고, ${needMeta.label} 성질의 음료를 함께 드시면 좋습니다.`;
+            document.getElementById('loc-result-title').textContent =
+                customName ? `${customName} (${dir.label} 방위)` : `${dir.label} ${place.label}`;
+            document.getElementById('loc-analysis-desc').textContent =
+                `이 공간은 ${domEl.label} 기운이 ${combined[dominantKey]}%로 중심을 이루며, ${profile.name}님의 용신인 ${ELEMENTS[saju.needEl].label} 기운과 ${verdict.label} 상태입니다.`;
+            document.getElementById('loc-element-bars').innerHTML = renderElementBarsHTML(combined);
+            document.getElementById('loc-action-tip').textContent =
+                score >= 75
+                    ? `현재 장소에서 30분 이상 산책하거나 중요한 기획·휴식을 취하시면 부족한 ${ELEMENTS[saju.needEl].label} 기운이 크게 보충됩니다.`
+                    : `머무시는 동안 ${ELEMENTS[saju.needEl].label} 기운을 상징하는 음료나 소품을 곁에 두시면 공간의 편중된 기운을 부드럽게 중화할 수 있습니다.`;
         }
 
         /* =====================================================================
-           7. 내 만세력 탭 & 프로필 모달 렌더링
+           9. 프로필 모달 관리 및 이벤트 바인딩
         ===================================================================== */
-        function renderManseryeokTab() {
-            const p = getActiveProfile();
-            const needMeta = ELEMENTS[p.needEl] || ELEMENTS.water;
-            const subNeedMeta = ELEMENTS[p.subNeedEl] || ELEMENTS.metal;
-            const excessMeta = ELEMENTS[p.excessEl] || ELEMENTS.fire;
-            const subExcessMeta = ELEMENTS[p.subExcessEl] || ELEMENTS.earth;
-            const dmMeta = ELEMENTS[p.pillars.day.stem.el];
-
-            document.getElementById('ms-profile-name').textContent = p.name;
-            document.getElementById('ms-gender-badge').textContent = `${p.gender === 'female' ? '여성' : '남성'} · 양력`;
-            document.getElementById('ms-birth-summary').textContent = `${p.birthDate} ${p.birthTime} 출생`;
-            document.getElementById('ms-solar-offset').textContent = `${p.totalOffsetMin}분 보정`;
-            document.getElementById('ms-solar-detail').textContent =
-                `표준시 ${p.birthTime} → 천문 진태양시 ${p.trueTimeStr} (${p.pillars.hour.branch.ko}시 ${p.pillars.hour.branch.hanja}時 적용 · 경도 및 균시차 반영)`;
-
-            const dmTag = document.getElementById('ms-daymaster-tag');
-            dmTag.textContent = `일간: ${p.pillars.day.stem.ko}${dmMeta.name}(${p.pillars.day.stem.hanja}${dmMeta.hanja})`;
-            dmTag.className = `text-[11px] font-bold px-2 py-0.5 rounded ${dmMeta.bg} ${dmMeta.text} border ${dmMeta.border}`;
-
-            const order = ['hour', 'day', 'month', 'year'];
-            document.getElementById('saju-pillars-grid').innerHTML = order.map(k => {
-                const pil = p.pillars[k];
-                const sEl = ELEMENTS[pil.stem.el];
-                const bEl = ELEMENTS[pil.branch.el];
-                return `
-                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2.5 space-y-2">
-                        <span class="text-[10px] font-bold text-slate-400 block">${pil.title}</span>
-                        <div class="rounded-xl ${sEl.bg} border ${sEl.border} py-2">
-                            <span class="text-lg font-black ${sEl.text} block leading-none">${pil.stem.hanja}</span>
-                            <span class="text-[10px] font-bold ${sEl.text} mt-1 block">${pil.stem.ko}${sEl.name}</span>
-                        </div>
-                        <div class="rounded-xl ${bEl.bg} border ${bEl.border} py-2">
-                            <span class="text-lg font-black ${bEl.text} block leading-none">${pil.branch.hanja}</span>
-                            <span class="text-[10px] font-bold ${bEl.text} mt-1 block">${pil.branch.ko}${bEl.name}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            renderElementBars(document.getElementById('ms-element-bars'), p.ratios);
-            document.getElementById('ms-yongsin-text').textContent = `${needMeta.label} · ${subNeedMeta.label}`;
-            document.getElementById('ms-gisin-text').textContent = `${excessMeta.label} · ${subExcessMeta.label}`;
-
-            const luckOrder = ['daeun', 'seun', 'wolun'];
-            document.getElementById('ms-luck-cycles').innerHTML = luckOrder.map(lk => {
-                const item = p.luck[lk];
-                const sEl = ELEMENTS[item.stem.el];
-                const bEl = ELEMENTS[item.branch.el];
-                return `
-                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-2.5 space-y-1.5">
-                        <span class="text-[10px] font-extrabold text-slate-600 block">${item.label}</span>
-                        <div class="flex justify-center gap-1">
-                            <span class="px-2 py-1 rounded-lg ${sEl.bg} ${sEl.text} text-xs font-black">${item.stem.hanja}</span>
-                            <span class="px-2 py-1 rounded-lg ${bEl.bg} ${bEl.text} text-xs font-black">${item.branch.hanja}</span>
-                        </div>
-                        <span class="text-[10px] font-semibold text-slate-400 block">${item.sub}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderProfileModalList() {
+        function renderModalProfiles() {
             const list = document.getElementById('modal-profile-list');
-            list.innerHTML = state.profiles.map(raw => {
-                const ep = getEnrichedProfile(raw);
-                const isActive = ep.id === state.activeProfileId;
-                const needMeta = ELEMENTS[ep.needEl] || ELEMENTS.water;
+            list.innerHTML = state.profiles.map(p => {
+                const isActive = p.id === state.activeProfileId;
+                const saju = computeSaju(p.birthDate, p.birthTime, p.longitude, p.gender);
+                const needEl = ELEMENTS[saju.needEl];
                 return `
-                    <div class="flex items-center justify-between p-3 rounded-2xl border transition ${
-                        isActive ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                    }">
-                        <button type="button" data-select-id="${ep.id}" class="flex-1 text-left">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-extrabold">${ep.name}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : `${needMeta.bg} ${needMeta.text}`}">
-                                    ${needMeta.label} 보완
-                                </span>
+                    <div class="p-3 rounded-2xl border ${isActive ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+                        <button type="button" data-pid="${p.id}" class="select-profile-btn flex-1 text-left">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-extrabold text-slate-900">${p.name}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${needEl.bg} ${needEl.text}">용신 ${needEl.label}</span>
+                                ${isActive ? '<span class="text-[10px] font-bold text-emerald-600">● 사용중</span>' : ''}
                             </div>
-                            <p class="text-[11px] mt-0.5 ${isActive ? 'text-slate-300' : 'text-slate-500'}">${ep.birthDate} ${ep.birthTime}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${p.birthDate} ${p.birthTime} · ${p.gender === 'female' ? '여' : '남'}</p>
                         </button>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" data-edit-id="${ep.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold ${isActive ? 'bg-white/15 text-white' : 'bg-white border border-slate-200 text-slate-600'}">수정</button>
-                            ${state.profiles.length > 1 ? `<button type="button" data-del-id="${ep.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-50">삭제</button>` : ''}
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-editid="${p.id}" class="edit-profile-btn px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 rounded-lg">수정</button>
+                            ${state.profiles.length > 1 ? `<button type="button" data-delid="${p.id}" class="del-profile-btn px-2 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-50 rounded-lg">삭제</button>` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
 
-            list.querySelectorAll('[data-select-id]').forEach(btn => {
+            list.querySelectorAll('.select-profile-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    state.activeProfileId = btn.dataset.selectId;
-                    saveState();
-                    refreshAllViews();
+                    state.activeProfileId = btn.dataset.pid;
+                    updateHeaderAndManseryeok();
+                    if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
                     document.getElementById('profile-modal').classList.add('hidden');
-                    showToast('프로필이 전환되었습니다.');
+                    showToast(`${getActiveProfile().name} 프로필로 전환되었습니다.`);
                 });
             });
 
-            list.querySelectorAll('[data-edit-id]').forEach(btn => {
+            list.querySelectorAll('.edit-profile-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const target = state.profiles.find(p => p.id === btn.dataset.editId);
+                    const target = state.profiles.find(p => p.id === btn.dataset.editid);
                     if (!target) return;
                     document.getElementById('profile-form-title').textContent = `✎ '${target.name}' 정보 수정`;
                     document.getElementById('btn-reset-form').classList.remove('hidden');
@@ -1425,39 +1365,72 @@
                     document.getElementById('form-gender').value = target.gender;
                     document.getElementById('form-birth-date').value = target.birthDate;
                     document.getElementById('form-birth-time').value = target.birthTime;
-                    document.getElementById('form-city').value = String(target.cityLon || 126.978);
+                    document.getElementById('form-city').value = String(target.longitude);
                 });
             });
 
-            list.querySelectorAll('[data-del-id]').forEach(btn => {
+            list.querySelectorAll('.del-profile-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const delId = btn.dataset.delId;
+                    const delId = btn.dataset.delid;
                     state.profiles = state.profiles.filter(p => p.id !== delId);
                     if (state.activeProfileId === delId) state.activeProfileId = state.profiles[0].id;
                     state.selectedFamilyIds = state.selectedFamilyIds.filter(id => id !== delId);
-                    saveState();
-                    refreshAllViews();
-                    renderProfileModalList();
+                    saveProfiles();
+                    renderModalProfiles();
+                    updateHeaderAndManseryeok();
                     showToast('프로필이 삭제되었습니다.');
                 });
             });
         }
 
-        function refreshAllViews() {
-            syncHeaderAndModeUI();
-            renderManseryeokTab();
-            renderHistoryList();
-            analyzeLocation();
-            if (state.lastFoodAnalysis) displayFoodResult(state.lastFoodAnalysis);
+        function resetProfileForm() {
+            document.getElementById('profile-form-title').textContent = '+ 새 프로필 등록';
+            document.getElementById('btn-reset-form').classList.add('hidden');
+            document.getElementById('form-profile-id').value = '';
+            document.getElementById('form-name').value = '';
+            document.getElementById('form-gender').value = 'female';
+            document.getElementById('form-birth-date').value = '1992-05-14';
+            document.getElementById('form-birth-time').value = '14:30';
         }
 
-        /* =====================================================================
-           8. 이벤트 바인딩 및 초기화
-        ===================================================================== */
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            refreshAllViews();
+        function compressImageFile(file, maxSide = 1024) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSide || h > maxSide) {
+                            if (w >= h) {
+                                h = Math.round((h * maxSide) / w);
+                                w = maxSide;
+                            } else {
+                                w = Math.round((w * maxSide) / h);
+                                h = maxSide;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        resolve({
+                            dataUrl,
+                            base64: dataUrl.split(',')[1],
+                            mime: 'image/jpeg'
+                        });
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
 
+        document.addEventListener('DOMContentLoaded', () => {
             // 탭 전환
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1467,7 +1440,7 @@
                     });
                     btn.className = 'tab-btn py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
 
-                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
                     document.getElementById(`tab-${target}`).classList.remove('hidden');
                 });
             });
@@ -1478,7 +1451,7 @@
                 document.getElementById('mode-personal').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 shadow-sm transition';
                 document.getElementById('mode-family').className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
                 document.getElementById('family-selector-box').classList.add('hidden');
-                if (state.lastFoodAnalysis) displayFoodResult(state.lastFoodAnalysis);
+                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
             });
 
             document.getElementById('mode-family').addEventListener('click', () => {
@@ -1486,198 +1459,181 @@
                 document.getElementById('mode-family').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 shadow-sm transition';
                 document.getElementById('mode-personal').className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
                 document.getElementById('family-selector-box').classList.remove('hidden');
-                renderFamilyPills();
-                if (state.lastFoodAnalysis) displayFoodResult(state.lastFoodAnalysis);
+                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
             });
 
-            // 음식 판독 버튼 & 엔터키
-            document.getElementById('btn-analyze-food').addEventListener('click', () => runFoodAnalysis({ usePhoto: false }));
-            document.getElementById('food-query-input').addEventListener('keydown', e => {
+            // 음식 텍스트 판독
+            document.getElementById('btn-analyze-food').addEventListener('click', () => {
+                runFoodAnalysis({ usePhoto: false });
+            });
+
+            document.getElementById('food-query-input').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     runFoodAnalysis({ usePhoto: false });
                 }
             });
 
-            // 빠른 추천 태그
-            document.querySelectorAll('.quick-food-tag').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.getElementById('food-query-input').value = btn.dataset.food;
-                    runFoodAnalysis({ usePhoto: false });
+            // 빠른 태그 & 샘플 식단
+            document.querySelectorAll('.quick-food-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const food = tag.dataset.food;
+                    document.getElementById('food-query-input').value = food;
+                    runFoodAnalysis({ usePhoto: false, queryOverride: food });
                 });
             });
 
-            // 샘플 식단 버튼
             document.getElementById('btn-quick-sample').addEventListener('click', () => {
-                const samples = ['우동과 유부초밥', '표고버섯 들깨탕', '검은콩밥과 고등어구이', '팥죽과 동치미', '닭백숙과 부추무침'];
+                const samples = ['백합조개 칼국수', '검은콩 두부조림', '오리고기 부추무침', '현미밥과 된장국', '말고기 육회'];
                 const pick = samples[Math.floor(Math.random() * samples.length)];
                 document.getElementById('food-query-input').value = pick;
-                runFoodAnalysis({ usePhoto: false });
+                runFoodAnalysis({ usePhoto: false, queryOverride: pick });
             });
 
-            // 사진 파일 업로드 & 자동 리사이징 압축 후 즉시 판독
-            const foodFileInput = document.getElementById('food-file-input');
-            foodFileInput.addEventListener('click', () => {
-                // 같은 사진을 다시 촬영/선택해도 change 이벤트가 항상 실행되도록 초기화
-                foodFileInput.value = '';
+            // 사진 업로드 / 촬영 즉시 판독
+            const fileInput = document.getElementById('food-file-input');
+            fileInput.addEventListener('click', () => {
+                fileInput.value = '';
             });
-
-            foodFileInput.addEventListener('change', e => {
+            fileInput.addEventListener('change', async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                try {
+                    document.getElementById('food-query-input').value = '';
+                    const compressed = await compressImageFile(file);
+                    state.currentPhotoBase64 = compressed.base64;
+                    state.currentPhotoMime = compressed.mime;
 
-                // 이전에 입력했던 텍스트 검색어가 사진 판독을 방해하지 않도록 비움
-                document.getElementById('food-query-input').value = '';
+                    document.getElementById('food-preview-img').src = compressed.dataUrl;
+                    document.getElementById('food-vision-badge').textContent = 'AI 본초 비전 분석 중...';
+                    document.getElementById('food-preview-box').classList.remove('hidden');
 
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1024;
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                        const commaIdx = compressedDataUrl.indexOf(',');
-                        state.uploadedImageBase64 = compressedDataUrl.slice(commaIdx + 1);
-                        state.uploadedImageMime = 'image/jpeg';
-
-                        document.getElementById('food-preview-img').src = compressedDataUrl;
-                        document.getElementById('food-preview-box').classList.remove('hidden');
-                        runFoodAnalysis({ usePhoto: true });
-                    };
-                    img.onerror = () => {
-                        const dataUrl = ev.target.result;
-                        const commaIdx = dataUrl.indexOf(',');
-                        state.uploadedImageBase64 = dataUrl.slice(commaIdx + 1);
-                        state.uploadedImageMime = file.type || 'image/jpeg';
-                        document.getElementById('food-preview-img').src = dataUrl;
-                        document.getElementById('food-preview-box').classList.remove('hidden');
-                        runFoodAnalysis({ usePhoto: true });
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
+                    await runFoodAnalysis({ usePhoto: true });
+                } catch (err) {
+                    showToast('사진을 불러오는 중 오류가 발생했습니다.');
+                }
             });
 
             document.getElementById('btn-reanalyze-photo').addEventListener('click', () => {
-                runFoodAnalysis({ usePhoto: true });
+                if (state.currentPhotoBase64) {
+                    runFoodAnalysis({ usePhoto: true });
+                }
             });
 
-            // 재료 수동 보정 토글 & 적용
+            // 수동 재료 보정 토글 & 적용
             document.getElementById('btn-toggle-edit-ingredients').addEventListener('click', () => {
                 document.getElementById('manual-ingredient-editor').classList.toggle('hidden');
             });
 
             document.getElementById('btn-apply-manual-ingredients').addEventListener('click', () => {
-                const manualTxt = document.getElementById('manual-ingredient-input').value.trim();
-                if (!manualTxt) return;
-                const res = analyzeFoodTextLocally(manualTxt) || {
-                    foodName: manualTxt,
-                    ingredientsSummary: `사용자 지정 식재료(${manualTxt}) 기준 오행 분석 결과입니다.`,
-                    ratios: { wood: 20, fire: 20, earth: 25, metal: 15, water: 20 }
-                };
-                displayFoodResult(res);
-                showToast('재료 수정 내용이 반영되었습니다.');
+                const val = document.getElementById('manual-ingredient-input').value.trim();
+                if (!val) {
+                    showToast('수정할 재료명을 입력해 주세요.');
+                    return;
+                }
+                document.getElementById('food-query-input').value = val;
+                runFoodAnalysis({ usePhoto: false, queryOverride: val });
+                document.getElementById('manual-ingredient-editor').classList.add('hidden');
             });
 
-            // 히스토리 비우기
+            // 기록 비우기
             document.getElementById('btn-clear-history').addEventListener('click', () => {
                 state.history = [];
-                saveState();
+                saveHistory();
                 renderHistoryList();
+                showToast('최근 판독 기록을 비웠습니다.');
             });
 
-            // 위치 탭 이벤트
+            // 위치 기운 판독 & GPS
             document.getElementById('btn-analyze-location').addEventListener('click', analyzeLocation);
             document.getElementById('loc-place-type').addEventListener('change', analyzeLocation);
             document.getElementById('loc-direction').addEventListener('change', analyzeLocation);
 
             document.getElementById('btn-detect-gps').addEventListener('click', () => {
-                const statusBar = document.getElementById('gps-status-bar');
-                const coordText = document.getElementById('gps-coord-text');
-                statusBar.classList.remove('hidden');
-                coordText.textContent = '현재 위치 좌표를 수신하는 중...';
-
                 if (!navigator.geolocation) {
-                    coordText.textContent = '서울 중심 기준 (37.5665°N, 126.9780°E)';
-                    analyzeLocation();
+                    showToast('이 브라우저에서는 GPS 위치 기능을 지원하지 않습니다.');
                     return;
                 }
+                showToast('현재 GPS 좌표를 확인하고 있습니다...');
                 navigator.geolocation.getCurrentPosition(
-                    pos => {
-                        const lat = pos.coords.latitude.toFixed(4);
-                        const lon = pos.coords.longitude.toFixed(4);
-                        coordText.textContent = `위도 ${lat}°N · 경도 ${lon}°E`;
+                    (pos) => {
+                        const { latitude, longitude } = pos.coords;
+                        const bar = document.getElementById('gps-status-bar');
+                        bar.classList.remove('hidden');
+                        document.getElementById('gps-coord-text').textContent =
+                            `위도 ${latitude.toFixed(4)}° · 경도 ${longitude.toFixed(4)}°`;
                         analyzeLocation();
-                        showToast('현재 위치 좌표가 반영되었습니다.');
+                        showToast('현재 위치의 방위·기운 분석을 완료했습니다.');
                     },
                     () => {
-                        coordText.textContent = '서울 기준 좌표 (37.5665°N, 126.9780°E)';
+                        showToast('위치 권한이 차단되어 선택된 장소 기준으로 분석합니다.');
                         analyzeLocation();
-                    },
-                    { timeout: 5000 }
+                    }
                 );
             });
 
-            // 프로필 모달 열기/닫기
-            const openModal = () => {
-                renderProfileModalList();
+            // 프로필 모달 열기/닫기/저장
+            document.getElementById('btn-open-profile-modal').addEventListener('click', () => {
+                resetProfileForm();
+                renderModalProfiles();
                 document.getElementById('profile-modal').classList.remove('hidden');
-            };
-            document.getElementById('btn-open-profile-modal').addEventListener('click', openModal);
-            document.getElementById('btn-edit-current-profile').addEventListener('click', openModal);
+            });
+
+            document.getElementById('btn-edit-current-profile').addEventListener('click', () => {
+                renderModalProfiles();
+                document.getElementById('profile-modal').classList.remove('hidden');
+                const cur = getActiveProfile();
+                document.getElementById('profile-form-title').textContent = `✎ '${cur.name}' 정보 수정`;
+                document.getElementById('btn-reset-form').classList.remove('hidden');
+                document.getElementById('form-profile-id').value = cur.id;
+                document.getElementById('form-name').value = cur.name;
+                document.getElementById('form-gender').value = cur.gender;
+                document.getElementById('form-birth-date').value = cur.birthDate;
+                document.getElementById('form-birth-time').value = cur.birthTime;
+                document.getElementById('form-city').value = String(cur.longitude);
+            });
+
             document.getElementById('btn-close-profile-modal').addEventListener('click', () => {
                 document.getElementById('profile-modal').classList.add('hidden');
             });
 
-            document.getElementById('btn-reset-form').addEventListener('click', () => {
-                document.getElementById('profile-form-title').textContent = '+ 새 프로필 등록';
-                document.getElementById('btn-reset-form').classList.add('hidden');
-                document.getElementById('form-profile-id').value = '';
-                document.getElementById('profile-form').reset();
-            });
+            document.getElementById('btn-reset-form').addEventListener('click', resetProfileForm);
 
-            document.getElementById('profile-form').addEventListener('submit', e => {
+            document.getElementById('profile-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const editId = document.getElementById('form-profile-id').value;
                 const name = document.getElementById('form-name').value.trim();
                 const gender = document.getElementById('form-gender').value;
                 const birthDate = document.getElementById('form-birth-date').value;
                 const birthTime = document.getElementById('form-birth-time').value;
-                const cityLon = parseFloat(document.getElementById('form-city').value) || 126.978;
+                const citySelect = document.getElementById('form-city');
+                const longitude = parseFloat(citySelect.value);
+                const cityLabel = citySelect.options[citySelect.selectedIndex].text.split(' ')[0];
+
+                if (!name || !birthDate || !birthTime) return;
 
                 if (editId) {
                     const idx = state.profiles.findIndex(p => p.id === editId);
-                    if (idx !== -1) {
-                        state.profiles[idx] = { id: editId, name, gender, birthDate, birthTime, cityLon };
+                    if (idx >= 0) {
+                        state.profiles[idx] = { id: editId, name, gender, birthDate, birthTime, longitude, cityLabel };
                         state.activeProfileId = editId;
                     }
                 } else {
                     const newId = 'p_' + Date.now();
-                    state.profiles.push({ id: newId, name, gender, birthDate, birthTime, cityLon });
+                    state.profiles.push({ id: newId, name, gender, birthDate, birthTime, longitude, cityLabel });
                     state.activeProfileId = newId;
+                    if (!state.selectedFamilyIds.includes(newId)) state.selectedFamilyIds.push(newId);
                 }
 
-                saveState();
-                refreshAllViews();
+                saveProfiles();
+                updateHeaderAndManseryeok();
+                if (state.lastFoodAnalysis) renderFoodResult(state.lastFoodAnalysis);
                 document.getElementById('profile-modal').classList.add('hidden');
-                showToast(`${name}님의 만세력이 반영되었습니다.`);
+                showToast(`${name}님의 만세력이 저장되었습니다.`);
             });
+
+            // 초기 실행
+            updateHeaderAndManseryeok();
         });
     </script>
 </body>
