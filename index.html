@@ -2396,11 +2396,11 @@
                     `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${needMeta.name})와 주의 오행(${exMeta.name}) 기준으로 ${dominantMeta.name} 기운이 중심을 이룹니다.`;
 
                 const pairHints = {
-                    wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
-                    fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
-                    earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
-                    metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
-                    water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
+                    wood: '부추·깻잎·키위·들깨·보리차·닭고기 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
+                    fire: '고사리·취나물·인삼·옥수수·토마토·상추 등 양기를 돋우는 식재료를 함께 드세요.',
+                    earth: '시금치·당근·양배추·미나리·단호박·대추차 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
+                    metal: '배추·표고버섯·고추냉이·달래·복숭아·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
+                    water: '검은콩·검은깨·두부·된장·메밀·미역·가지 등 신장의 진액을 보충하는 음식을 곁들이세요.'
                 };
                 document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
                 document.getElementById('food-result-card').classList.remove('hidden');
