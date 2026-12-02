@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행 데일리 · 정밀 진태양시 만세력 & 걸신·위치 판독기</title>
+    <title>오행 데일리 · 정밀 진태양시 만세력 & 음식·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -298,13 +298,13 @@
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-bold text-[#4E5968]">생년월일시 <span class="text-[#8B95A1] font-medium">(12자리 숫자 · 예: 199601201330)</span></label>
+                            <label class="text-[11px] font-bold text-[#4E5968]">생년월일시 <span class="text-[#8B95A1] font-medium">(10~12자리 · 1천년 이전도 지원)</span></label>
                             <label class="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E5968] cursor-pointer select-none">
                                 <input id="tab-ms-unknown-time" type="checkbox" class="rounded accent-[#3182F6]" />
                                 <span>시간 모름</span>
                             </label>
                         </div>
-                        <input id="tab-ms-raw-dt" type="text" inputmode="numeric" maxlength="12" value="199005151030" placeholder="199601201330 (연4·월2·일2·시2·분2)" class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] text-[15px] font-extrabold tracking-wider text-[#191F28] placeholder:text-[#8B95A1] placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
+                        <input id="tab-ms-raw-dt" type="text" inputmode="numeric" maxlength="12" value="199005151030" placeholder="예: 199601201330 / 98301260500 / 8301260500" class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] text-[15px] font-extrabold tracking-wider text-[#191F28] placeholder:text-[#8B95A1] placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
@@ -388,11 +388,22 @@
                     </div>
                 </div>
 
-                <!-- C-3. 나의 건강 균형 오행 + 서머타임 해당 여부 -->
+                <!-- C-2.5. 서머타임 독립 카드 (나의 건강 균형 오행 바로 위 · 클릭 전환 및 -60분 교정 반영) -->
+                <div class="bg-white rounded-[24px] px-5 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-[14px] font-extrabold text-[#191F28]">서머타임</h3>
+                        <p id="tab-ms-dst-caption" class="text-[11px] text-[#6B7684] mt-0.5">클릭 시 교정 시간(-60분)이 만세력에 반영돼요</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 p-1 bg-[#F2F4F6] rounded-xl shrink-0">
+                        <button id="tab-ms-dst-yes" type="button" class="px-3.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#4E5968] transition">해당</button>
+                        <button id="tab-ms-dst-no" type="button" class="px-3.5 py-1.5 rounded-lg text-[12px] font-bold bg-white text-[#191F28] shadow-sm transition">비해당</button>
+                    </div>
+                </div>
+
+                <!-- C-3. 나의 건강 균형 오행 -->
                 <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
                     <div>
                         <h3 class="text-[15px] font-extrabold text-[#191F28]">나의 건강 균형 오행 <span class="text-[11.5px] font-bold text-[#3182F6]">(자동 산출 · 직접 수정 가능)</span></h3>
-                        <p class="text-[11.5px] text-[#4E5968] mt-0.5">원국 균형으로 자동 계산되며, 본인의 건강 상태에 맞게 언제든 수정할 수 있어요</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
@@ -416,12 +427,6 @@
                                 <option value="water">수</option>
                             </select>
                         </div>
-                    </div>
-
-                    <!-- 서머타임 해당 여부 -->
-                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F2F4F6]">
-                        <span class="text-[12px] font-bold text-[#4E5968]">서머타임</span>
-                        <span id="tab-ms-dst-status" class="text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]">비해당</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -451,6 +456,37 @@
 
     <script>
         // ==========================================
+        // 0. 안전 스토리지 및 고대 연도 UTC 날짜 헬퍼
+        // ==========================================
+        const memoryStorageFallback = {};
+        function safeStorageGet(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (_) {
+                return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+                    ? memoryStorageFallback[key]
+                    : null;
+            }
+        }
+        function safeStorageSet(key, value) {
+            memoryStorageFallback[key] = String(value);
+            try {
+                window.localStorage.setItem(key, String(value));
+            } catch (_) {}
+        }
+
+        // 서기 1~99년이 1900년대로 치환되지 않도록 안전하게 UTC Date 생성
+        function makeUtcDate(y, m, d, hh = 0, mm = 0, ss = 0) {
+            const dt = new Date(0);
+            dt.setUTCFullYear(y, m - 1, d);
+            dt.setUTCHours(hh, mm, ss, 0);
+            return dt;
+        }
+        function makeUtcMs(y, m, d, hh = 0, mm = 0, ss = 0) {
+            return makeUtcDate(y, m, d, hh, mm, ss).getTime();
+        }
+
+        // ==========================================
         // 1. 오행 메타데이터 및 맞춤형 식재료 사전
         // ==========================================
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
@@ -463,7 +499,6 @@
         };
 
         const INGREDIENT_TOKENS = [
-            // [정화(火) 주축: 55~60%]
             {
                 kw: ['고사리', '고사리나물', '복령', '영지', '영지버섯', '영지차', '맥문동', '참당귀', '인삼', '홍삼', '생지황', '취나물', '두릅', '냉이', '해바라기씨', '도토리', '도토리묵', '술', '소주', '맥주', '막걸리', '와인', '포도주', '팥', '팥죽', '커피', '아메리카노', '에스프레소', '홍차', '양고기', '양꼬치', '염소', '석류'],
                 ratios: { wood: 15, fire: 60, earth: 15, metal: 5, water: 5 },
@@ -474,13 +509,11 @@
                 ratios: { wood: 15, fire: 55, earth: 15, metal: 10, water: 5 },
                 note: '고미·불맛·혈맥 순환 촉진 입심(入心) — 정화(火) 주축'
             },
-            // [상화(相火) 주축: 45%]
             {
                 kw: ['옥수수', '옥수수기름', '좁쌀', '녹두', '녹두전', '숙주', '숙주나물', '콩나물', '콩나물국', '오이', '우엉', '우무', '뽕잎', '토란', '죽순', '토마토', '방울토마토', '비파', '으름', '버찌', '무화과', '오디', '곶감', '아몬드', '비자', '오리고기', '오리로스', '훈제오리', '오리알', '번데기', '장어', '장어구이', '북어', '북엇국', '황태', '상어', '요구르트', '요거트', '버섯', '느타리버섯', '팽이버섯', '새송이버섯', '송이버섯', '양송이', '동충하초', '아가리쿠스', '상황버섯', '차가버섯', '노루궁뎅이버섯', '솔잎', '솔잎차', '감잎차', '코코아', '콜라', '올리브', '올리브유', '콘샐러드', '율피', '알로에', '선인장', '로얄젤리', '화분', '송화가루', '키토산', '타닌', '스쿠알렌'],
                 ratios: { wood: 15, fire: 45, earth: 20, metal: 10, water: 10 },
                 note: '담백·떫은맛 심포·삼초 순환 — 상화(相火·화 보조) 주축'
             },
-            // [토(土) 주축: 50~55%]
             {
                 kw: ['단감', '감', '홍시', '참외', '바나나', '멜론', '찹쌀', '멥쌀', '쌀', '쌀밥', '백미', '떡', '기장', '황기장', '피쌀', '메조', '차조', '탱자', '후박', '보리싹', '새싹보리', '시금치', '시금치나물', '당근', '홍당무', '양배추', '브로콜리', '미나리', '감자', '돌나물', '청경채', '파프리카', '호박잎', '수세미', '콜리플라워', '고구마줄기', '연'],
                 ratios: { wood: 15, fire: 10, earth: 55, metal: 10, water: 10 },
@@ -491,7 +524,6 @@
                 ratios: { wood: 10, fire: 15, earth: 55, metal: 10, water: 10 },
                 note: '비위 보익·감미 온중 — 토(土) 주축'
             },
-            // [금(金) 주축: 50~60%]
             {
                 kw: ['배추', '배춧국', '백김치', '겉절이', '표고버섯', '고추냉이', '와사비', '겨자', '겨자싹', '달래', '후추', '박하', '박하차', '박하사탕', '수정과', '말고기', '무', '무국', '깍두기', '무싹', '배', '마늘', '양파', '파', '대파', '쪽파', '생강', '생강차', '고추', '고춧가루', '고추장', '복숭아', '머위', '머위나물', '피망', '원추리', '이질풀', '신선초', '아욱', '양하', '염교', '쌍화차', '계피', '계피차', '칠리소스'],
                 ratios: { wood: 5, fire: 15, earth: 15, metal: 60, water: 5 },
@@ -502,7 +534,6 @@
                 ratios: { wood: 5, fire: 5, earth: 20, metal: 55, water: 15 },
                 note: '백색·비린내·수렴 성질 입폐(入肺) — 금(金) 주축'
             },
-            // [수(水) 주축]
             {
                 kw: ['검은콩', '서리태', '흑태', '시목태', '쥐눈이콩', '검은깨', '흑임자', '메밀', '메밀국수', '메밀묵', '냉면', '흑미', '흑미밥', '대두', '노란콩', '백태', '두부', '순두부', '콩비지', '두유', '베지밀', '된장', '청국장', '나또', '막장', '젓갈', '젓갈류', '새우젓', '명란젓', '오징어젓', '창란젓', '짠지', '콩잎지', '마늘지', '오이지', '가지', '가지나물', '밤', '마', '파래', '수박', '간장', '소금', '천일염', '죽염', '액젓', '치즈', '옥수수수염', '다시마차', '두향차'],
                 ratios: { wood: 5, fire: 0, earth: 20, metal: 10, water: 65 },
@@ -513,7 +544,6 @@
                 ratios: { wood: 5, fire: 5, earth: 15, metal: 15, water: 60 },
                 note: '수생(水生)·한량·신장 정혈 보익 — 수(水) 주축'
             },
-            // [목(木) 주축]
             {
                 kw: ['작약', '차전자피', '치자', '신김치', '묵은지', '김치', '동치미', '민들레'],
                 ratios: { wood: 60, fire: 5, earth: 15, metal: 5, water: 15 },
@@ -603,6 +633,14 @@
             { label: '용인시, 경기도, 대한민국',             aliases: ['용인', 'yongin', '이천', '여주'], lon: 127.18, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고양시, 경기도, 대한민국',             aliases: ['고양', 'goyang', '일산', '파주', '김포'], lon: 126.83, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '안양시, 경기도, 대한민국',             aliases: ['안양', 'anyang', '과천', '군포', '의왕', '광명', '부천', '시흥', '안산'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '의정부시, 경기도, 대한민국',           aliases: ['의정부', 'uijeongbu', '남양주', '구리', '양주', '동두천', '포천', '연천'], lon: 127.05, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '평택시, 경기도, 대한민국',             aliases: ['평택', 'pyeongtaek', '안성'], lon: 127.11, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '광주시, 경기도, 대한민국',             aliases: ['경기광주', '광주시', 'gwangju', '양평', '가평'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '춘천시, 강원특별자치도, 대한민국',     aliases: ['춘천', 'chuncheon'], lon: 127.73, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '원주시, 강원특별자치도, 대한민국',     aliases: ['원주', 'wonju'], lon: 127.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '강릉시, 강원특별자치도, 대한민국',     aliases: ['강릉', 'gangneung'], lon: 128.88, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '속초시, 강원특별자치도, 대한민국',     aliases: ['속초', 'sokcho'], lon: 128.59, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['강원고성', '고성', 'goseong'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '세종특별자치시, 충청권, 대한민국',     aliases: ['세종', 'sejong'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '청주시, 충청북도, 대한민국',           aliases: ['청주', 'cheongju'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
@@ -622,59 +660,53 @@
             { label: '태안군, 충청남도, 대한민국',           aliases: ['태안', '태안군', 'taean'], lon: 126.30, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '서천군, 충청남도, 대한민국',           aliases: ['서천', '서천군', 'seocheon'], lon: 126.69, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '금산군, 충청남도, 대한민국',           aliases: ['금산', '금산군', 'geumsan'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '나주', '담양', '화순', '장성', '영광', '함평'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '전주시, 전북특별자치도, 대한민국',     aliases: ['전주', 'jeonju', '완주', '진안', '무주', '장수', '임실'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '익산시, 전북특별자치도, 대한민국',     aliases: ['익산', 'iksan', '군산', 'gunsan', '김제', '부안', '고창', '정읍'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '남원시, 전북특별자치도, 대한민국',     aliases: ['남원', 'namwon', '순창', '곡성', '구례'], lon: 127.39, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '목포시, 전라남도, 대한민국',           aliases: ['목포', 'mokpo', '무안', '신안', '영암', '해남', '진도', '완도', '강진', '장흥'], lon: 126.39, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '여수시, 전라남도, 대한민국',           aliases: ['여수', 'yeosu', '순천', 'suncheon', '광양', 'gwangyang', '고흥', '보성'], lon: 127.66, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '경산', '영천', '청도', '칠곡', '성주', '고령'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '구미시, 경상북도, 대한민국',           aliases: ['구미', 'gumi', '김천', '상주', '문경', '예천'], lon: 128.34, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '안동시, 경상북도, 대한민국',           aliases: ['안동', 'andong', '영주', '봉화', '영양', '의성', '군위', '청송'], lon: 128.73, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '포항시, 경상북도, 대한민국',           aliases: ['포항', 'pohang', '영덕', '울진', '울릉'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '전주시, 전북특별자치도, 대한민국',     aliases: ['전주', 'jeonju'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '익산시, 전북특별자치도, 대한민국',     aliases: ['익산', 'iksan'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '군산시, 전북특별자치도, 대한민국',     aliases: ['군산', 'gunsan'], lon: 126.74, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '남원시, 전북특별자치도, 대한민국',     aliases: ['남원', 'namwon'], lon: 127.39, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '목포시, 전라남도, 대한민국',           aliases: ['목포', 'mokpo'], lon: 126.39, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '여수시, 전라남도, 대한민국',           aliases: ['여수', 'yeosu'], lon: 127.66, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '순천시, 전라남도, 대한민국',           aliases: ['순천', 'suncheon'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '구미시, 경상북도, 대한민국',           aliases: ['구미', 'gumi'], lon: 128.34, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '안동시, 경상북도, 대한민국',           aliases: ['안동', 'andong'], lon: 128.73, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '포항시, 경상북도, 대한민국',           aliases: ['포항', 'pohang'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '경주시, 경상북도, 대한민국',           aliases: ['경주', 'gyeongju'], lon: 129.22, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '울산광역시, 영남권, 대한민국',         aliases: ['울산', 'ulsan'], lon: 129.31, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '양산', 'yangsan'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '창원시, 경상남도, 대한민국',           aliases: ['창원', 'changwon', '마산', '진해', '김해', 'gimhae', '밀양', '함안', '창녕'], lon: 128.68, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '진주시, 경상남도, 대한민국',           aliases: ['진주', 'jinju', '사천', '하동', '산청', '함양', '거창', '합천', '의령'], lon: 128.11, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '통영시, 경상남도, 대한민국',           aliases: ['통영', 'tongyeong', '거제', 'geoje', '남해'], lon: 128.43, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '창원시, 경상남도, 대한민국',           aliases: ['창원', 'changwon', '마산', '진해'], lon: 128.68, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '김해시, 경상남도, 대한민국',           aliases: ['김해', 'gimhae'], lon: 128.89, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '진주시, 경상남도, 대한민국',           aliases: ['진주', 'jinju'], lon: 128.11, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '통영시, 경상남도, 대한민국',           aliases: ['통영', 'tongyeong'], lon: 128.43, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '거제시, 경상남도, 대한민국',           aliases: ['거제', 'geoje'], lon: 128.62, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '고성군, 경상남도, 대한민국',           aliases: ['경남고성', '고성', 'goseong'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '서귀포시, 제주특별자치도, 대한민국',   aliases: ['서귀포', 'seogwipo'], lon: 126.56, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마', '지바', '사이타마'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
-            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', 'kyoto', '고베', 'kobe', '나고야', 'nagoya'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
-            { label: '후쿠오카, 후쿠오카현, 일본',           aliases: ['후쿠오카', 'fukuoka', '삿포로', 'sapporo'], lon: 130.40, stdLon: 135, tz: 'Asia/Tokyo' },
-            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing', '톈진', '칭다오', '선양', '하얼빈'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai' },
-            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai', '항저우', '난징', '쑤저우'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai' },
-            { label: '홍콩, 홍콩특별행정구, 중국',           aliases: ['홍콩', 'hong kong', 'hongkong', '선전', '광저우', '마카오'], lon: 114.17, stdLon: 120, tz: 'Asia/Hong_Kong' },
-            { label: '타이베이, 타이베이시, 대만',           aliases: ['타이베이', '대만', '타이완', 'taipei', 'taiwan'], lon: 121.56, stdLon: 120, tz: 'Asia/Taipei' },
-            { label: '싱가포르, 싱가포르',                   aliases: ['싱가포르', '싱가폴', 'singapore'], lon: 103.82, stdLon: 120, tz: 'Asia/Singapore' },
-            { label: '방콕, 방콕, 태국',                     aliases: ['방콕', '태국', 'bangkok', 'thailand'], lon: 100.50, stdLon: 105, tz: 'Asia/Bangkok' },
-            { label: '하노이, 하노이, 베트남',               aliases: ['하노이', 'hanoi', '베트남', 'vietnam'], lon: 105.83, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
-            { label: '호치민, 호치민, 베트남',               aliases: ['호치민', 'ho chi minh', '사이공'], lon: 106.63, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
-            { label: '마닐라, 메트로마닐라, 필리핀',         aliases: ['마닐라', '필리핀', 'manila', 'philippines'], lon: 120.98, stdLon: 120, tz: 'Asia/Manila' },
-            { label: '자카르타, 자카르타, 인도네시아',       aliases: ['자카르타', '인도네시아', 'jakarta', 'indonesia'], lon: 106.85, stdLon: 105, tz: 'Asia/Jakarta' },
-            { label: '뉴델리, 델리, 인도',                   aliases: ['뉴델리', '델리', '인도', 'new delhi', 'delhi', 'india'], lon: 77.21, stdLon: 82.5, tz: 'Asia/Kolkata' },
-            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc', '보스턴', '워싱턴'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
-            { label: '시카고, 일리노이주, 미국',             aliases: ['시카고', 'chicago', '휴스턴', '댈러스'], lon: -87.63, stdLon: -90, tz: 'America/Chicago' },
-            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles', '샌디에이고'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
-            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco', '산호세'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles' },
-            { label: '시애틀, 워싱턴주, 미국',               aliases: ['시애틀', 'seattle', '포틀랜드'], lon: -122.33, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', 'kyoto'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '후쿠오카, 후쿠오카현, 일본',           aliases: ['후쿠오카', 'fukuoka'], lon: 130.40, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '홍콩, 홍콩특별행정구, 중국',           aliases: ['홍콩', 'hong kong', 'hongkong'], lon: 114.17, stdLon: 120, tz: 'Asia/Hong_Kong' },
+            { label: '타이베이, 타이베이시, 대만',           aliases: ['타이베이', '대만', 'taipei', 'taiwan'], lon: 121.56, stdLon: 120, tz: 'Asia/Taipei' },
+            { label: '싱가포르, 싱가포르',                   aliases: ['싱가포르', 'singapore'], lon: 103.82, stdLon: 120, tz: 'Asia/Singapore' },
+            { label: '방콕, 방콕, 태국',                     aliases: ['방콕', '태국', 'bangkok'], lon: 100.50, stdLon: 105, tz: 'Asia/Bangkok' },
+            { label: '하노이, 하노이, 베트남',               aliases: ['하노이', 'hanoi'], lon: 105.83, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
+            { label: '호치민, 호치민, 베트남',               aliases: ['호치민', 'ho chi minh'], lon: 106.63, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
+            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
+            { label: '시카고, 일리노이주, 미국',             aliases: ['시카고', 'chicago'], lon: -87.63, stdLon: -90, tz: 'America/Chicago' },
+            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '시애틀, 워싱턴주, 미국',               aliases: ['시애틀', 'seattle'], lon: -122.33, stdLon: -120, tz: 'America/Los_Angeles' },
             { label: '호놀룰루, 하와이주, 미국',             aliases: ['하와이', '호놀룰루', 'hawaii', 'honolulu'], lon: -157.86, stdLon: -150, tz: 'Pacific/Honolulu' },
-            { label: '토론토, 온타리오주, 캐나다',           aliases: ['토론토', 'toronto', '몬트리올', '오타와', '캐나다'], lon: -79.38, stdLon: -75, tz: 'America/Toronto' },
+            { label: '토론토, 온타리오주, 캐나다',           aliases: ['토론토', 'toronto'], lon: -79.38, stdLon: -75, tz: 'America/Toronto' },
             { label: '밴쿠버, 브리티시컬럼비아주, 캐나다',   aliases: ['밴쿠버', 'vancouver'], lon: -123.12, stdLon: -120, tz: 'America/Vancouver' },
-            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london', 'uk'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
-            { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75, tz: 'America/Toronto' },
-            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris', 'france'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
-            { label: '그랑빌, 노르망디, 프랑스',             aliases: ['granville', '그랑빌', 'granville, france'], lon: -1.60, stdLon: 15, tz: 'Europe/Paris' },
-            { label: '파리, 텍사스주, 미국',                 aliases: ['파리', 'paris', '텍사스'], lon: -95.55, stdLon: -90, tz: 'America/Chicago' },
-            { label: '베를린, 베를린주, 독일',               aliases: ['베를린', '독일', '프랑크푸르트', '뮌헨', 'berlin', 'germany'], lon: 13.40, stdLon: 15, tz: 'Europe/Berlin' },
-            { label: '로마, 라치오주, 이탈리아',             aliases: ['로마', '이탈리아', '밀라노', 'rome', 'italy'], lon: 12.50, stdLon: 15, tz: 'Europe/Rome' },
-            { label: '마드리드, 마드리드주, 스페인',         aliases: ['마드리드', '바르셀로나', '스페인', 'madrid', 'spain'], lon: -3.70, stdLon: 15, tz: 'Europe/Madrid' },
-            { label: '취리히, 취리히주, 스위스',             aliases: ['취리히', '스위스', '제네바', 'zurich', 'switzerland'], lon: 8.54, stdLon: 15, tz: 'Europe/Zurich' },
-            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney', 'melbourne', '멜버른'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney' },
-            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60, tz: 'America/Halifax' },
-            { label: '오클랜드, 오클랜드, 뉴질랜드',         aliases: ['오클랜드', '뉴질랜드', 'auckland', 'new zealand'], lon: 174.76, stdLon: 180, tz: 'Pacific/Auckland' }
+            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
+            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
+            { label: '베를린, 베를린주, 독일',               aliases: ['베를린', '독일', 'berlin'], lon: 13.40, stdLon: 15, tz: 'Europe/Berlin' },
+            { label: '로마, 라치오주, 이탈리아',             aliases: ['로마', '이탈리아', 'rome'], lon: 12.50, stdLon: 15, tz: 'Europe/Rome' },
+            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney' }
         ];
 
         const dynamicCityCoords = {};
@@ -687,12 +719,17 @@
                 .replace(/"/g, '&quot;');
         }
 
+        // 표준시 UTC 오프셋(분) 산출 (고대 연도 및 현대 IANA TZDB 지원)
         function getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon) {
             const y = dateCtx?.y ?? new Date().getFullYear();
             const m = dateCtx?.m ?? (new Date().getMonth() + 1);
             const d = dateCtx?.d ?? new Date().getDate();
             const hh = dateCtx?.hh ?? 12;
             const mm = dateCtx?.mm ?? 0;
+
+            if (y < 1850) {
+                return (fallbackStdLon || 0) * 4;
+            }
 
             if (tzName) {
                 try {
@@ -713,8 +750,7 @@
                     let approxUtc = targetLocalAsUtc - ((fallbackStdLon || 0) * 4) * 60000;
                     for (let iter = 0; iter < 2; iter++) {
                         const shownLocalAsUtc = getPartsUtcMs(approxUtc);
-                        const diffMs = targetLocalAsUtc - shownLocalAsUtc;
-                        approxUtc += diffMs;
+                        approxUtc += (targetLocalAsUtc - shownLocalAsUtc);
                     }
                     const finalLocalAsUtc = getPartsUtcMs(approxUtc);
                     const offsetMins = (finalLocalAsUtc - approxUtc) / 60000;
@@ -734,78 +770,17 @@
                 if ((ymd >= 19080401 && ymd <= 19111231) || (ymd >= 19540321 && ymd <= 19610809)) return 510;
                 return 540;
             }
-
             return (fallbackStdLon || 0) * 4;
         }
 
-        // 대한민국 역대 서머타임 실시 구간 보조 판별
-        function isKoreaHistoricalDst(dateCtx) {
-            if (!dateCtx) return false;
+        // 서머타임 자동 판정 (대한민국 역사적 서머타임 + 해외 IANA TZDB 비교)
+        function detectAutoDst(tzName, dateCtx, fallbackStdLon) {
+            if (!dateCtx || dateCtx.y < 1900) return false;
             const y = dateCtx.y;
             const m = dateCtx.m;
             const d = dateCtx.d;
-            const hh = dateCtx.hh ?? 12;
-            const ymd = y * 10000 + m * 100 + d;
-            const ranges = [
-                [19480601, 19480912],
-                [19490403, 19490910],
-                [19500401, 19500909],
-                [19510506, 19510908],
-                [19550505, 19550908],
-                [19560520, 19560929],
-                [19570505, 19570921],
-                [19580504, 19580920],
-                [19590503, 19590919],
-                [19600501, 19600917]
-            ];
-            if (ranges.some(([s, e]) => ymd >= s && ymd <= e)) return true;
-            if (ymd === 19870510) return hh >= 2;
-            if (ymd > 19870510 && ymd < 19871011) return true;
-            if (ymd === 19871011) return hh < 3;
-            if (ymd === 19880508) return hh >= 2;
-            if (ymd > 19880508 && ymd < 19881009) return true;
-            if (ymd === 19881009) return hh < 3;
-            return false;
-        }
-
-        // 출생지·생년월일시 기준 서머타임(DST) 해당 여부 산출
-        function detectDaylightSavingTime(tzName, dateCtx, fallbackStdLon, currentOffsetMins) {
-            if (!dateCtx) return false;
-            if (tzName === 'Asia/Seoul') {
-                return isKoreaHistoricalDst(dateCtx);
-            }
-            if (tzName) {
-                try {
-                    const y = dateCtx.y;
-                    const offJan = getHistoricalUtcOffsetMinutes(tzName, { y, m: 1, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
-                    const offJul = getHistoricalUtcOffsetMinutes(tzName, { y, m: 7, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
-                    const stdOffset = Math.min(offJan, offJul);
-                    if (currentOffsetMins - stdOffset >= 30) {
-                        return true;
-                    }
-                } catch (_) {}
-            }
-            return false;
-        }
-
-        function formatUtcOffsetLabel(offsetMins) {
-            const sign = offsetMins >= 0 ? '+' : '-';
-            const absTotalSec = Math.round(Math.abs(offsetMins) * 60);
-            const h = Math.floor(absTotalSec / 3600);
-            const m = Math.floor((absTotalSec % 3600) / 60);
-            const s = absTotalSec % 60;
-            const hh = String(h).padStart(2, '0');
-            const mm = String(m).padStart(2, '0');
-            return s > 0 ? `UTC${sign}${hh}:${mm}:${String(s).padStart(2, '0')}` : `UTC${sign}${hh}:${mm}`;
-        }
-
-        // 출생지 타임존 및 날짜 기준 서머타임(일광절약시간제) 해당 여부 판정
-        function isDaylightSavingTime(tzName, dateCtx, fallbackStdLon) {
-            if (!dateCtx) return false;
-            const { y, m, d, hh } = dateCtx;
             const ymd = y * 10000 + m * 100 + d;
 
-            // 대한민국 공식 서머타임 실시 이력 (1948~1951, 1955~1960, 1987~1988)
             if (tzName === 'Asia/Seoul') {
                 const krDstRanges = [
                     [19480601, 19480912],
@@ -821,38 +796,36 @@
                     [19870510, 19871010],
                     [19880508, 19881008]
                 ];
-                for (const [start, end] of krDstRanges) {
-                    if (ymd >= start && ymd <= end) return true;
-                }
-                if (ymd === 19871011 && hh < 3) return true;
-                if (ymd === 19881009 && hh < 3) return true;
-                return false;
+                return krDstRanges.some(([s, e]) => ymd >= s && ymd <= e);
             }
 
-            if (!tzName) return false;
-            const curOff = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
-            const janOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 1, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
-            const julOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 7, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
-            const stdOff = Math.min(janOff, julOff);
-            return (curOff - stdOff) >= 30;
+            if (tzName) {
+                const curOff = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
+                const janOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 1, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+                const julOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 7, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+                const baseOff = Math.min(janOff, julOff);
+                return (curOff - baseOff) >= 30;
+            }
+            return false;
         }
 
         function resolveBirthplaceInfo(placeStr, dateCtx = null) {
             const raw = String(placeStr || '').trim();
             const buildResult = (display, lon, fallbackStdLon, tzName) => {
                 const utcOffsetMins = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
-                const histStdLon = utcOffsetMins / 4;
-                const offsetMins = Math.round((lon - histStdLon) * 4);
-                const isDst = isDaylightSavingTime(tzName, dateCtx, fallbackStdLon);
+                const autoDst = detectAutoDst(tzName, dateCtx, fallbackStdLon);
+                // 자동 감지된 서머타임이 utcOffsetMins에 이미 포함된 경우 표준시 기준 오프셋을 분리
+                const stdUtcOffsetMins = (autoDst && tzName !== 'Asia/Seoul') ? (utcOffsetMins - 60) : utcOffsetMins;
+                const histStdLon = stdUtcOffsetMins / 4;
+                const baseSolarOffsetMins = Math.round((lon - histStdLon) * 4);
                 return {
                     display,
                     lon,
                     stdLon: histStdLon,
-                    utcOffsetMins,
-                    utcLabel: formatUtcOffsetLabel(utcOffsetMins),
                     tz: tzName || '',
-                    offsetMins,
-                    isDst,
+                    autoDst,
+                    baseSolarOffsetMins,
+                    offsetMins: baseSolarOffsetMins - (autoDst ? 60 : 0),
                     matched: true
                 };
             };
@@ -865,30 +838,80 @@
                 return buildResult(raw, c.lon, c.stdLon, c.tz);
             }
             const lower = raw.toLowerCase();
-            // 1) 전체 지명 정확 일치 우선
             for (const item of WORLD_BIRTHPLACES) {
-                if (item.label.toLowerCase() === lower) {
-                    return buildResult(item.label, item.lon, item.stdLon, item.tz);
-                }
-            }
-            // 2) 시·군·별칭 매칭
-            for (const item of WORLD_BIRTHPLACES) {
-                if (item.aliases.some(a => lower === a.toLowerCase() || lower.includes(a.toLowerCase()))) {
+                if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
                     return buildResult(item.label, item.lon, item.stdLon, item.tz);
                 }
             }
             if (/[가-힣]/.test(raw) || lower.includes('korea') || lower.includes('대한민국')) {
                 return buildResult(`${raw} (대한민국 기준)`, 127.50, 135, 'Asia/Seoul');
             }
-            return { display: raw, lon: null, stdLon: null, utcOffsetMins: 0, utcLabel: '', tz: '', offsetMins: 0, isDst: false, matched: false };
+            return { display: raw, lon: null, stdLon: null, tz: '', autoDst: false, baseSolarOffsetMins: 0, offsetMins: 0, matched: false };
+        }
+
+        // 12자리(YYYYMMDDHHmm), 11자리(YYYMMDDHHmm · 1000년 이전), 10자리(YYMMDDHHmm · 100년 이전) + 날짜만(6~8자리) 파서
+        function parseRawDateTime12(rawStr, unknownTime) {
+            const digits = String(rawStr || '').replace(/\D/g, '');
+            const len = digits.length;
+            if (len < 6) return null;
+
+            let yStr, mStr, dStr, hhStr = null, mmStr = null;
+            if (len >= 12) {
+                yStr = digits.slice(0, 4);
+                mStr = digits.slice(4, 6);
+                dStr = digits.slice(6, 8);
+                hhStr = digits.slice(8, 10);
+                mmStr = digits.slice(10, 12);
+            } else if (len === 11) {
+                // 1천년도 이전 출생자 (예: 98301260500 -> 983년 01월 26일 05시 00분)
+                yStr = digits.slice(0, 3);
+                mStr = digits.slice(3, 5);
+                dStr = digits.slice(5, 7);
+                hhStr = digits.slice(7, 9);
+                mmStr = digits.slice(9, 11);
+            } else if (len === 10) {
+                // 100년도 이전 출생자 (예: 8301260500 -> 83년 01월 26일 05시 00분)
+                yStr = digits.slice(0, 2);
+                mStr = digits.slice(2, 4);
+                dStr = digits.slice(4, 6);
+                hhStr = digits.slice(6, 8);
+                mmStr = digits.slice(8, 10);
+            } else if (len === 8) {
+                yStr = digits.slice(0, 4);
+                mStr = digits.slice(4, 6);
+                dStr = digits.slice(6, 8);
+            } else if (len === 7) {
+                yStr = digits.slice(0, 3);
+                mStr = digits.slice(3, 5);
+                dStr = digits.slice(5, 7);
+            } else if (len === 6) {
+                yStr = digits.slice(0, 2);
+                mStr = digits.slice(2, 4);
+                dStr = digits.slice(4, 6);
+            } else {
+                return null;
+            }
+
+            const y = Number(yStr);
+            const m = Number(mStr);
+            const d = Number(dStr);
+            if (!Number.isFinite(y) || y < 1 || y > 2500 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+
+            const hasTime = !unknownTime && hhStr !== null && mmStr !== null;
+            const hh = hasTime ? Number(hhStr) : 12;
+            const mm = hasTime ? Number(mmStr) : 0;
+            if (hasTime && (hh < 0 || hh > 23 || mm < 0 || mm > 59)) return null;
+
+            return { y, m, d, hh, mm, hasTime };
         }
 
         function calcDaeunStartAge(sy, sm, sd, shh, smm, isForward) {
-            const birthMs = Date.UTC(sy, sm - 1, sd, shh, smm);
+            const birthMs = makeUtcMs(sy, sm, sd, shh, smm);
             const termTimestamps = [];
             [sy - 1, sy, sy + 1].forEach(yr => {
+                if (yr < 1) return;
                 SOLAR_TERM_MONTHS.forEach(t => {
-                    termTimestamps.push(Date.UTC(yr, t.month - 1, t.day, 6, 0));
+                    termTimestamps.push(makeUtcMs(yr, t.month, t.day, 6, 0));
                 });
             });
             termTimestamps.sort((a, b) => a - b);
@@ -946,32 +969,32 @@
             return TWELVE_STAGES_NAMES[offset];
         }
 
-        // 지정 15종 신살 전용 판정 (역마·천의·도화·월공·문창·천을·천덕·월덕·양인·공망·화개·백호·암록·천라지망·귀문)
-        function getPillarSinsal(calc, targetStemIdx, targetBranchIdx, allBranches) {
-            const { dayStemIdx, dayBranchIdx, monthBranchIdx, yearBranchIdx } = calc;
+        // 요청하신 16종 신살 전용 판정 (역마·천의·도화·월공·문창·천을·천덕·월덕·양인·공망·화개·백호·암록·천라지망·귀문·원진)
+        function getPillarSinsal(ctx, targetStemIdx, targetBranchIdx, allBranches, isDayPillar = false) {
+            const { dayStemIdx, dayBranchIdx, yearBranchIdx, monthBranchIdx } = ctx;
             const list = [];
-            const addUnique = (name) => { if (!list.includes(name)) list.push(name); };
+            const pushUnique = (name) => { if (!list.includes(name)) list.push(name); };
 
-            // 1. 역마 (년지·일지 기준)
+            // 1. 역마 (원국 4지 및 대운·세운·월운 포함 전체 지지 상호 조건: 인오술→신, 사유축→해, 신자진→인, 해묘미→사)
             const yeokmaMap = { 2:8, 6:8, 10:8, 5:11, 9:11, 1:11, 8:2, 0:2, 4:2, 11:5, 3:5, 7:5 };
-            if (yeokmaMap[dayBranchIdx] === targetBranchIdx || yeokmaMap[yearBranchIdx] === targetBranchIdx) addUnique('역마');
+            if (allBranches.some(b => yeokmaMap[b] === targetBranchIdx)) pushUnique('역마');
 
-            // 2. 천의 (월지 바로 전 지지)
-            if ((monthBranchIdx + 11) % 12 === targetBranchIdx) addUnique('천의');
+            // 2. 천의 (월지 바로 앞 지지)
+            if (((monthBranchIdx + 11) % 12) === targetBranchIdx) pushUnique('천의');
 
-            // 3. 도화 (년지·일지 기준)
+            // 3. 도화 (원국 4지 및 대운·세운·월운 포함 전체 지지 상호 조건: 인오술→묘, 사유축→오, 신자진→유, 해묘미→자)
             const dohwaMap = { 2:3, 6:3, 10:3, 5:6, 9:6, 1:6, 8:9, 0:9, 4:9, 11:0, 3:0, 7:0 };
-            if (dohwaMap[dayBranchIdx] === targetBranchIdx || dohwaMap[yearBranchIdx] === targetBranchIdx) addUnique('도화');
+            if (allBranches.some(b => dohwaMap[b] === targetBranchIdx)) pushUnique('도화');
 
-            // 4. 월공 (월지 삼합국 기준 천간)
-            const wolgongMap = { 2:8, 6:8, 10:8, 8:2, 0:2, 4:2, 11:6, 3:6, 7:6, 5:0, 9:0, 1:0 };
-            if (wolgongMap[monthBranchIdx] === targetStemIdx) addUnique('월공');
+            // 4. 월공 (월지 삼합 기준 천간)
+            const wolgongStemByMonth = { 2:8, 6:8, 10:8, 5:0, 9:0, 1:0, 8:2, 0:2, 4:2, 11:6, 3:6, 7:6 };
+            if (targetStemIdx === wolgongStemByMonth[monthBranchIdx]) pushUnique('월공');
 
-            // 5. 문창 (일간 기준 지지)
+            // 5. 문창 (일간 기준)
             const munchangMap = { 0:5, 1:6, 2:8, 3:9, 4:8, 5:9, 6:11, 7:0, 8:2, 9:3 };
-            if (munchangMap[dayStemIdx] === targetBranchIdx) addUnique('문창');
+            if (munchangMap[dayStemIdx] === targetBranchIdx) pushUnique('문창');
 
-            // 6. 천을 (일간 기준 지지)
+            // 6. 천을 (일간 기준)
             const cheoneulMap = {
                 0:[1,7], 4:[1,7], 6:[1,7],
                 1:[0,8], 5:[0,8],
@@ -979,75 +1002,70 @@
                 7:[6,2],
                 8:[3,5], 9:[3,5]
             };
-            if ((cheoneulMap[dayStemIdx] || []).includes(targetBranchIdx)) addUnique('천을');
+            if ((cheoneulMap[dayStemIdx] || []).includes(targetBranchIdx)) pushUnique('천을');
 
             // 7. 천덕 (월지 기준 천간 또는 지지)
-            const cheondeokMap = {
-                2:{s:3}, 3:{b:8}, 4:{s:8}, 5:{s:7}, 6:{b:11}, 7:{s:0},
-                8:{s:9}, 9:{b:2}, 10:{s:2}, 11:{s:1}, 0:{b:5}, 1:{s:6}
-            };
-            const cd = cheondeokMap[monthBranchIdx];
-            if (cd && ((cd.s !== undefined && cd.s === targetStemIdx) || (cd.b !== undefined && cd.b === targetBranchIdx))) {
-                addUnique('천덕');
+            const cheondeokBranch = { 3:8, 6:11, 9:2, 0:5 };
+            const cheondeokStem   = { 2:3, 4:8, 5:7, 7:0, 8:9, 10:2, 11:1, 1:6 };
+            if (cheondeokBranch[monthBranchIdx] === targetBranchIdx || cheondeokStem[monthBranchIdx] === targetStemIdx) {
+                pushUnique('천덕');
             }
 
-            // 8. 월덕 (월지 삼합국 기준 천간)
-            const woldeokMap = { 2:2, 6:2, 10:2, 8:8, 0:8, 4:8, 11:0, 3:0, 7:0, 5:6, 9:6, 1:6 };
-            if (woldeokMap[monthBranchIdx] === targetStemIdx) addUnique('월덕');
+            // 8. 월덕 (월지 삼합 기준 천간)
+            const woldeokStemByMonth = { 2:2, 6:2, 10:2, 5:6, 9:6, 1:6, 8:8, 0:8, 4:8, 11:0, 3:0, 7:0 };
+            if (targetStemIdx === woldeokStemByMonth[monthBranchIdx]) pushUnique('월덕');
 
-            // 9. 양인 (양간 기준 지지)
+            // 9. 양인 (일간 기준)
             const yanginMap = { 0:3, 2:6, 4:6, 6:9, 8:0 };
-            if (yanginMap[dayStemIdx] === targetBranchIdx) addUnique('양인');
+            if (yanginMap[dayStemIdx] === targetBranchIdx) pushUnique('양인');
 
-            // 10. 공망 (일주 순중공망 지지)
-            const sunStart = (dayBranchIdx - dayStemIdx + 12) % 12;
-            const gm1 = (sunStart + 10) % 12;
-            const gm2 = (sunStart + 11) % 12;
-            if (targetBranchIdx === gm1 || targetBranchIdx === gm2) addUnique('공망');
+            // 10. 공망 (일주 순중 공망 · 일주 제외 기둥에 표시)
+            if (!isDayPillar) {
+                const xunStart = (dayBranchIdx - dayStemIdx + 12) % 12;
+                const void1 = (xunStart + 10) % 12;
+                const void2 = (xunStart + 11) % 12;
+                if (targetBranchIdx === void1 || targetBranchIdx === void2) pushUnique('공망');
+            }
 
-            // 11. 화개 (년지·일지 기준)
+            // 11. 화개 (일지·년지 기준)
             const hwagaeMap = { 2:10, 6:10, 10:10, 5:1, 9:1, 1:1, 8:4, 0:4, 4:4, 11:7, 3:7, 7:7 };
-            if (hwagaeMap[dayBranchIdx] === targetBranchIdx || hwagaeMap[yearBranchIdx] === targetBranchIdx) addUnique('화개');
+            if (hwagaeMap[dayBranchIdx] === targetBranchIdx || hwagaeMap[yearBranchIdx] === targetBranchIdx) pushUnique('화개');
 
-            // 12. 백호 (갑진·을미·병술·정축·무진·임술·계축)
+            // 12. 백호 (해당 기둥 간지)
             const baekhoPairs = [[0,4], [1,7], [2,10], [3,1], [4,4], [8,10], [9,1]];
-            if (baekhoPairs.some(([s, b]) => s === targetStemIdx && b === targetBranchIdx)) addUnique('백호');
+            if (baekhoPairs.some(([s, b]) => s === targetStemIdx && b === targetBranchIdx)) pushUnique('백호');
 
-            // 13. 암록 (일간 건록지의 육합 지지)
+            // 13. 암록 (일간 기준)
             const amrokMap = { 0:11, 1:10, 2:8, 3:7, 4:8, 5:7, 6:5, 7:4, 8:2, 9:1 };
-            if (amrokMap[dayStemIdx] === targetBranchIdx) addUnique('암록');
+            if (amrokMap[dayStemIdx] === targetBranchIdx) pushUnique('암록');
 
             // 14. 천라지망 (술·해 동시 존재 또는 진·사 동시 존재)
-            if ((targetBranchIdx === 10 && allBranches.includes(11)) ||
-                (targetBranchIdx === 11 && allBranches.includes(10)) ||
-                (targetBranchIdx === 4 && allBranches.includes(5)) ||
-                (targetBranchIdx === 5 && allBranches.includes(4))) {
-                addUnique('천라지망');
+            const hasSulHae = allBranches.includes(10) && allBranches.includes(11);
+            const hasJinSa  = allBranches.includes(4)  && allBranches.includes(5);
+            if ((hasSulHae && (targetBranchIdx === 10 || targetBranchIdx === 11)) ||
+                (hasJinSa  && (targetBranchIdx === 4  || targetBranchIdx === 5))) {
+                pushUnique('천라지망');
             }
 
-            // 15. 귀문 (자미·축오·인유·묘신·진해·사술)
-            const gwimunPartner = { 0:7, 7:0, 1:6, 6:1, 2:9, 9:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 };
-            if (allBranches.includes(gwimunPartner[targetBranchIdx])) addUnique('귀문');
+            // 15. 귀문 (원국·운 지지에 귀문 쌍이 동시 존재)
+            const gwimunPairs = [[0,9], [1,6], [2,7], [3,8], [4,11], [5,10]];
+            if (gwimunPairs.some(([a, b]) =>
+                (targetBranchIdx === a && allBranches.includes(b)) ||
+                (targetBranchIdx === b && allBranches.includes(a))
+            )) {
+                pushUnique('귀문');
+            }
+
+            // 16. 원진 (일지 기준 상대 원진 글자에만 표기: 자미·축오·인유·묘신·진해·사술 / 일지 기준 아닐 시 미표기, 대운·세운·월운 포함)
+            const wonjinMap = { 0:7, 7:0, 1:6, 6:1, 2:9, 9:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 };
+            if (!isDayPillar && wonjinMap[dayBranchIdx] === targetBranchIdx) {
+                pushUnique('원진');
+            }
 
             return list;
         }
 
-        function parseRawDateTime12(rawStr, unknownTime) {
-            const digits = String(rawStr || '').replace(/\D/g, '');
-            if (digits.length < 8) return null;
-            const y = Number(digits.slice(0, 4));
-            const m = Number(digits.slice(4, 6));
-            const d = Number(digits.slice(6, 8));
-            if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
-
-            const hasTime = !unknownTime && digits.length >= 12;
-            const hh = hasTime ? Number(digits.slice(8, 10)) : 12;
-            const mm = hasTime ? Number(digits.slice(10, 12)) : 0;
-            if (hasTime && (hh < 0 || hh > 23 || mm < 0 || mm > 59)) return null;
-
-            return { y, m, d, hh, mm, hasTime };
-        }
-
+        // 정밀 진태양시·서머타임·고대 연도(10~12자리) 지원 사주 만세력 계산 엔진
         function calculateFullManseryeok(rawDt, opts = {}) {
             const parsed = parseRawDateTime12(rawDt, opts.unknownTime);
             if (!parsed) return null;
@@ -1056,16 +1074,21 @@
             const calType = opts.calType || 'solar';
             const leapType = opts.leapType || 'normal';
             const bpInfo = resolveBirthplaceInfo(opts.birthplace, parsed);
-            const solarOffsetMins = bpInfo.offsetMins;
+
+            // 서머타임 수동 토글 우선, 미지정 시 출생지·일자 기준 자동 판정
+            const dstApplied = (typeof opts.dstOverride === 'boolean')
+                ? opts.dstOverride
+                : Boolean(bpInfo.autoDst);
+            const totalOffsetMins = (bpInfo.baseSolarOffsetMins || 0) - (dstApplied ? 60 : 0);
 
             let { y, m, d, hh, mm, hasTime } = parsed;
-            let calcDate = new Date(Date.UTC(y, m - 1, d, hh, mm));
+            let calcDate = makeUtcDate(y, m, d, hh, mm, 0);
             if (calType === 'lunar') {
                 const shiftDays = leapType === 'leap' ? 44 : 29;
                 calcDate = new Date(calcDate.getTime() + shiftDays * 86400000);
             }
-            if (hasTime && solarOffsetMins !== 0) {
-                calcDate = new Date(calcDate.getTime() + solarOffsetMins * 60000);
+            if (hasTime && totalOffsetMins !== 0) {
+                calcDate = new Date(calcDate.getTime() + totalOffsetMins * 60000);
             }
 
             const sy = calcDate.getUTCFullYear();
@@ -1091,8 +1114,8 @@
             const monthOffsetFromIn = (monthBranchIdx - 2 + 12) % 12;
             const monthStemIdx = (inMonthStemStart + monthOffsetFromIn) % 10;
 
-            const dayUtc = Date.UTC(sy, sm - 1, sd);
-            const baseUtc = Date.UTC(1900, 0, 1);
+            const dayUtc = makeUtcMs(sy, sm, sd, 0, 0, 0);
+            const baseUtc = makeUtcMs(1900, 1, 1, 0, 0, 0);
             const diffDays = Math.floor((dayUtc - baseUtc) / 86400000);
             const dayStemIdx = ((diffDays % 10) + 10) % 10;
             const dayBranchIdx = (((10 + diffDays) % 12) + 12) % 12;
@@ -1182,8 +1205,8 @@
                 sajuYear,
                 dayStemIdx,
                 dayBranchIdx,
-                monthBranchIdx,
                 yearBranchIdx,
+                monthBranchIdx,
                 dayMaster: STEMS[dayStemIdx],
                 pillars,
                 pillarsText,
@@ -1195,7 +1218,8 @@
                 counts,
                 weakestEl,
                 strongestEl,
-                isDst: Boolean(bpInfo.isDst),
+                dstApplied,
+                totalOffsetMins,
                 solarTimeStr: hasTime ? `${String(shh).padStart(2, '0')}:${String(smm).padStart(2, '0')}` : '시주 미상'
             };
         }
@@ -1242,16 +1266,13 @@
             return list;
         }
 
+        // 합·충·형 분석 (삼합 왕지 필수 + 진술축미·인사신해 삼형 소멸 조건 반영)
         function analyzeColumnsInteractions(columns) {
             const stemIdxList = columns.map(c => (c.data ? c.data.stemIdx : null));
             const branchIdxList = columns.map(c => (c.data ? c.data.branchIdx : null));
 
             const markerElementColor = {
-                wood:  '#145309',
-                fire:  '#B9121B',
-                earth: '#D49B08',
-                metal: '#64748B',
-                water: '#3B3B3B'
+                wood: '#145309', fire: '#B9121B', earth: '#D49B08', metal: '#64748B', water: '#3B3B3B'
             };
 
             const stemHabPairs = [
@@ -1269,7 +1290,7 @@
                 { branches: [8, 9, 10],  color: '#64748B', name: '신유술 방합(금국)' },
                 { branches: [11, 0, 1],  color: '#3B3B3B', name: '해자축 방합(수국)' }
             ];
-            // 1. 삼합은 자·오·묘·유 왕지(wangji)가 반드시 포함되어야 성립
+            // 삼합: 반드시 해당 삼합국의 왕지(자0·오6·묘3·유9)가 포함되어야 생성
             const samhapGroups = [
                 { branches: [2, 6, 10],  wangji: 6, color: '#B9121B', name: '인오술 삼합(화국)' },
                 { branches: [5, 9, 1],   wangji: 9, color: '#64748B', name: '사유축 삼합(금국)' },
@@ -1285,9 +1306,13 @@
                 { pair: [6, 7],  color: '#B9121B', name: '오미합화(火)' }
             ];
             const branchChungPairs = [[0,6], [1,7], [2,8], [3,9], [4,10], [5,11]];
+
+            // 삼형 소멸 조건: 진술축미(4,10,1,7) 모두 모이면 축술미 삼형 소멸 / 인사신해(2,5,8,11) 모두 모이면 인사신 삼형 소멸
+            const hasAllJinSulChukMi = [4, 10, 1, 7].every(b => branchIdxList.includes(b));
+            const hasAllInSaSinHae   = [2, 5, 8, 11].every(b => branchIdxList.includes(b));
             const samhyungGroups = [
-                { branches: [2, 5, 8],  cancelBy: [2, 5, 8, 11], name: '인사신 삼형' },
-                { branches: [1, 10, 7], cancelBy: [4, 10, 1, 7], name: '축술미 삼형' }
+                { branches: [2, 5, 8],  name: '인사신 삼형', suppressed: hasAllInSaSinHae },
+                { branches: [1, 10, 7], name: '축술미 삼형', suppressed: hasAllJinSulChukMi }
             ];
 
             const doubleTriangleSvg = `<svg class="w-[9px] h-[9px] inline-block align-baseline" viewBox="0 0 24 24" fill="none" stroke="#3B3B3B" stroke-width="2.3" stroke-linejoin="miter"><polygon points="12,2.5 22,20.5 2,20.5"/><polygon points="12,9.2 17.6,18.4 6.4,18.4"/></svg>`;
@@ -1302,9 +1327,7 @@
                     stemHabPairs.forEach(sh => {
                         const [a, b] = sh.pair;
                         const hasPartner = stemIdxList.some((other, j) => j !== idx && other !== null && ((sIdx === a && other === b) || (sIdx === b && other === a)));
-                        if (hasPartner) {
-                            stemMarks.push({ html: `<span style="color:${sh.color};" title="${sh.name}">●</span>` });
-                        }
+                        if (hasPartner) stemMarks.push({ html: `<span style="color:${sh.color};" title="${sh.name}">●</span>` });
                     });
 
                     const chungPartnerStems = [];
@@ -1317,22 +1340,21 @@
                     chungPartnerStems.forEach(otherStemIdx => {
                         const partnerEl = STEMS[otherStemIdx].el;
                         const starColor = markerElementColor[partnerEl] || '#B9121B';
-                        stemMarks.push({ html: `<span style="color:${starColor};" title="천간충 (상대 ${STEMS[otherStemIdx].hanja} · ${OHAENG_META[partnerEl].name})">★</span>` });
+                        stemMarks.push({ html: `<span style="color:${starColor};" title="천간충 (상대 ${STEMS[otherStemIdx].hanja})">★</span>` });
                     });
                 }
 
                 if (bIdx !== null) {
                     banghapGroups.forEach(bg => {
                         if (!bg.branches.includes(bIdx)) return;
-                        const allPresent = bg.branches.every(bb => branchIdxList.includes(bb));
-                        if (allPresent) {
+                        if (bg.branches.every(bb => branchIdxList.includes(bb))) {
                             branchMarks.push({ html: `<span style="color:${bg.color};" title="${bg.name}">■</span>` });
                         }
                     });
 
-                    // 삼합: 반드시 자·오·묘·유 왕지가 포함된 경우에만 표시
                     samhapGroups.forEach(sg => {
                         if (!sg.branches.includes(bIdx)) return;
+                        // 왕지(자·오·묘·유) 필수 포함 체크
                         if (!branchIdxList.includes(sg.wangji)) return;
                         const matchedCount = sg.branches.filter(sb => branchIdxList.includes(sb)).length;
                         const hasOther = branchIdxList.some((other, j) => j !== idx && other !== null && sg.branches.includes(other) && other !== bIdx);
@@ -1344,9 +1366,7 @@
                     yukhapPairs.forEach(yh => {
                         const [a, b] = yh.pair;
                         const hasPartner = branchIdxList.some((other, j) => j !== idx && other !== null && ((bIdx === a && other === b) || (bIdx === b && other === a)));
-                        if (hasPartner) {
-                            branchMarks.push({ html: `<span style="color:${yh.color};" title="${yh.name}">●</span>` });
-                        }
+                        if (hasPartner) branchMarks.push({ html: `<span style="color:${yh.color};" title="${yh.name}">●</span>` });
                     });
 
                     const chungPartnerBranches = [];
@@ -1359,15 +1379,12 @@
                     chungPartnerBranches.forEach(otherBranchIdx => {
                         const partnerEl = BRANCHES[otherBranchIdx].el;
                         const starColor = markerElementColor[partnerEl] || '#B9121B';
-                        branchMarks.push({ html: `<span style="color:${starColor};" title="지지충 (상대 ${BRANCHES[otherBranchIdx].hanja} · ${OHAENG_META[partnerEl].name})">★</span>` });
+                        branchMarks.push({ html: `<span style="color:${starColor};" title="지지충 (상대 ${BRANCHES[otherBranchIdx].hanja})">★</span>` });
                     });
 
-                    // 삼형: 인사신해(인사신 소멸), 진술축미(축술미 소멸) 조건 반영
                     samhyungGroups.forEach(hg => {
-                        if (!hg.branches.includes(bIdx)) return;
-                        const allThreePresent = hg.branches.every(hb => branchIdxList.includes(hb));
-                        const isCancelled = hg.cancelBy.every(cb => branchIdxList.includes(cb));
-                        if (allThreePresent && !isCancelled) {
+                        if (hg.suppressed || !hg.branches.includes(bIdx)) return;
+                        if (hg.branches.every(hb => branchIdxList.includes(hb))) {
                             branchMarks.push({ html: `<span title="${hg.name}">${doubleTriangleSvg}</span>` });
                         }
                     });
@@ -1378,33 +1395,48 @@
         }
 
         // ==========================================
-        // 3. 프로필 상태 및 만세력 탭 렌더링
+        // 3. 프로필 상태 · 이력 상태 · 만세력 탭 렌더링
         // ==========================================
         const DEFAULT_PROFILES = [
-            { id: 'p_me',     name: '나 (본인)', group: '가족',        birthplace: '서울특별시, 수도권, 대한민국', needEl: 'water', excessEl: 'fire',  rawDt: '199005151030', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', pillarsText: '경오 · 신사 · 갑진 · 기사' },
-            { id: 'p_mom',    name: '어머니',    group: '가족',        birthplace: '부산광역시, 영남권, 대한민국', needEl: 'water', excessEl: 'earth', rawDt: '196309200830', unknownTime: false, gender: 'F', calType: 'solar', leapType: 'normal', pillarsText: '계묘 · 신유 · 무술 · 병진' },
-            { id: 'p_dad',    name: '아버지',    group: '가족',        birthplace: '대구광역시, 영남권, 대한민국', needEl: 'wood',  excessEl: 'metal', rawDt: '196111081430', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', pillarsText: '신축 · 기해 · 경신 · 계미' }
+            { id: 'p_me',  name: '나 (본인)', group: '가족', birthplace: '서울특별시, 수도권, 대한민국', needEl: 'water', excessEl: 'fire',  rawDt: '199005151030', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', dstOverride: null, pillarsText: '경오 · 신사 · 갑진 · 기사' },
+            { id: 'p_mom', name: '어머니',    group: '가족', birthplace: '부산광역시, 영남권, 대한민국', needEl: 'water', excessEl: 'earth', rawDt: '196309200830', unknownTime: false, gender: 'F', calType: 'solar', leapType: 'normal', dstOverride: null, pillarsText: '계묘 · 신유 · 무술 · 병진' },
+            { id: 'p_dad', name: '아버지',    group: '가족', birthplace: '대구광역시, 영남권, 대한민국', needEl: 'wood',  excessEl: 'metal', rawDt: '196111081430', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', dstOverride: null, pillarsText: '신축 · 기해 · 경신 · 계미' }
         ];
 
         let profiles = (() => {
             try {
-                const saved = JSON.parse(localStorage.getItem('ohaeng_profiles_v3') || 'null');
+                const saved = JSON.parse(safeStorageGet('ohaeng_profiles_v3') || 'null');
                 return Array.isArray(saved) && saved.length > 0 ? saved : [...DEFAULT_PROFILES];
-            } catch (e) {
+            } catch (_) {
                 return [...DEFAULT_PROFILES];
             }
         })();
 
-        let activeProfileId = localStorage.getItem('ohaeng_active_profile_v3') || profiles[0].id;
+        let activeProfileId = safeStorageGet('ohaeng_active_profile_v3') || profiles[0].id;
         let msInputState = {
             gender: 'M',
             calType: 'solar',
             leapType: 'normal',
+            dstOverride: null, // null이면 출생지·일자 기준 자동 판정, true/false면 수동 선택 반영
             selectedDaeunIdx: null,
             daeunClicked: false,
             selectedSaeunYear: null,
             selectedWolunIdx: null
         };
+
+        // 걸신 검색 이력 상태
+        const FOOD_HISTORY_KEY = 'ohaeng_food_history_v1';
+        const FOOD_HISTORY_DISABLED_KEY = 'ohaeng_food_history_disabled_v1';
+        let foodHistory = (() => {
+            try {
+                const parsed = JSON.parse(safeStorageGet(FOOD_HISTORY_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        })();
+        let foodHistoryDisabled = safeStorageGet(FOOD_HISTORY_DISABLED_KEY) === 'true';
+
         let uploadedPhotoBase64 = null;
         let uploadedPhotoRawBase64 = null;
         let uploadedPhotoMime = 'image/jpeg';
@@ -1412,16 +1444,54 @@
         let selectedEnvType = 'city';
         let toastTimer = null;
         let cityApiTimer = null;
+        let citySearchSeq = 0;
 
         function getActiveProfile() {
             return profiles.find(p => p.id === activeProfileId) || profiles[0];
         }
 
         function saveProfiles() {
-            try {
-                localStorage.setItem('ohaeng_profiles_v3', JSON.stringify(profiles));
-                localStorage.setItem('ohaeng_active_profile_v3', activeProfileId);
-            } catch (_) {}
+            safeStorageSet('ohaeng_profiles_v3', JSON.stringify(profiles));
+            safeStorageSet('ohaeng_active_profile_v3', activeProfileId);
+        }
+
+        function saveFoodHistoryState() {
+            safeStorageSet(FOOD_HISTORY_KEY, JSON.stringify(foodHistory));
+            safeStorageSet(FOOD_HISTORY_DISABLED_KEY, String(foodHistoryDisabled));
+        }
+
+        function renderFoodHistoryUI() {
+            const listEl = document.getElementById('food-history-list');
+            const toggleBtn = document.getElementById('toggle-food-history-save');
+            if (!listEl || !toggleBtn) return;
+
+            if (foodHistoryDisabled) {
+                toggleBtn.textContent = '기록 남기기 켜기';
+                toggleBtn.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#E8F3FF] text-[#3182F6] transition';
+            } else {
+                toggleBtn.textContent = '기록 남기지 않기';
+                toggleBtn.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] transition';
+            }
+
+            if (foodHistory.length === 0) {
+                listEl.innerHTML = `<span class="text-[11.5px] text-[#8B95A1]">${foodHistoryDisabled ? '기록 저장이 꺼져 있어요.' : '조회한 식재료 이력이 여기에 표시돼요.'}</span>`;
+                return;
+            }
+
+            listEl.innerHTML = foodHistory.map((item, idx) => `
+                <div class="inline-flex items-center gap-1 bg-[#F2F4F6] hover:bg-[#E5E8EB] rounded-full pl-3 pr-1.5 py-1.5 transition">
+                    <button type="button" data-history-query="${escapeHtml(item)}" class="history-chip-btn text-[12px] font-semibold text-[#333D4B]">${escapeHtml(item)}</button>
+                    <button type="button" data-history-del="${idx}" class="history-del-btn text-[10px] text-[#8B95A1] hover:text-rose-600 px-1 py-0.5 rounded-full" title="이력 삭제">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addFoodHistoryItem(term) {
+            const clean = String(term || '').trim();
+            if (!clean || foodHistoryDisabled) return;
+            foodHistory = [clean, ...foodHistory.filter(x => x !== clean)].slice(0, 15);
+            saveFoodHistoryState();
+            renderFoodHistoryUI();
         }
 
         function showToast(msg) {
@@ -1440,7 +1510,8 @@
                 gender: prof.gender,
                 calType: prof.calType,
                 leapType: prof.leapType,
-                birthplace: prof.birthplace
+                birthplace: prof.birthplace,
+                dstOverride: typeof prof.dstOverride === 'boolean' ? prof.dstOverride : null
             });
 
             const now = new Date();
@@ -1482,6 +1553,27 @@
             });
         }
 
+        function syncDstButtons(dstApplied, totalOffsetMins) {
+            const yesBtn = document.getElementById('tab-ms-dst-yes');
+            const noBtn = document.getElementById('tab-ms-dst-no');
+            const captionEl = document.getElementById('tab-ms-dst-caption');
+            if (!yesBtn || !noBtn) return;
+
+            if (dstApplied) {
+                yesBtn.className = 'px-3.5 py-1.5 rounded-lg text-[12px] font-bold bg-white text-[#3182F6] shadow-sm transition';
+                noBtn.className  = 'px-3.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#4E5968] transition';
+            } else {
+                yesBtn.className = 'px-3.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#4E5968] transition';
+                noBtn.className  = 'px-3.5 py-1.5 rounded-lg text-[12px] font-bold bg-white text-[#191F28] shadow-sm transition';
+            }
+            if (captionEl && typeof totalOffsetMins === 'number') {
+                const sign = totalOffsetMins > 0 ? '+' : '';
+                captionEl.textContent = dstApplied
+                    ? `서머타임 해당 (-60분 포함 · 총 보정 ${sign}${totalOffsetMins}분)`
+                    : `서머타임 비해당 (경도 보정 ${sign}${totalOffsetMins}분)`;
+            }
+        }
+
         function renderManseryeokTab(loadFromActive = true, autoApplyHealth = false) {
             const activeProf = getActiveProfile();
             if (loadFromActive && activeProf) {
@@ -1492,6 +1584,7 @@
                 msInputState.gender = activeProf.gender || 'M';
                 msInputState.calType = activeProf.calType || 'solar';
                 msInputState.leapType = activeProf.leapType || 'normal';
+                msInputState.dstOverride = typeof activeProf.dstOverride === 'boolean' ? activeProf.dstOverride : null;
                 msInputState.selectedDaeunIdx = null;
                 msInputState.daeunClicked = false;
                 msInputState.selectedSaeunYear = null;
@@ -1509,7 +1602,8 @@
                 gender: msInputState.gender,
                 calType: msInputState.calType,
                 leapType: msInputState.leapType,
-                birthplace
+                birthplace,
+                dstOverride: msInputState.dstOverride
             });
 
             const chartWrap = document.getElementById('tab-ms-chart-wrap');
@@ -1520,26 +1614,17 @@
             const wolunRow = document.getElementById('ms-wolun-row');
             const stageLabel = document.getElementById('ms-active-stage-label');
             const dirBadge = document.getElementById('ms-daeun-dir-badge');
-            const dstStatusEl = document.getElementById('tab-ms-dst-status');
 
             if (!calc) {
-                chartWrap.innerHTML = `<p class="p-4 text-center text-[12px] text-[#8B95A1]">생년월일시 8자리 또는 12자리 숫자(예: 199005151030)를 입력하고 [만세력 보기]를 눌러주세요.</p>`;
+                chartWrap.innerHTML = `<p class="p-4 text-center text-[12px] text-[#8B95A1]">생년월일시(10~12자리 숫자)를 입력하고 [만세력 보기]를 눌러주세요.</p>`;
                 daeunRow.innerHTML = '';
                 saeunSection.classList.add('hidden');
                 wolunSection.classList.add('hidden');
-                if (dstStatusEl) {
-                    dstStatusEl.textContent = '비해당';
-                    dstStatusEl.className = 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]';
-                }
+                syncDstButtons(false, 0);
                 return;
             }
 
-            if (dstStatusEl) {
-                dstStatusEl.textContent = calc.isDst ? '해당' : '비해당';
-                dstStatusEl.className = calc.isDst
-                    ? 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
-                    : 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]';
-            }
+            syncDstButtons(calc.dstApplied, calc.totalOffsetMins);
 
             if (dirBadge) {
                 dirBadge.textContent = `${calc.isForward ? '순행' : '역행'} · ${calc.startAge}대운 (${calc.daeunDiffDays}일÷3)`;
@@ -1558,11 +1643,11 @@
                 : null;
 
             const columns = [];
-            if (activeWolun) columns.push({ header: `${activeWolun.monthNum}월운`, data: activeWolun, isFortune: true });
-            if (activeSaeun) columns.push({ header: `${activeSaeun.year}년`, data: activeSaeun, isFortune: true });
-            if (activeDaeun) columns.push({ header: '대운', data: activeDaeun, isFortune: true });
+            if (activeWolun) columns.push({ header: `${activeWolun.monthNum}월운`, data: activeWolun, isFortune: true, isDayPillar: false });
+            if (activeSaeun) columns.push({ header: `${activeSaeun.year}년`, data: activeSaeun, isFortune: true, isDayPillar: false });
+            if (activeDaeun) columns.push({ header: '대운', data: activeDaeun, isFortune: true, isDayPillar: false });
             calc.pillars.forEach(p => {
-                columns.push({ header: p.label, data: p.stem ? p : null, isFortune: false });
+                columns.push({ header: p.label, data: p.stem ? p : null, isFortune: false, isDayPillar: p.key === 'day' });
             });
 
             if (stageLabel) {
@@ -1573,12 +1658,18 @@
                 } else if (activeDaeun) {
                     stageLabel.textContent = `${activeDaeun.age}세 대운 (${activeDaeun.stem.ko}${activeDaeun.branch.ko})`;
                 } else {
-                    stageLabel.textContent = '사주팔자 원국 (4주)';
+                    stageLabel.textContent = `사주팔자 원국 (${calc.sajuYear}년)`;
                 }
             }
 
             const colInteractions = analyzeColumnsInteractions(columns);
-            const allDisplayedBranches = columns.map(c => (c.data ? c.data.branchIdx : null)).filter(v => v !== null);
+            const allPresentBranches = columns.map(c => (c.data ? c.data.branchIdx : null)).filter(b => b !== null);
+            const sinsalCtx = {
+                dayStemIdx: calc.dayStemIdx,
+                dayBranchIdx: calc.dayBranchIdx,
+                yearBranchIdx: calc.yearBranchIdx,
+                monthBranchIdx: calc.monthBranchIdx
+            };
 
             chartWrap.innerHTML = `
                 <div class="grid gap-[2px] bg-stone-200/70" style="grid-template-columns: repeat(${columns.length}, minmax(48px, 1fr));">
@@ -1609,7 +1700,7 @@
                         const sWeight = d.stem.yy === 'YANG' ? 'font-black' : 'font-light';
                         const bWeight = d.branch.yy === 'YANG' ? 'font-black' : 'font-light';
                         const stage12 = getTwelveStage(calc.dayStemIdx, d.branchIdx);
-                        const sinsals = getPillarSinsal(calc, d.stemIdx, d.branchIdx, allDisplayedBranches);
+                        const sinsals = getPillarSinsal(sinsalCtx, d.stemIdx, d.branchIdx, allPresentBranches, col.isDayPillar);
 
                         return `
                             <div class="bg-[#F6F6F6] flex flex-col text-center ${sepClass}">
@@ -1633,7 +1724,7 @@
                                 <div class="h-4 flex items-center justify-center gap-0.5 text-[9.5px] border-t border-stone-200/70">
                                     ${inter.branchMarks.map(m => m.html).join('')}
                                 </div>
-                                <div class="py-2 px-0.5 text-[10.5px] font-semibold text-[#4E5968] leading-[1.45] border-t border-stone-200/70 flex-1 space-y-0.5">
+                                <div class="py-2 px-0.5 text-[10px] font-semibold text-[#4E5968] leading-[1.45] border-t border-stone-200/70 flex-1 space-y-0.5">
                                     <p class="font-extrabold text-[#191F28]">${escapeHtml(stage12)}</p>
                                     ${sinsals.map(s => `<p>${escapeHtml(s)}</p>`).join('')}
                                 </div>
@@ -1643,6 +1734,7 @@
                 </div>
             `;
 
+            // 대운 9열 (우→좌)
             daeunRow.innerHTML = [...calc.daeunList].reverse().map(d => {
                 const picked = activeDaeun && activeDaeun.idx === d.idx;
                 const sTile = TILE_STYLES[d.stem.el];
@@ -1664,6 +1756,7 @@
                 `;
             }).join('');
 
+            // 세운 10열 (우→좌)
             if (activeDaeun) {
                 saeunSection.classList.remove('hidden');
                 document.getElementById('ms-saeun-title').textContent = `歲運 | 세운 (${activeDaeun.age}세 대운 · 10년)`;
@@ -1694,6 +1787,7 @@
                 saeunSection.classList.add('hidden');
             }
 
+            // 월운 12개월 (6열×2행)
             if (activeSaeun) {
                 wolunSection.classList.remove('hidden');
                 document.getElementById('ms-wolun-title').textContent = `月運 | ${activeSaeun.year}년 월운 (12개월)`;
@@ -1727,6 +1821,7 @@
                 document.getElementById('tab-ms-status').textContent = `보완 ${OHAENG_META[calc.weakestEl].name} 자동 산출`;
             }
 
+            // 저장된 명식 리스트
             const savedListEl = document.getElementById('tab-ms-saved-list');
             savedListEl.innerHTML = profiles.map(p => {
                 const isCur = p.id === activeProfileId;
@@ -1755,11 +1850,43 @@
         }
 
         // ==========================================
-        // 4. 음식 오행 분석 엔진
+        // 4. 음식 오행 분석 엔진 (로컬 DB + AI 하이브리드)
         // ==========================================
+        // 대표 복합 요리 내장 DB (주재료 우선 가중치: 주재료 50~55% · 국물/양념 25~30% · 부재료 15~20%)
+        const COMPOUND_DISH_DB = [
+            { kw: ['짬뽕'], ratios: { wood: 40, fire: 15, earth: 5, metal: 25, water: 15 }, note: '주재료 밀가루 면(목) 중심 + 매운 양념·파·양파(금·화) + 해물·국물(수) 조화' },
+            { kw: ['짜장면', '자장면'], ratios: { wood: 40, fire: 35, earth: 5, metal: 10, water: 10 }, note: '주재료 밀가루 면(목) + 춘장·볶음 열기(화) + 돼지고기·양파(수·금)' },
+            { kw: ['칼국수', '수제비', '잔치국수'], ratios: { wood: 50, fire: 5, earth: 10, metal: 15, water: 20 }, note: '주재료 밀가루 면(목) 중심 + 멸치·조개 육수(수·금) + 호박 고명(토)' },
+            { kw: ['비빔국수', '쫄면'], ratios: { wood: 45, fire: 10, earth: 15, metal: 25, water: 5 }, note: '주재료 밀가루 면(목) + 고추장·마늘 양념(금) + 채소·단맛(토)' },
+            { kw: ['라멘'], ratios: { wood: 45, fire: 10, earth: 0, metal: 15, water: 30 }, note: '주재료 밀가루 면(목) + 돼지 육수·차슈·간장(수) + 파·마늘(금)' },
+            { kw: ['콩국수'], ratios: { wood: 45, fire: 10, earth: 5, metal: 0, water: 40 }, note: '주재료 밀가루 면(목) + 대두 콩국물·소금(수) + 오이 고명(화)' },
+            { kw: ['김치찌개'], ratios: { wood: 35, fire: 10, earth: 5, metal: 15, water: 35 }, note: '주재료 신김치(목) + 돼지고기·두부·국물(수) + 매운 양념(금·화)' },
+            { kw: ['된장찌개'], ratios: { wood: 5, fire: 10, earth: 25, metal: 15, water: 45 }, note: '주재료 된장·두부·국물(수) + 애호박·감자(토) + 대파·마늘(금)' },
+            { kw: ['순두부찌개'], ratios: { wood: 15, fire: 15, earth: 5, metal: 20, water: 45 }, note: '주재료 순두부·해물·국물(수) + 고추기름·파(금·화) + 계란(목)' },
+            { kw: ['부대찌개'], ratios: { wood: 25, fire: 10, earth: 10, metal: 15, water: 40 }, note: '주재료 햄·소시지·두부(수) + 라면사리·김치(목) + 양념(금·화)' },
+            { kw: ['설렁탕', '곰탕', '갈비탕'], ratios: { wood: 0, fire: 10, earth: 50, metal: 15, water: 25 }, note: '주재료 소고기·사골(토) 중심 + 국물·소금(수) + 대파·무·후추(금)' },
+            { kw: ['육개장'], ratios: { wood: 5, fire: 25, earth: 35, metal: 25, water: 10 }, note: '주재료 소고기(토) + 고사리·열기(화) + 대파·고춧가루(금)' },
+            { kw: ['순대국', '순댓국'], ratios: { wood: 10, fire: 35, earth: 0, metal: 15, water: 40 }, note: '주재료 돼지국물·내장(수) + 순대(화) + 파·다대기·들깨(금·목)' },
+            { kw: ['감자탕', '뼈해장국'], ratios: { wood: 15, fire: 5, earth: 25, metal: 10, water: 45 }, note: '주재료 돼지등뼈·된장 국물(수) + 감자·우거지(토) + 들깨·깻잎(목)' },
+            { kw: ['비빔밥'], ratios: { wood: 15, fire: 20, earth: 45, metal: 15, water: 5 }, note: '주재료 쌀밥·시금치·당근·소고기(토) + 고사리·콩나물(화) + 고추장·참기름(금·목)' },
+            { kw: ['김밥'], ratios: { wood: 15, fire: 10, earth: 45, metal: 5, water: 25 }, note: '주재료 쌀밥·당근·시금치(토) + 김·햄(수) + 계란·참기름(목)' },
+            { kw: ['볶음밥'], ratios: { wood: 20, fire: 10, earth: 45, metal: 15, water: 10 }, note: '주재료 쌀밥(토) 중심 + 계란·기름(목) + 파·양파(금)' },
+            { kw: ['떡볶이'], ratios: { wood: 5, fire: 10, earth: 45, metal: 35, water: 5 }, note: '주재료 쌀떡·단맛(토) + 고추장·고춧가루·어묵·대파(금)' },
+            { kw: ['돈까스', '돈가스'], ratios: { wood: 25, fire: 15, earth: 10, metal: 5, water: 45 }, note: '주재료 돼지고기(수) 중심 + 밀가루·빵가루 튀김(목·화) + 양배추(토)' },
+            { kw: ['제육볶음'], ratios: { wood: 0, fire: 15, earth: 10, metal: 30, water: 45 }, note: '주재료 돼지고기(수) 중심 + 고추장·고춧가루·양파·파(금) + 볶음 열기(화)' },
+            { kw: ['탕수육'], ratios: { wood: 25, fire: 10, earth: 20, metal: 5, water: 40 }, note: '주재료 돼지고기(수) + 밀가루·식초(목) + 전분·단맛·당근(토)' },
+            { kw: ['잡채'], ratios: { wood: 10, fire: 10, earth: 50, metal: 10, water: 20 }, note: '주재료 당면·소고기·시금치·당근(토) + 간장(수) + 참기름·양파(목·금)' },
+            { kw: ['초밥', '스시'], ratios: { wood: 15, fire: 0, earth: 40, metal: 25, water: 20 }, note: '주재료 쌀밥(토) + 흰살생선·와사비(금) + 해산물·간장(수) + 식초(목)' },
+            { kw: ['햄버거'], ratios: { wood: 35, fire: 15, earth: 35, metal: 10, water: 5 }, note: '주재료 밀가루 번(목) + 소고기 패티(토) + 양상추·토마토·구이 열기(화)' },
+            { kw: ['샌드위치'], ratios: { wood: 45, fire: 20, earth: 15, metal: 5, water: 15 }, note: '주재료 밀가루 식빵(목) 중심 + 채소·토마토(화) + 햄·치즈·버터(수·토)' },
+            { kw: ['마라탕'], ratios: { wood: 5, fire: 25, earth: 20, metal: 35, water: 15 }, note: '매운 마라·고추·배추(금) + 열기·고추기름·버섯(화) + 당면·청경채·소고기(토)' }
+        ];
+
+        // 주재료(곡류·면·육류·생선) 가중치 판별용 키워드
+        const PRIMARY_INGREDIENT_REGEX = /(쌀|밥|떡|밀|면|국수|라면|우동|파스타|피자|빵|보리|현미|메밀|소고기|쇠고기|한우|돼지고기|삼겹살|목살|닭고기|치킨|오리고기|양고기|말고기|생선|고등어|연어|광어|참치|장어|문어|오징어|낙지|두부)/;
+
         function isKeywordValidMatch(cleanText, kw) {
             if (!cleanText.includes(kw)) return false;
-
             if (kw === '고추' && cleanText.replace(/고추냉이|풋고추|고추나물/g, '').indexOf('고추') === -1) return false;
             if (kw === '나물' && cleanText.replace(/취나물|고사리나물|머위나물|시금치나물|가지나물|숙주나물|콩나물|고추나물|유채나물|돌나물/g, '').indexOf('나물') === -1) return false;
             if (kw === '배추' && cleanText.replace(/양배추|배추김치/g, '').indexOf('배추') === -1) return false;
@@ -1782,35 +1909,76 @@
             if (kw === '포도' && cleanText.replace(/포도주/g, '').indexOf('포도') === -1) return false;
             if (kw === '오이' && cleanText.replace(/오이지/g, '').indexOf('오이') === -1) return false;
             if (kw === '생선' && cleanText.replace(/등푸른생선|흰색생선|생선회|생선알/g, '').indexOf('생선') === -1) return false;
-
             return true;
+        }
+
+        function normalizeRatios(raw) {
+            const obj = {};
+            let sum = 0;
+            ELEMENT_KEYS.forEach(k => {
+                const v = Math.max(0, Number(raw?.[k]) || 0);
+                obj[k] = v;
+                sum += v;
+            });
+            if (sum <= 0) return { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
+            let acc = 0;
+            ELEMENT_KEYS.forEach((k, idx) => {
+                if (idx === ELEMENT_KEYS.length - 1) {
+                    obj[k] = Math.max(0, 100 - acc);
+                } else {
+                    obj[k] = Math.round((obj[k] / sum) * 100);
+                    acc += obj[k];
+                }
+            });
+            return obj;
         }
 
         function analyzeFoodText(text) {
             const cleanText = text.trim();
+            const compactText = cleanText.replace(/\s+/g, '');
             const sum = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
             const matchedNotes = [];
             let matchCount = 0;
 
+            // 1) 대표 복합 요리 매칭 (주재료 우선 가중치 적용)
+            const matchedDish = COMPOUND_DISH_DB.find(dish => dish.kw.some(k => compactText.includes(k)));
+            if (matchedDish) {
+                const isExactDish = matchedDish.kw.some(k => compactText === k);
+                if (isExactDish) {
+                    return {
+                        matched: true,
+                        ratios: normalizeRatios(matchedDish.ratios),
+                        notes: [matchedDish.note]
+                    };
+                }
+                // 복합 요리에 추가 재료가 결합된 경우 (예: 차돌짬뽕, 치즈떡볶이) 요리에 2.2배 중심 가중치 부여
+                matchCount++;
+                matchedNotes.push(matchedDish.note);
+                ELEMENT_KEYS.forEach(el => sum[el] += matchedDish.ratios[el] * 2.2);
+
+                const dishStripped = matchedDish.kw.reduce((acc, k) => acc.replace(k, ''), compactText);
+                INGREDIENT_TOKENS.forEach(group => {
+                    if (group.kw.some(k => isKeywordValidMatch(dishStripped, k))) {
+                        matchCount++;
+                        matchedNotes.push(group.note);
+                        ELEMENT_KEYS.forEach(el => sum[el] += group.ratios[el] * 0.9);
+                    }
+                });
+                return { matched: true, ratios: normalizeRatios(sum), notes: matchedNotes };
+            }
+
+            // 2) 단일·조합 식재료 매칭 (주재료 1.6배 · 부재료/양념 1.0배 가중치)
             INGREDIENT_TOKENS.forEach(group => {
-                const hit = group.kw.some(k => isKeywordValidMatch(cleanText, k));
-                if (hit) {
+                const hitKw = group.kw.find(k => isKeywordValidMatch(cleanText, k));
+                if (hitKw) {
                     matchCount++;
                     matchedNotes.push(group.note);
-                    ELEMENT_KEYS.forEach(el => sum[el] += group.ratios[el]);
+                    const weight = PRIMARY_INGREDIENT_REGEX.test(hitKw) ? 1.6 : 1.0;
+                    ELEMENT_KEYS.forEach(el => sum[el] += group.ratios[el] * weight);
                 }
             });
 
             if (matchCount === 0) {
-                return {
-                    matched: false,
-                    ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
-                    notes: ['일반 복합 식단 (중앙 토기 중심 오행 균형)']
-                };
-            }
-
-            const total = Object.values(sum).reduce((a, b) => a + b, 0);
-            if (total <= 0) {
                 return {
                     matched: false,
                     ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
@@ -1841,9 +2009,8 @@
                     else if (r > g + 35 && r > b + 35) fire += 3;
                     else if (r > 140 && g > 100 && b < 110) earth += 2.5;
                 }
-
                 return normalizeRatios({ wood, fire, earth, metal, water });
-            } catch (e) {
+            } catch (_) {
                 return { wood: 15, fire: 20, earth: 30, metal: 20, water: 15 };
             }
         }
@@ -1870,53 +2037,24 @@
             return Math.max(32, Math.min(98, score));
         }
 
-        function normalizeRatios(raw) {
-            const obj = {};
-            let sum = 0;
-            ELEMENT_KEYS.forEach(k => {
-                const v = Math.max(0, Number(raw?.[k]) || 0);
-                obj[k] = v;
-                sum += v;
-            });
-            if (sum <= 0) return { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
-            let acc = 0;
-            ELEMENT_KEYS.forEach((k, idx) => {
-                if (idx === ELEMENT_KEYS.length - 1) {
-                    obj[k] = Math.max(0, 100 - acc);
-                } else {
-                    obj[k] = Math.round((obj[k] / sum) * 100);
-                    acc += obj[k];
-                }
-            });
-            return obj;
-        }
-
         function compressImageFile(file, maxDim = 800) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('파일 읽기 실패'));
                 reader.onload = () => {
-                    const rawUrl = String(reader.result || '');
                     const img = new Image();
                     img.onerror = () => reject(new Error('이미지 디코딩 실패'));
                     img.onload = () => {
                         try {
-                            let w = img.width;
-                            let h = img.height;
+                            let w = img.width, h = img.height;
                             if (w > maxDim || h > maxDim) {
-                                if (w >= h) {
-                                    h = Math.round((h * maxDim) / w);
-                                    w = maxDim;
-                                } else {
-                                    w = Math.round((w * maxDim) / h);
-                                    h = maxDim;
-                                }
+                                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                                else { w = Math.round((w * maxDim) / h); h = maxDim; }
                             }
                             const canvas = document.createElement('canvas');
                             canvas.width = w;
                             canvas.height = h;
-                            const ctx = canvas.getContext('2d');
-                            ctx.drawImage(img, 0, 0, w, h);
+                            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                             const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
                             const commaIdx = compressedUrl.indexOf(',');
                             resolve({
@@ -1928,31 +2066,18 @@
                             reject(err);
                         }
                     };
-                    img.src = rawUrl;
+                    img.src = String(reader.result || '');
                 };
                 reader.readAsDataURL(file);
             });
         }
 
-        async function fetchWithRetry(url, options, maxRetries = 3) {
-            let delay = 1000;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                const res = await fetch(url, options);
-                if (res.ok) return res;
-                if (attempt < maxRetries && (res.status === 429 || res.status >= 500)) {
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                    continue;
-                }
-                return res;
-            }
-            return null;
-        }
+        const AI_FOOD_CACHE_KEY = 'ohaeng_ai_food_cache_v2';
+        let backendApiStatus = 'unknown'; // 'unknown' | 'ok' | 'unavailable' (미리보기 환경 지연 방지)
 
-        const AI_FOOD_CACHE_KEY = 'ohaeng_ai_food_cache_v1';
         function getCachedAiFood(query) {
             try {
-                const cache = JSON.parse(localStorage.getItem(AI_FOOD_CACHE_KEY) || '{}');
+                const cache = JSON.parse(safeStorageGet(AI_FOOD_CACHE_KEY) || '{}');
                 return cache[query.trim().toLowerCase()] || null;
             } catch (_) {
                 return null;
@@ -1960,17 +2085,41 @@
         }
         function setCachedAiFood(query, data) {
             try {
-                const cache = JSON.parse(localStorage.getItem(AI_FOOD_CACHE_KEY) || '{}');
+                const cache = JSON.parse(safeStorageGet(AI_FOOD_CACHE_KEY) || '{}');
                 const keys = Object.keys(cache);
-                if (keys.length > 150) delete cache[keys[0]];
+                if (keys.length > 1000) delete cache[keys[0]];
                 cache[query.trim().toLowerCase()] = {
                     name: data.name,
                     ratios: data.ratios,
                     summary: data.summary || '',
                     tip: data.tip || null
                 };
-                localStorage.setItem(AI_FOOD_CACHE_KEY, JSON.stringify(cache));
+                safeStorageSet(AI_FOOD_CACHE_KEY, JSON.stringify(cache));
             } catch (_) {}
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (attempt < maxRetries && (res.status === 429 || res.status >= 500)) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return res;
+                } catch (_) {
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return null;
+                }
+            }
+            return null;
         }
 
         async function callDirectGeminiVisionAI(imageBase64, mimeType, query) {
@@ -1980,20 +2129,33 @@
                 const foodPrompt = `당신은 한의학 기미론(氣味論)·본초학 및 오행(五行: 목·화·토·금·수) 식재료 판독 전문가입니다.
 제공된 음식 사진(또는 음식명)을 정확히 식별하여 반드시 아래 기준과 JSON 형식으로만 응답하세요.
 
+[주재료 우선 가중치 규칙 (군신좌사 원리 · 복합 요리 필수 적용)]
+- 여러 재료가 섞인 요리는 실제 섭취량과 무게 중심을 기준으로 다음 가중치를 적용하세요:
+  1) 주재료 (면·밥·떡·빵·메인 육류·생선): 50~55% 가중치
+  2) 국물·양념·소스 (고춧가루·된장·간장·육수·조리 열기): 25~30% 가중치
+  3) 부재료·고명 (채소·해물 토핑): 15~20% 가중치
+- 예시: '짬뽕'은 매운 양념(금·화)과 해물(수)이 있으나 주재료가 밀가루 면(목)이므로 목(木) 35~45% 중심, 금(20~25%)·화(15%)·수(15%)·토(5%)로 배분하세요.
+
 [필수 준수 오행 식재료 기준]
 - 정화(火) 주축 (55~60%): 고사리, 복령, 영지버섯, 맥문동, 참당귀, 인삼, 홍삼, 생지황, 취나물, 두릅, 냉이, 해바라기씨, 도토리(도토리묵), 술(소주·맥주·막걸리·와인), 팥, 커피, 홍차, 양고기, 염소, 석류, 수수, 조, 자몽, 살구, 은행, 쑥갓, 상추·양상추, 셀러리, 케일, 결명자, 도라지, 더덕, 풋고추, 근대, 쑥, 씀바귀, 고들빼기, 비트, 곱창·대창·막창·염통, 순대, 칠면조, 참새, 작설차, 초콜릿, 우롱차, 양갱, 짜장
 - 상화(相火) 주축 (화(火)에 속하되 일반 화보다 약간 낮은 45~50%): 옥수수, 좁쌀, 녹두, 숙주, 콩나물, 오이, 우엉, 우무, 뽕잎, 토란, 죽순, 토마토, 비파, 으름, 버찌, 무화과, 오디, 곶감, 아몬드, 비자, 오리고기, 오리알, 번데기, 장어, 북어(황태), 상어, 요구르트(요거트), 버섯류(표고·영지 제외), 솔잎차, 감잎차, 코코아, 콜라, 옥수수기름, 올리브유, 알로에, 로얄젤리
 - 토(土) 주축 (50~55%): 단감(감·홍시), 참외, 바나나, 멜론, 찹쌀, 멥쌀(쌀·밥·떡), 기장, 메조·차조, 탱자, 후박, 보리싹, 시금치, 당근(홍당무), 양배추, 브로콜리, 미나리, 감자, 청경채, 파프리카, 콜리플라워, 소고기, 토끼고기, 미꾸라지(추어탕), 문어, 대추(대추차), 고구마, 호박, 꿀, 설탕, 연근, 버터, 인삼차, 둥글레차, 칡차, 구기자차, 식혜, 감초차, 아이스크림, 쌀국수, 당면, 카레, 엿, 연유, 야콘
 - 금(金) 주축 (50~60%): 배추, 표고버섯, 고추냉이(와사비), 겨자, 달래, 후추, 박하, 수정과, 말고기, 무, 배, 마늘, 양파, 파, 생강, 고추·고추장, 복숭아, 머위, 피망, 신선초, 아욱, 겉절이, 현미, 현미찹쌀, 율무, 우유, 조개류·어패류, 생선회, 흰색생선(광어·우럭·도미·갈치·조기·명태·아귀·도다리), 민물고기, 쌍화차, 계피차, 칠리소스, 어묵
 - 수(水) 주축 (60~65%): 검은콩(서리태·흑태·쥐눈이콩), 검은깨, 메밀, 흑미, 대두(노란콩), 두부, 두유, 된장, 청국장, 나또, 막장, 젓갈류, 짠지(오이지·마늘지), 가지, 밤, 마, 파래, 수박, 간장, 소금, 죽염, 치즈, 옥수수수염, 돼지고기, 햄·베이컨·하몽, 장조림, 오골계, 오징어, 낙지, 해삼, 굴, 전복, 홍합, 어란(명란), 고래(고래고기), 미역, 다시마, 김, 톳, 매생이, 함초, 클로렐라
-- 목(木) 주축 (55~60%): 키위, 참깨, 들깨, 참기름, 들기름, 땅콩, 피스타치오, 캐슈넛, 파인애플, 딸기, 호두, 잣, 보이차, 녹차, 오미자, 칡, 오가피, 보리, 밀(피자·스파게티·마카로니·라면), 완두콩, 강낭콩, 닭고기, 계란, 등푸른생선(고등어·꽁치·삼치·청어), 참치, 부추, 깻잎, 열무, 김치·신김치·동치미, 민들레, 포도·건포도, 복분자, 망고, 체리, 모과, 자두, 오렌지, 귤, 유자, 매실, 레몬, 라임, 사과, 식초, 작약, 차전자피, 치자
+- 목(木) 주축 (55~60%): 키위, 참깨, 들깨, 참기름, 들기름, 땅콩, 피스타치오, 캐슈넛, 파인애플, 딸기, 호두, 잣, 보이차, 녹차, 오미자, 칡, 오가피, 보리, 밀(피자·스파게티·마카로니), 완두콩, 강낭콩, 닭고기, 계란, 등푸른생선(고등어·꽁치·삼치·청어), 참치, 부추, 깻잎, 열무, 김치·신김치·동치미, 민들레, 포도·건포도, 복분자, 망고, 체리, 모과, 자두, 오렌지, 귤, 유자, 매실, 레몬, 라임, 사과, 식초, 작약, 차전자피, 치자
 
 - 사용자 입력 텍스트: ${query || '사진 기반 자동 판별'}
+- stateType은 조리되지 않은 원재료면 "raw", 요리된 음식이면 "cooked"로 지정하세요.
 * ratios의 5개 합은 반드시 100이 되어야 합니다.`;
 
                 const parts = [{ text: foodPrompt }];
                 if (imageBase64) {
-                    parts.push({ inlineData: { mimeType: mimeType || 'image/jpeg', data: imageBase64 } });
+                    parts.push({
+                        inlineData: {
+                            mimeType: mimeType || 'image/jpeg',
+                            data: imageBase64
+                        }
+                    });
                 }
 
                 const payload = {
@@ -2036,7 +2198,10 @@
                 const result = await res.json();
                 const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
                 if (!rawText) return null;
-                const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                const cleaned = rawText
+                    .replace(new RegExp('^\\x60{3}json\\s*', 'i'), '')
+                    .replace(new RegExp('\\x60{3}\\s*$', 'i'), '')
+                    .trim();
                 const parsed = JSON.parse(cleaned);
                 if (!parsed || !parsed.name || !parsed.ratios) return null;
                 return parsed;
@@ -2046,17 +2211,24 @@
         }
 
         async function callBackendVisionAI(imageBase64, mimeType, query) {
-            try {
-                const res = await fetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ imageBase64, mimeType, query, mode: 'auto' })
-                });
-                if (res.ok) {
-                    const data = await res.json().catch(() => null);
-                    if (data && data.name && data.ratios) return data;
+            if (backendApiStatus !== 'unavailable') {
+                try {
+                    const res = await fetch('/api/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ imageBase64, mimeType, query, mode: 'auto' })
+                    });
+                    if (res.ok) {
+                        backendApiStatus = 'ok';
+                        const data = await res.json().catch(() => null);
+                        if (data && data.name && data.ratios) return data;
+                    } else if (res.status === 404 || res.status === 405) {
+                        backendApiStatus = 'unavailable';
+                    }
+                } catch (_) {
+                    backendApiStatus = 'unavailable';
                 }
-            } catch (_) {}
+            }
             return await callDirectGeminiVisionAI(imageBase64, mimeType, query);
         }
 
@@ -2082,10 +2254,8 @@
         }
 
         // ==========================================
-        // 5. 출생지 자동완성
+        // 5. 출생지 자동완성 (내장 DB + 전 세계 실시간 API)
         // ==========================================
-        let citySearchSeq = 0;
-
         function closeBirthplaceDropdown() {
             clearTimeout(cityApiTimer);
             citySearchSeq++;
@@ -2156,74 +2326,23 @@
                     if (statusEl) statusEl.textContent = '검색 중...';
                     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=ko&format=json`;
                     const resp = await fetch(url);
-                    if (!resp.ok) throw new Error('Geocoding API error');
+                    if (!resp.ok) throw new Error('Geocoding error');
                     const data = await resp.json();
                     if (mySeq !== citySearchSeq) return;
                     if (statusEl) statusEl.textContent = '';
 
                     if (data && Array.isArray(data.results) && data.results.length > 0) {
-                        const normalizeBaseCity = (lbl) => String(lbl || '')
-                            .split(',')[0]
-                            .trim()
-                            .toLowerCase()
-                            .replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구)$/, '');
-                        const getCountryPart = (lbl) => {
-                            const parts = String(lbl || '').split(',').map(s => s.trim().toLowerCase());
-                            return parts[parts.length - 1] || '';
-                        };
-                        const getRegionHint = (lbl) => {
-                            const s = String(lbl || '');
-                            if (/강원/.test(s)) return '강원';
-                            if (/경상남|경남/.test(s)) return '경남';
-                            if (/경상북|경북/.test(s)) return '경북';
-                            if (/경기/.test(s)) return '경기';
-                            if (/충청북|충북/.test(s)) return '충북';
-                            if (/충청남|충남/.test(s)) return '충남';
-                            if (/전라북|전북/.test(s)) return '전북';
-                            if (/전라남|전남/.test(s)) return '전남';
-                            return '';
-                        };
-
-                        const hasLocalKoreaMatch = localHits.some(item => item.tz === 'Asia/Seoul');
-                        const apiHits = data.results
-                            .filter(r => {
-                                const isKorea = r.country_code === 'KR' || r.timezone === 'Asia/Seoul';
-                                if (hasLocalKoreaMatch && isKorea && (!r.population || r.population < 50000)) {
-                                    return false;
-                                }
-                                return true;
-                            })
-                            .map(r => {
-                                const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
-                                const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
-                                return {
-                                    label,
-                                    lon: r.longitude,
-                                    lat: r.latitude,
-                                    stdLon,
-                                    tz: r.timezone || '',
-                                    source: 'api'
-                                };
-                            });
+                        const apiHits = data.results.map(r => {
+                            const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
+                            const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
+                            return { label, lon: r.longitude, stdLon, tz: r.timezone || '', source: 'api' };
+                        });
                         const merged = [...localHits];
                         apiHits.forEach(item => {
-                            const itemBase = normalizeBaseCity(item.label);
-                            const itemCountry = getCountryPart(item.label);
-                            const itemRegion = getRegionHint(item.label);
-                            const dup = merged.some(m => {
-                                if (m.label.toLowerCase() === item.label.toLowerCase()) return true;
-                                const mBase = normalizeBaseCity(m.label);
-                                const mCountry = getCountryPart(m.label);
-                                const mRegion = getRegionHint(m.label);
-                                if (mRegion && itemRegion && mRegion !== itemRegion) return false;
-                                if (mBase && mBase === itemBase && mCountry === itemCountry && Math.abs(m.lon - item.lon) < 0.25) {
-                                    return true;
-                                }
-                                if (m.lat != null && item.lat != null) {
-                                    return Math.abs(m.lon - item.lon) < 0.15 && Math.abs(m.lat - item.lat) < 0.15;
-                                }
-                                return Math.abs(m.lon - item.lon) < 0.08 && mCountry === itemCountry;
-                            });
+                            const dup = merged.some(m =>
+                                m.label.toLowerCase() === item.label.toLowerCase() ||
+                                Math.abs(m.lon - item.lon) < 0.08
+                            );
                             if (!dup) merged.push(item);
                         });
                         renderBirthplaceDropdown(merged.slice(0, 12));
@@ -2235,7 +2354,7 @@
         }
 
         // ==========================================
-        // 6. UI 이벤트 바인딩 및 초기화
+        // 6. UI 이벤트 바인딩 및 앱 초기화
         // ==========================================
         function initApp() {
             const tabs = {
@@ -2244,12 +2363,13 @@
                 manseryeok: { btn: document.getElementById('tab-manseryeok'), sec: document.getElementById('section-manseryeok') }
             };
 
-            function hideFoodResultCard() {
+            function hideFoodResult() {
                 const card = document.getElementById('food-result-card');
                 if (card) card.classList.add('hidden');
             }
 
             function switchTab(targetKey) {
+                hideFoodResult();
                 Object.keys(tabs).forEach(k => {
                     const isTarget = (k === targetKey);
                     tabs[k].btn.classList.toggle('bg-white', isTarget);
@@ -2258,9 +2378,6 @@
                     tabs[k].btn.classList.toggle('text-gray-500', !isTarget);
                     tabs[k].sec.classList.toggle('hidden', !isTarget);
                 });
-                // 다른 메뉴로 이동 시 앞서 조회한 음식 결과 카드 숨김
-                hideFoodResultCard();
-
                 if (targetKey === 'manseryeok') {
                     renderManseryeokTab(true, false);
                 }
@@ -2272,31 +2389,204 @@
             document.getElementById('go-manseryeok-shortcut').addEventListener('click', () => switchTab('manseryeok'));
             document.getElementById('open-profile-btn').addEventListener('click', () => switchTab('manseryeok'));
 
-            // 걸신: '이름 검색' / '이미지로 검색' 서브 탭 전환
+            // 걸신 서브 탭 (이름 검색 / 이미지로 검색) — 전환 시 이전 결과 즉시 숨김
             const subtabNameBtn = document.getElementById('subtab-food-name');
             const subtabImageBtn = document.getElementById('subtab-food-image');
             const panelName = document.getElementById('food-panel-name');
             const panelImage = document.getElementById('food-panel-image');
 
             function switchFoodSearchTab(mode) {
+                hideFoodResult();
                 const isName = (mode === 'name');
-                panelName.classList.toggle('hidden', !isName);
-                panelImage.classList.toggle('hidden', isName);
-
-                // 이름 검색 ↔ 이미지로 검색 전환 시 이전 조회 결과 숨김
-                const foodResultCard = document.getElementById('food-result-card');
-                if (foodResultCard) foodResultCard.classList.add('hidden');
-
                 subtabNameBtn.className = isName
                     ? 'py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition'
                     : 'py-2.5 rounded-xl text-[12.5px] font-semibold text-[#6B7684] hover:text-[#191F28] transition';
                 subtabImageBtn.className = !isName
                     ? 'py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition'
                     : 'py-2.5 rounded-xl text-[12.5px] font-semibold text-[#6B7684] hover:text-[#191F28] transition';
+                panelName.classList.toggle('hidden', !isName);
+                panelImage.classList.toggle('hidden', isName);
             }
 
             subtabNameBtn.addEventListener('click', () => switchFoodSearchTab('name'));
             subtabImageBtn.addEventListener('click', () => switchFoodSearchTab('image'));
+
+            // 걸신 이력 관리 버튼
+            document.getElementById('toggle-food-history-save').addEventListener('click', () => {
+                foodHistoryDisabled = !foodHistoryDisabled;
+                saveFoodHistoryState();
+                renderFoodHistoryUI();
+                showToast(foodHistoryDisabled ? '이제 조회 기록을 남기지 않아요.' : '조회 기록을 다시 저장해요.');
+            });
+
+            document.getElementById('clear-food-history-btn').addEventListener('click', () => {
+                foodHistory = [];
+                saveFoodHistoryState();
+                renderFoodHistoryUI();
+                showToast('조회 기록을 모두 삭제했어요.');
+            });
+
+            // 음식 결과 카드 출력 공통 함수
+            function renderFoodResultCard(title, ratios, notes, serverTip = null) {
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const prof = getActiveProfile();
+                const needMeta = OHAENG_META[prof.needEl || 'water'];
+                const exMeta = OHAENG_META[prof.excessEl || 'fire'];
+
+                document.getElementById('food-result-title').textContent = title;
+                document.getElementById('food-harmony-score').textContent = `${score}점`;
+                document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+
+                const badge = document.getElementById('food-result-badge');
+                if (score >= 78) {
+                    badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+                } else if (score >= 58) {
+                    badge.textContent = '👍 무난하고 조화로운 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6]';
+                } else {
+                    badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+                }
+
+                renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
+
+                document.getElementById('food-analysis-desc').textContent =
+                    `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${needMeta.name})와 주의 오행(${exMeta.name}) 기준으로 ${dominantMeta.name} 기운이 중심을 이룹니다.`;
+
+                const pairHints = {
+                    wood: '부추·깻잎·키위·들깨·보리차·닭고기 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
+                    fire: '고사리·취나물·인삼·옥수수·토마토·상추 등 양기를 돋우는 식재료를 함께 드세요.',
+                    earth: '시금치·당근·양배추·미나리·단호박·대추차 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
+                    metal: '배추·표고버섯·고추냉이·달래·복숭아·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
+                    water: '검은콩·검은깨·두부·된장·메밀·미역·가지 등 신장의 진액을 보충하는 음식을 곁들이세요.'
+                };
+                document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
+                document.getElementById('food-result-card').classList.remove('hidden');
+            }
+
+            // 이름 검색 실행
+            const foodInput = document.getElementById('food-input');
+            const clearFoodBtn = document.getElementById('clear-food-input');
+            const analyzeFoodBtn = document.getElementById('analyze-food-btn');
+
+            async function runFoodNameAnalysis() {
+                const text = foodInput.value.trim();
+                if (!text) {
+                    showToast('음식 이름을 입력해 주세요.');
+                    return;
+                }
+                addFoodHistoryItem(text);
+
+                const res = analyzeFoodText(text);
+                if (res.matched) {
+                    renderFoodResultCard(text, res.ratios, res.notes, null);
+                    return;
+                }
+
+                const cached = getCachedAiFood(text);
+                if (cached && cached.ratios) {
+                    renderFoodResultCard(cached.name || text, normalizeRatios(cached.ratios), [cached.summary || 'AI 오행 판독 결과'], cached.tip);
+                    return;
+                }
+
+                const origText = analyzeFoodBtn.textContent;
+                analyzeFoodBtn.disabled = true;
+                analyzeFoodBtn.textContent = '조회중';
+                const aiRes = await callBackendVisionAI(null, null, text);
+                analyzeFoodBtn.disabled = false;
+                analyzeFoodBtn.textContent = origText;
+
+                if (aiRes && aiRes.ratios) {
+                    const ratios = normalizeRatios(aiRes.ratios);
+                    const title = aiRes.name || text;
+                    const note = aiRes.summary || aiRes.baseReason || 'AI 기미론·오행 판독 결과';
+                    setCachedAiFood(text, { name: title, ratios, summary: note, tip: aiRes.tip || null });
+                    renderFoodResultCard(title, ratios, [note], aiRes.tip || null);
+                } else {
+                    renderFoodResultCard(text, res.ratios, res.notes, null);
+                }
+            }
+
+            foodInput.addEventListener('input', () => {
+                clearFoodBtn.classList.toggle('hidden', !foodInput.value.trim());
+            });
+            foodInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runFoodNameAnalysis();
+                }
+            });
+            clearFoodBtn.addEventListener('click', () => {
+                foodInput.value = '';
+                clearFoodBtn.classList.add('hidden');
+                foodInput.focus();
+            });
+            analyzeFoodBtn.addEventListener('click', runFoodNameAnalysis);
+
+            // 이미지 검색 실행
+            const photoInput = document.getElementById('food-photo-input');
+            const previewBox = document.getElementById('photo-preview-box');
+            const previewImg = document.getElementById('photo-preview-img');
+            const pickerLabel = document.getElementById('photo-picker-label');
+            const analyzePhotoBtn = document.getElementById('analyze-photo-btn');
+
+            photoInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const compressed = await compressImageFile(file, 800);
+                    uploadedPhotoBase64 = compressed.previewUrl;
+                    uploadedPhotoRawBase64 = compressed.base64;
+                    uploadedPhotoMime = compressed.mimeType;
+                    previewImg.src = uploadedPhotoBase64;
+                    previewBox.classList.remove('hidden');
+                    pickerLabel.textContent = '다른 음식 사진 선택하기';
+                    showToast('음식 사진이 첨부되었습니다.');
+                } catch (_) {
+                    showToast('사진을 불러오는 중 오류가 발생했습니다.');
+                }
+            });
+
+            document.getElementById('remove-photo-btn').addEventListener('click', () => {
+                uploadedPhotoBase64 = null;
+                uploadedPhotoRawBase64 = null;
+                photoInput.value = '';
+                previewImg.src = '';
+                previewBox.classList.add('hidden');
+                pickerLabel.textContent = '음식 사진 선택하기';
+                hideFoodResult();
+            });
+
+            analyzePhotoBtn.addEventListener('click', async () => {
+                if (!uploadedPhotoRawBase64) {
+                    showToast('먼저 음식 사진을 선택해 주세요.');
+                    return;
+                }
+                const origText = analyzePhotoBtn.textContent;
+                analyzePhotoBtn.disabled = true;
+                analyzePhotoBtn.textContent = '이미지로 오행 판독 중...';
+                const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, '');
+                analyzePhotoBtn.disabled = false;
+                analyzePhotoBtn.textContent = origText;
+
+                if (aiRes && aiRes.ratios) {
+                    const title = aiRes.name || '이미지 판독 음식';
+                    const localCheck = analyzeFoodText(title);
+                    const useLocalRatios = localCheck.matched && aiRes.stateType !== 'cooked';
+                    const finalRatios = useLocalRatios ? localCheck.ratios : normalizeRatios(aiRes.ratios);
+                    const finalNotes = useLocalRatios
+                        ? [aiRes.summary, ...localCheck.notes].filter(Boolean)
+                        : [aiRes.summary || aiRes.baseReason || '비전 AI 정밀 판독 결과'];
+                    addFoodHistoryItem(title);
+                    renderFoodResultCard(title, finalRatios, finalNotes, aiRes.tip || null);
+                } else {
+                    const ratios = analyzeImageColors(previewImg);
+                    renderFoodResultCard('첨부한 식단 사진', ratios, ['첨부된 식단 사진의 오색(五色) 색채 분포 판독'], null);
+                }
+            });
 
             // 만세력 토글 버튼
             document.querySelectorAll('.ms-gender-btn').forEach(btn => {
@@ -2321,9 +2611,22 @@
                 });
             });
 
+            // 서머타임 독립 카드 클릭 전환 (교정 시간 -60분 만세력 계산 즉시 반영)
+            document.getElementById('tab-ms-dst-yes').addEventListener('click', () => {
+                msInputState.dstOverride = true;
+                renderManseryeokTab(false, true);
+                showToast('서머타임 해당(-60분 교정)이 만세력에 반영되었어요.');
+            });
+            document.getElementById('tab-ms-dst-no').addEventListener('click', () => {
+                msInputState.dstOverride = false;
+                renderManseryeokTab(false, true);
+                showToast('서머타임 비해당으로 만세력이 재계산되었어요.');
+            });
+
             // 출생지 검색 입력
             const bpInputEl = document.getElementById('tab-ms-birthplace');
             bpInputEl.addEventListener('input', (e) => {
+                msInputState.dstOverride = null;
                 searchBirthplaces(e.target.value);
             });
             bpInputEl.addEventListener('keydown', (e) => {
@@ -2334,6 +2637,11 @@
                 } else if (e.key === 'Escape') {
                     closeBirthplaceDropdown();
                 }
+            });
+
+            // 생년월일 변경 시 서머타임 자동 판정 초기화
+            document.getElementById('tab-ms-raw-dt').addEventListener('input', () => {
+                msInputState.dstOverride = null;
             });
 
             // 만세력 보기 / 초기화 / 반영 / 저장
@@ -2356,11 +2664,13 @@
                 msInputState.gender = 'M';
                 msInputState.calType = 'solar';
                 msInputState.leapType = 'normal';
+                msInputState.dstOverride = null;
                 msInputState.selectedDaeunIdx = null;
                 msInputState.daeunClicked = false;
                 msInputState.selectedSaeunYear = null;
                 msInputState.selectedWolunIdx = null;
                 syncMsFormButtons();
+                renderManseryeokTab(false, false);
                 showToast('입력란이 초기화되었습니다.');
             });
 
@@ -2381,10 +2691,11 @@
                     gender: msInputState.gender,
                     calType: msInputState.calType,
                     leapType: msInputState.leapType,
-                    birthplace
+                    birthplace,
+                    dstOverride: msInputState.dstOverride
                 });
                 if (!calc) {
-                    showToast('생년월일시 8자리 또는 12자리를 정확히 입력해 주세요.');
+                    showToast('생년월일시(10~12자리 숫자)를 정확히 입력해 주세요.');
                     return;
                 }
                 activeProf.name = document.getElementById('tab-ms-name').value.trim() || activeProf.name;
@@ -2394,6 +2705,7 @@
                 activeProf.gender = msInputState.gender;
                 activeProf.calType = msInputState.calType;
                 activeProf.leapType = msInputState.leapType;
+                activeProf.dstOverride = calc.dstApplied;
                 activeProf.pillarsText = calc.pillarsText;
                 activeProf.needEl = document.getElementById('tab-ms-need').value;
                 activeProf.excessEl = document.getElementById('tab-ms-excess').value;
@@ -2418,10 +2730,11 @@
                     gender: msInputState.gender,
                     calType: msInputState.calType,
                     leapType: msInputState.leapType,
-                    birthplace
+                    birthplace,
+                    dstOverride: msInputState.dstOverride
                 });
                 if (!calc) {
-                    showToast('생년월일시 8자리 또는 12자리를 정확히 입력해 주세요.');
+                    showToast('생년월일시(10~12자리 숫자)를 정확히 입력해 주세요.');
                     return;
                 }
                 const newProf = {
@@ -2434,6 +2747,7 @@
                     gender: msInputState.gender,
                     calType: msInputState.calType,
                     leapType: msInputState.leapType,
+                    dstOverride: calc.dstApplied,
                     pillarsText: calc.pillarsText,
                     needEl: document.getElementById('tab-ms-need').value,
                     excessEl: document.getElementById('tab-ms-excess').value
@@ -2446,8 +2760,114 @@
                 showToast(`${name} 명식이 저장되었습니다.`);
             });
 
-            // 동적 클릭 위임 (출생지 드롭다운 선택 · 대운/세운/월운 · 명식 불러오기/삭제)
+            // 위치 환경 칩 선택 및 분석
+            document.querySelectorAll('.loc-env-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.loc-env-chip').forEach(b => {
+                        b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
+                        b.classList.add('border-gray-200', 'bg-white', 'text-gray-600');
+                    });
+                    btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
+                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-600');
+                    selectedEnvType = btn.dataset.env;
+                });
+            });
+
+            document.getElementById('gps-detect-btn').addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    showToast('이 브라우저에서는 GPS를 지원하지 않습니다.');
+                    return;
+                }
+                showToast('현재 위치 좌표를 확인 중입니다...');
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        lastGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                        document.getElementById('location-input').value = `현재 GPS 위치 (${lastGpsCoords.lat.toFixed(3)}, ${lastGpsCoords.lng.toFixed(3)})`;
+                        showToast('GPS 위치가 입력되었습니다.');
+                    },
+                    () => {
+                        lastGpsCoords = null;
+                        document.getElementById('location-input').value = '서울특별시 중심권';
+                        showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
+                    }
+                );
+            });
+
+            const analyzeLocBtn = document.getElementById('analyze-location-btn');
+            analyzeLocBtn.addEventListener('click', async () => {
+                const rawLocText = document.getElementById('location-input').value.trim();
+                const origBtnHtml = analyzeLocBtn.innerHTML;
+                let locText = rawLocText || '현재 머무는 공간';
+                let ratios = null, serverDesc = null, serverTip = null;
+
+                if (rawLocText || lastGpsCoords) {
+                    analyzeLocBtn.disabled = true;
+                    analyzeLocBtn.innerHTML = `<span>⏳</span> 공간·풍수 AI 기운 분석 중...`;
+                    const aiLoc = await callBackendLocationAI(rawLocText, lastGpsCoords);
+                    analyzeLocBtn.disabled = false;
+                    analyzeLocBtn.innerHTML = origBtnHtml;
+                    if (aiLoc) {
+                        locText = aiLoc.place || locText;
+                        ratios = normalizeRatios(aiLoc.ratios);
+                        serverDesc = aiLoc.summary || null;
+                        serverTip = aiLoc.tip || null;
+                    }
+                }
+
+                if (!ratios) {
+                    const envRatios = {
+                        city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
+                        nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
+                        water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
+                    };
+                    ratios = { ...envRatios[selectedEnvType] };
+                    if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
+                    if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
+                    if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
+                    ratios = normalizeRatios(ratios);
+                }
+
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const prof = getActiveProfile();
+                const needMeta = OHAENG_META[prof.needEl || 'water'];
+
+                document.getElementById('loc-result-title').textContent = locText;
+                document.getElementById('loc-harmony-score').textContent = `${score}점`;
+                document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+                renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
+
+                document.getElementById('loc-analysis-desc').textContent = serverDesc ||
+                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${needMeta.name})과 상호작용하여 에너지 순환을 돕습니다.`;
+                document.getElementById('loc-action-tip').textContent = serverTip
+                    ? `💡 ${serverTip}`
+                    : `추천 개운 행동: ${needMeta.name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+                document.getElementById('location-result-card').classList.remove('hidden');
+            });
+
+            // 동적 클릭 위임 (검색 이력 칩 · 출생지 선택 · 대운/세운/월운 · 명식 불러오기/삭제)
             document.addEventListener('click', (e) => {
+                const histChip = e.target.closest('.history-chip-btn');
+                if (histChip) {
+                    const q = histChip.dataset.historyQuery;
+                    foodInput.value = q;
+                    clearFoodBtn.classList.remove('hidden');
+                    runFoodNameAnalysis();
+                    return;
+                }
+
+                const histDel = e.target.closest('.history-del-btn');
+                if (histDel) {
+                    const idx = Number(histDel.dataset.historyDel);
+                    if (Number.isInteger(idx)) {
+                        foodHistory.splice(idx, 1);
+                        saveFoodHistoryState();
+                        renderFoodHistoryUI();
+                    }
+                    return;
+                }
+
                 const pickBpBtn = e.target.closest('.pick-bp-btn');
                 if (pickBpBtn) {
                     const label = pickBpBtn.dataset.pickBp;
@@ -2458,6 +2878,7 @@
                         dynamicCityCoords[label] = { lon, stdLon: Number.isFinite(stdLon) ? stdLon : 135, tz };
                     }
                     bpInputEl.value = label;
+                    msInputState.dstOverride = null;
                     closeBirthplaceDropdown();
                     renderManseryeokTab(false, true);
                     return;
@@ -2515,367 +2936,12 @@
                     updateHeaderSummary();
                     renderManseryeokTab(true, false);
                     if (target) showToast(`${target.name} 명식이 삭제되었습니다.`);
-                    return;
                 }
             });
 
-            // 음식 입력창 제어 및 최근 조회 식재료 이력 관리
-            const FOOD_HISTORY_KEY = 'ohaeng_food_history_v1';
-            const FOOD_HISTORY_OFF_KEY = 'ohaeng_food_history_off_v1';
-            let foodSearchHistory = (() => {
-                try {
-                    const arr = JSON.parse(localStorage.getItem(FOOD_HISTORY_KEY) || '[]');
-                    return Array.isArray(arr) ? arr : [];
-                } catch (_) {
-                    return [];
-                }
-            })();
-            let foodHistoryDisabled = (() => {
-                try {
-                    return localStorage.getItem(FOOD_HISTORY_OFF_KEY) === 'true';
-                } catch (_) {
-                    return false;
-                }
-            })();
-
-            const foodInput = document.getElementById('food-input');
-            const clearFoodBtn = document.getElementById('clear-food-input');
-            const foodHistoryListEl = document.getElementById('food-history-list');
-            const toggleHistorySaveBtn = document.getElementById('toggle-food-history-save');
-            const clearHistoryBtn = document.getElementById('clear-food-history-btn');
-
-            function saveFoodHistoryState() {
-                try {
-                    localStorage.setItem(FOOD_HISTORY_KEY, JSON.stringify(foodSearchHistory));
-                    localStorage.setItem(FOOD_HISTORY_OFF_KEY, String(foodHistoryDisabled));
-                } catch (_) {}
-            }
-
-            function renderFoodHistory() {
-                if (toggleHistorySaveBtn) {
-                    toggleHistorySaveBtn.textContent = foodHistoryDisabled ? '기록 남기지 않기 ✓' : '기록 남기지 않기';
-                    toggleHistorySaveBtn.className = foodHistoryDisabled
-                        ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#191F28] text-white transition'
-                        : 'text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] transition';
-                }
-                if (!foodHistoryListEl) return;
-                if (foodSearchHistory.length === 0) {
-                    foodHistoryListEl.innerHTML = `<span class="text-[11.5px] text-[#8B95A1]">${foodHistoryDisabled ? '기록 남기지 않기가 켜져 있어요' : '조회한 식재료 이력이 여기에 표시돼요'}</span>`;
-                    return;
-                }
-                foodHistoryListEl.innerHTML = foodSearchHistory.map((item, idx) => `
-                    <div class="inline-flex items-center bg-[#F2F4F6] hover:bg-[#E8F3FF] rounded-xl transition overflow-hidden">
-                        <button type="button" data-pick-food-hist="${escapeHtml(item)}" class="pick-food-hist-btn text-[11.5px] text-[#4E5968] hover:text-[#3182F6] pl-3 pr-1.5 py-1.5 font-semibold transition">${escapeHtml(item)}</button>
-                        <button type="button" data-del-food-hist="${idx}" class="del-food-hist-btn text-[10px] text-[#8B95A1] hover:text-rose-600 pr-2.5 pl-1 py-1.5 transition" title="이력 삭제">✕</button>
-                    </div>
-                `).join('');
-            }
-
-            function recordFoodHistory(foodName) {
-                const trimmed = String(foodName || '').trim();
-                if (!trimmed || foodHistoryDisabled || trimmed === '첨부한 식단 사진') return;
-                foodSearchHistory = [trimmed, ...foodSearchHistory.filter(x => x !== trimmed)].slice(0, 15);
-                saveFoodHistoryState();
-                renderFoodHistory();
-            }
-
-            toggleHistorySaveBtn.addEventListener('click', () => {
-                foodHistoryDisabled = !foodHistoryDisabled;
-                saveFoodHistoryState();
-                renderFoodHistory();
-                showToast(foodHistoryDisabled ? '앞으로 검색 기록을 남기지 않습니다.' : '검색 기록 저장을 다시 켰습니다.');
-            });
-
-            clearHistoryBtn.addEventListener('click', () => {
-                if (foodSearchHistory.length === 0) {
-                    showToast('삭제할 조회 기록이 없습니다.');
-                    return;
-                }
-                foodSearchHistory = [];
-                saveFoodHistoryState();
-                renderFoodHistory();
-                showToast('조회 기록을 모두 삭제했습니다.');
-            });
-
-            foodHistoryListEl.addEventListener('click', (e) => {
-                const delBtn = e.target.closest('.del-food-hist-btn');
-                if (delBtn) {
-                    const idx = Number(delBtn.dataset.delFoodHist);
-                    if (Number.isInteger(idx) && idx >= 0 && idx < foodSearchHistory.length) {
-                        foodSearchHistory.splice(idx, 1);
-                        saveFoodHistoryState();
-                        renderFoodHistory();
-                    }
-                    return;
-                }
-                const pickBtn = e.target.closest('.pick-food-hist-btn');
-                if (pickBtn) {
-                    const val = pickBtn.dataset.pickFoodHist || '';
-                    foodInput.value = val;
-                    clearFoodBtn.classList.toggle('hidden', !val);
-                    runFoodAnalysis('name');
-                }
-            });
-
-            foodInput.addEventListener('input', () => {
-                clearFoodBtn.classList.toggle('hidden', !foodInput.value.trim());
-            });
-            foodInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    runFoodAnalysis('name');
-                }
-            });
-            clearFoodBtn.addEventListener('click', () => {
-                foodInput.value = '';
-                clearFoodBtn.classList.add('hidden');
-                foodInput.focus();
-            });
-
-            renderFoodHistory();
-
-            // 사진 첨부 & 압축 미리보기
-            const photoInput = document.getElementById('food-photo-input');
-            const previewBox = document.getElementById('photo-preview-box');
-            const previewImg = document.getElementById('photo-preview-img');
-            const photoPickerLabel = document.getElementById('photo-picker-label');
-
-            photoInput.addEventListener('change', async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                try {
-                    const compressed = await compressImageFile(file, 800);
-                    uploadedPhotoBase64 = compressed.previewUrl;
-                    uploadedPhotoRawBase64 = compressed.base64;
-                    uploadedPhotoMime = compressed.mimeType;
-                    previewImg.src = uploadedPhotoBase64;
-                    previewBox.classList.remove('hidden');
-                    if (photoPickerLabel) photoPickerLabel.textContent = '다른 사진으로 변경하기';
-                    showToast('음식 사진이 첨부되었습니다.');
-                } catch (_) {
-                    showToast('사진을 불러오는 중 오류가 발생했습니다.');
-                }
-            });
-
-            document.getElementById('remove-photo-btn').addEventListener('click', () => {
-                uploadedPhotoBase64 = null;
-                uploadedPhotoRawBase64 = null;
-                photoInput.value = '';
-                previewImg.src = '';
-                previewBox.classList.add('hidden');
-                if (photoPickerLabel) photoPickerLabel.textContent = '음식 사진 선택하기';
-            });
-
-            // 음식 판독 실행
-            async function runFoodAnalysis(sourceMode = 'name') {
-                const text = foodInput.value.trim();
-                if (sourceMode === 'image' && !uploadedPhotoBase64) {
-                    showToast('먼저 음식 사진을 선택해 주세요.');
-                    return;
-                }
-                if (sourceMode === 'name' && !text) {
-                    showToast('음식 이름을 입력해 주세요.');
-                    return;
-                }
-
-                const activeBtn = sourceMode === 'image'
-                    ? document.getElementById('analyze-photo-btn')
-                    : document.getElementById('analyze-food-btn');
-                const origBtnText = activeBtn.textContent;
-                let ratios, notes, title, serverTip = null;
-
-                if (sourceMode === 'image') {
-                    activeBtn.disabled = true;
-                    activeBtn.textContent = '비전 AI 오행 판독 중...';
-                    const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, '');
-                    activeBtn.disabled = false;
-                    activeBtn.textContent = origBtnText;
-
-                    if (aiRes) {
-                        ratios = normalizeRatios(aiRes.ratios);
-                        title = aiRes.name || 'AI 판독 식단';
-                        notes = [aiRes.summary || aiRes.baseReason || 'Gemini 비전 AI 정밀 판독 결과'];
-                        serverTip = aiRes.tip || null;
-                    } else {
-                        ratios = analyzeImageColors(previewImg);
-                        notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
-                        title = '첨부한 식단 사진';
-                    }
-                } else {
-                    const res = analyzeFoodText(text);
-                    if (res.matched) {
-                        ratios = res.ratios;
-                        notes = res.notes;
-                        title = text;
-                    } else {
-                        const cached = getCachedAiFood(text);
-                        if (cached && cached.ratios) {
-                            ratios = normalizeRatios(cached.ratios);
-                            title = cached.name || text;
-                            notes = [`${cached.summary || 'AI 오행 자동 판독 결과'} (캐시)`];
-                            serverTip = cached.tip || null;
-                        } else {
-                            activeBtn.disabled = true;
-                            activeBtn.textContent = '판독 중...';
-                            const aiTextRes = await callBackendVisionAI(null, null, text);
-                            activeBtn.disabled = false;
-                            activeBtn.textContent = origBtnText;
-
-                            if (aiTextRes && aiTextRes.ratios) {
-                                ratios = normalizeRatios(aiTextRes.ratios);
-                                title = aiTextRes.name || text;
-                                notes = [aiTextRes.summary || aiTextRes.baseReason || 'AI 기미론·오행 자동 판독 결과'];
-                                serverTip = aiTextRes.tip || null;
-                                setCachedAiFood(text, { name: title, ratios, summary: notes[0], tip: serverTip });
-                            } else {
-                                ratios = res.ratios;
-                                notes = res.notes;
-                                title = text;
-                            }
-                        }
-                    }
-                }
-
-                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                const dominantMeta = OHAENG_META[dominantKey];
-                const score = evaluateHarmony(ratios);
-                const prof = getActiveProfile();
-                const needMeta = OHAENG_META[prof.needEl || 'water'];
-                const exMeta = OHAENG_META[prof.excessEl || 'fire'];
-
-                document.getElementById('food-result-title').textContent = title;
-                document.getElementById('food-harmony-score').textContent = `${score}점`;
-                document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-
-                const badge = document.getElementById('food-result-badge');
-                if (score >= 78) {
-                    badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
-                } else if (score >= 58) {
-                    badge.textContent = '👍 무난하고 조화로운 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6]';
-                } else {
-                    badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
-                }
-
-                renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
-
-                document.getElementById('food-analysis-desc').textContent =
-                    `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${needMeta.name})와 주의 오행(${exMeta.name}) 기준으로 ${dominantMeta.name} 기운이 중심을 이룹니다.`;
-
-                const pairHints = {
-                    wood: '부추·깻잎·키위·들깨·보리차·닭고기 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
-                    fire: '고사리·취나물·인삼·옥수수·토마토·상추 등 양기를 돋우는 식재료를 함께 드세요.',
-                    earth: '시금치·당근·양배추·미나리·단호박·대추차 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
-                    metal: '배추·표고버섯·고추냉이·달래·복숭아·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
-                    water: '검은콩·검은깨·두부·된장·메밀·미역·가지 등 신장의 진액을 보충하는 음식을 곁들이세요.'
-                };
-                document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
-                document.getElementById('food-result-card').classList.remove('hidden');
-                recordFoodHistory(sourceMode === 'name' ? text : title);
-            }
-
-            document.getElementById('analyze-food-btn').addEventListener('click', () => runFoodAnalysis('name'));
-            document.getElementById('analyze-photo-btn').addEventListener('click', () => runFoodAnalysis('image'));
-
-            // 위치 환경 칩 선택
-            document.querySelectorAll('.loc-env-chip').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.loc-env-chip').forEach(b => {
-                        b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
-                        b.classList.add('border-gray-200', 'bg-white', 'text-gray-600');
-                    });
-                    btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
-                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-600');
-                    selectedEnvType = btn.dataset.env;
-                });
-            });
-
-            // GPS 감지
-            document.getElementById('gps-detect-btn').addEventListener('click', () => {
-                if (!navigator.geolocation) {
-                    showToast('이 브라우저에서는 GPS를 지원하지 않습니다.');
-                    return;
-                }
-                showToast('현재 위치 좌표를 확인 중입니다...');
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        const lat = pos.coords.latitude;
-                        const lng = pos.coords.longitude;
-                        lastGpsCoords = { lat, lng };
-                        document.getElementById('location-input').value = `현재 GPS 위치 (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
-                        showToast('GPS 위치가 입력되었습니다.');
-                    },
-                    () => {
-                        lastGpsCoords = null;
-                        document.getElementById('location-input').value = '서울특별시 중심권';
-                        showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
-                    }
-                );
-            });
-
-            // 위치 판독 실행
-            const analyzeLocBtn = document.getElementById('analyze-location-btn');
-            analyzeLocBtn.addEventListener('click', async () => {
-                const rawLocText = document.getElementById('location-input').value.trim();
-                const origBtnHtml = analyzeLocBtn.innerHTML;
-                let locText = rawLocText || '현재 머무는 공간';
-                let ratios = null;
-                let serverDesc = null;
-                let serverTip = null;
-
-                if (rawLocText || lastGpsCoords) {
-                    analyzeLocBtn.disabled = true;
-                    analyzeLocBtn.innerHTML = `<span>⏳</span> 공간·풍수 AI 기운 분석 중...`;
-                    const aiLoc = await callBackendLocationAI(rawLocText, lastGpsCoords);
-                    analyzeLocBtn.disabled = false;
-                    analyzeLocBtn.innerHTML = origBtnHtml;
-
-                    if (aiLoc) {
-                        locText = aiLoc.place || locText;
-                        ratios = normalizeRatios(aiLoc.ratios);
-                        serverDesc = aiLoc.summary || null;
-                        serverTip = aiLoc.tip || null;
-                    }
-                }
-
-                if (!ratios) {
-                    const envRatios = {
-                        city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
-                        nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
-                        water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
-                    };
-                    ratios = { ...envRatios[selectedEnvType] };
-                    if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
-                    if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
-                    if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
-                    ratios = normalizeRatios(ratios);
-                }
-
-                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                const dominantMeta = OHAENG_META[dominantKey];
-                const score = evaluateHarmony(ratios);
-                const prof = getActiveProfile();
-                const needMeta = OHAENG_META[prof.needEl || 'water'];
-
-                document.getElementById('loc-result-title').textContent = locText;
-                document.getElementById('loc-harmony-score').textContent = `${score}점`;
-                document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-                renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
-
-                document.getElementById('loc-analysis-desc').textContent = serverDesc ||
-                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${needMeta.name})과 상호작용하여 에너지 순환을 돕습니다.`;
-                document.getElementById('loc-action-tip').textContent = serverTip
-                    ? `💡 ${serverTip}`
-                    : `추천 개운 행동: ${needMeta.name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
-
-                document.getElementById('location-result-card').classList.remove('hidden');
-            });
-
-            // 초기 실행
-            renderFoodHistory();
+            // 초기 렌더링
             updateHeaderSummary();
+            renderFoodHistoryUI();
             renderManseryeokTab(true, false);
         }
 
