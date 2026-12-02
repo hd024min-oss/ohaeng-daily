@@ -1083,6 +1083,9 @@
             selectedWolunIdx: null
         };
         let uploadedPhotoBase64 = null;
+        let uploadedPhotoRawBase64 = null;
+        let uploadedPhotoMime = 'image/jpeg';
+        let lastGpsCoords = null;
         let selectedEnvType = 'city';
         let toastTimer = null;
         let cityApiTimer = null;
@@ -1539,6 +1542,107 @@
             return Math.max(32, Math.min(98, score));
         }
 
+        function normalizeRatios(raw) {
+            const obj = {};
+            let sum = 0;
+            ELEMENT_KEYS.forEach(k => {
+                const v = Math.max(0, Number(raw?.[k]) || 0);
+                obj[k] = v;
+                sum += v;
+            });
+            if (sum <= 0) return { wood: 20, fire: 20, earth: 20, metal: 20, water: 20 };
+            let acc = 0;
+            ELEMENT_KEYS.forEach((k, idx) => {
+                if (idx === ELEMENT_KEYS.length - 1) {
+                    obj[k] = Math.max(0, 100 - acc);
+                } else {
+                    obj[k] = Math.round((obj[k] / sum) * 100);
+                    acc += obj[k];
+                }
+            });
+            return obj;
+        }
+
+        function compressImageFile(file, maxDim = 800) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('파일 읽기 실패'));
+                reader.onload = () => {
+                    const rawUrl = String(reader.result || '');
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('이미지 디코딩 실패'));
+                    img.onload = () => {
+                        try {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w >= h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+                            const commaIdx = compressedUrl.indexOf(',');
+                            resolve({
+                                previewUrl: compressedUrl,
+                                base64: commaIdx > -1 ? compressedUrl.slice(commaIdx + 1) : '',
+                                mimeType: 'image/jpeg'
+                            });
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.src = rawUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function callBackendVisionAI(imageBase64, mimeType, query) {
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ imageBase64, mimeType, query, mode: 'auto' })
+                });
+                if (!res.ok) return null;
+                const data = await res.json().catch(() => null);
+                if (!data || !data.name || !data.ratios) return null;
+                return data;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function callBackendLocationAI(query, coords) {
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: 'location',
+                        query,
+                        lat: coords?.lat ?? null,
+                        lng: coords?.lng ?? null
+                    })
+                });
+                if (!res.ok) return null;
+                const data = await res.json().catch(() => null);
+                if (!data || !data.place || !data.ratios) return null;
+                return data;
+            } catch (_) {
+                return null;
+            }
+        }
+
         // ==========================================
         // 5. 출생지 자동완성 (내장 동명 도시 DB + 전 세계 실시간 API)
         // ==========================================
@@ -1815,9 +1919,13 @@
                     return;
                 }
 
-                const loadProfBtn = e.target.closest('.load-tab-prof-btn');
-                if (loadProfBtn) {
-                    activeProfileId = loadProfBtn.dataset.loadTabProf;
+                if (!e.target.closest('#ms-birthplace-ac') && e.target !== bpInputEl) {
+                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
+                }
+
+                const loadTabProfBtn = e.target.closest('.load-tab-prof-btn');
+                if (loadTabProfBtn) {
+                    activeProfileId = loadTabProfBtn.dataset.loadTabProf;
                     saveProfiles();
                     updateHeaderSummary();
                     renderManseryeokTab(true, false);
@@ -1829,31 +1937,35 @@
                 if (delProfBtn) {
                     if (profiles.length <= 1) return;
                     const pid = delProfBtn.dataset.delProf;
+                    const target = profiles.find(p => p.id === pid);
                     profiles = profiles.filter(p => p.id !== pid);
                     if (activeProfileId === pid) activeProfileId = profiles[0].id;
                     saveProfiles();
                     updateHeaderSummary();
                     renderManseryeokTab(true, false);
-                    showToast('명식이 삭제되었습니다.');
+                    if (target) showToast(`${target.name} 명식이 삭제되었습니다.`);
                     return;
-                }
-
-                if (!e.target.closest('#ms-birthplace-ac') && e.target !== bpInputEl) {
-                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
                 }
             });
 
-            // 음식 입력창 제어
+            // 음식 입력창 & 빠른 추천 칩 제어
             const foodInput = document.getElementById('food-input');
             const clearFoodBtn = document.getElementById('clear-food-input');
             foodInput.addEventListener('input', () => {
                 clearFoodBtn.classList.toggle('hidden', !foodInput.value.trim());
+            });
+            foodInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('analyze-food-btn').click();
+                }
             });
             clearFoodBtn.addEventListener('click', () => {
                 foodInput.value = '';
                 clearFoodBtn.classList.add('hidden');
                 foodInput.focus();
             });
+
             document.querySelectorAll('.quick-food-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
                     foodInput.value = btn.textContent;
@@ -1862,86 +1974,114 @@
                 });
             });
 
-            // 사진 첨부 & 미리보기
+            // 사진 첨부 & 미리보기 (모바일 고해상도 사진 자동 최적화 포함)
             const photoInput = document.getElementById('food-photo-input');
             const previewBox = document.getElementById('photo-preview-box');
             const previewImg = document.getElementById('photo-preview-img');
-            photoInput.addEventListener('change', (e) => {
+            photoInput.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    uploadedPhotoBase64 = ev.target.result;
+                try {
+                    const compressed = await compressImageFile(file, 800);
+                    uploadedPhotoBase64 = compressed.previewUrl;
+                    uploadedPhotoRawBase64 = compressed.base64;
+                    uploadedPhotoMime = compressed.mimeType;
                     previewImg.src = uploadedPhotoBase64;
                     previewBox.classList.remove('hidden');
                     showToast('음식 사진이 첨부되었습니다.');
-                };
-                reader.readAsDataURL(file);
+                } catch (_) {
+                    showToast('사진을 불러오지 못했습니다. 다시 시도해 주세요.');
+                }
             });
             document.getElementById('remove-photo-btn').addEventListener('click', () => {
                 uploadedPhotoBase64 = null;
+                uploadedPhotoRawBase64 = null;
                 photoInput.value = '';
                 previewImg.src = '';
                 previewBox.classList.add('hidden');
             });
 
-            // 음식 판독 실행
-            document.getElementById('analyze-food-btn').addEventListener('click', () => {
+            // 음식 판독 실행 (사진 첨부 시 Vercel /api/analyze 비전 AI 우선 호출 → 실패 시 로컬 자동 백업)
+            const analyzeFoodBtn = document.getElementById('analyze-food-btn');
+            analyzeFoodBtn.addEventListener('click', async () => {
                 const text = foodInput.value.trim();
                 if (!text && !uploadedPhotoBase64) {
                     showToast('음식 이름을 입력하거나 사진을 첨부해 주세요.');
                     return;
                 }
 
-                let ratios, notes, title;
-                if (text) {
-                    const res = analyzeFoodText(text);
-                    ratios = res.ratios;
-                    notes = res.notes;
-                    title = text;
-                } else {
-                    ratios = analyzeImageColors(previewImg);
-                    notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
-                    title = '첨부한 식단 사진';
+                const originalBtnHtml = analyzeFoodBtn.innerHTML;
+                let ratios, notes, title, customSummary = '', customTip = '';
+
+                try {
+                    if (uploadedPhotoRawBase64) {
+                        analyzeFoodBtn.disabled = true;
+                        analyzeFoodBtn.innerHTML = '<span>⏳</span> AI 비전 · 본초 오행 정밀 판독 중...';
+                        const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, text);
+                        if (aiRes) {
+                            ratios = normalizeRatios(aiRes.ratios);
+                            title = aiRes.name;
+                            notes = [aiRes.baseReason, aiRes.cookingReason].filter(Boolean);
+                            customSummary = aiRes.summary || '';
+                            customTip = aiRes.tip || '';
+                        }
+                    }
+
+                    if (!ratios) {
+                        if (text) {
+                            const res = analyzeFoodText(text);
+                            ratios = normalizeRatios(res.ratios);
+                            notes = res.notes;
+                            title = text;
+                        } else {
+                            ratios = normalizeRatios(analyzeImageColors(previewImg));
+                            notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
+                            title = '첨부한 식단 사진';
+                        }
+                    }
+
+                    const prof = getActiveProfile();
+                    const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                    const dominantMeta = OHAENG_META[dominantKey];
+                    const score = evaluateHarmony(ratios);
+                    const needKey = prof.needEl || 'water';
+                    const exKey = prof.excessEl || 'fire';
+
+                    document.getElementById('food-result-title').textContent = title;
+                    document.getElementById('food-harmony-score').textContent = `${score}점`;
+                    document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+
+                    const badge = document.getElementById('food-result-badge');
+                    if (score >= 78) {
+                        badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
+                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } else if (score >= 60) {
+                        badge.textContent = '👍 무난하고 조화로운 식단';
+                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                    } else {
+                        badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
+                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                    }
+
+                    renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
+
+                    document.getElementById('food-analysis-desc').textContent = customSummary
+                        ? `${customSummary}${notes.length ? ` (${notes.join(' · ')})` : ''}`
+                        : `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${OHAENG_META[needKey].name}) 및 주의 오행(${OHAENG_META[exKey].name}) 기준으로 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
+
+                    const pairHints = {
+                        wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
+                        fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
+                        earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
+                        metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
+                        water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
+                    };
+                    document.getElementById('food-pairing-tip').textContent = customTip || pairHints[needKey];
+                    document.getElementById('food-result-card').classList.remove('hidden');
+                } finally {
+                    analyzeFoodBtn.disabled = false;
+                    analyzeFoodBtn.innerHTML = originalBtnHtml;
                 }
-
-                const prof = getActiveProfile();
-                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                const dominantMeta = OHAENG_META[dominantKey];
-                const score = evaluateHarmony(ratios);
-                const needKey = prof.needEl || 'water';
-                const exKey = prof.excessEl || 'fire';
-
-                document.getElementById('food-result-title').textContent = title;
-                document.getElementById('food-harmony-score').textContent = `${score}점`;
-                document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-
-                const badge = document.getElementById('food-result-badge');
-                if (score >= 78) {
-                    badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-                } else if (score >= 60) {
-                    badge.textContent = '👍 무난하고 조화로운 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-                } else {
-                    badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-                }
-
-                renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
-
-                document.getElementById('food-analysis-desc').textContent =
-                    `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${OHAENG_META[needKey].name}) 및 주의 오행(${OHAENG_META[exKey].name}) 기준으로 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
-
-                const pairHints = {
-                    wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
-                    fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
-                    earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
-                    metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
-                    water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
-                };
-                document.getElementById('food-pairing-tip').textContent = pairHints[needKey];
-                document.getElementById('food-result-card').classList.remove('hidden');
             });
 
             // 위치 환경 칩 선택
@@ -1957,6 +2097,12 @@
                 });
             });
 
+            // 위치 텍스트 직접 수정 시 이전 GPS 좌표 초기화
+            const locationInputEl = document.getElementById('location-input');
+            locationInputEl.addEventListener('input', () => {
+                lastGpsCoords = null;
+            });
+
             // GPS 감지
             document.getElementById('gps-detect-btn').addEventListener('click', () => {
                 if (!navigator.geolocation) {
@@ -1966,49 +2112,80 @@
                 showToast('현재 위치 좌표를 확인 중입니다...');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
+                        lastGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                         const lat = pos.coords.latitude.toFixed(3);
                         const lon = pos.coords.longitude.toFixed(3);
-                        document.getElementById('location-input').value = `현재 GPS 위치 (${lat}, ${lon})`;
+                        locationInputEl.value = `현재 GPS 위치 (${lat}, ${lon})`;
                         showToast('GPS 위치가 입력되었습니다.');
                     },
                     () => {
-                        document.getElementById('location-input').value = '서울특별시 중심권';
+                        lastGpsCoords = null;
+                        locationInputEl.value = '서울특별시 중심권';
                         showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
                     }
                 );
             });
 
-            // 위치 판독 실행
-            document.getElementById('analyze-location-btn').addEventListener('click', () => {
-                const locText = document.getElementById('location-input').value.trim() || '현재 머무는 공간';
-                const envRatios = {
-                    city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
-                    nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
-                    water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
-                };
+            // 위치 판독 실행 (Vercel /api/analyze 지형·풍수 AI 우선 호출 → 실패 시 로컬 자동 백업)
+            const analyzeLocBtn = document.getElementById('analyze-location-btn');
+            analyzeLocBtn.addEventListener('click', async () => {
+                const rawLocText = locationInputEl.value.trim();
+                const locText = rawLocText || '현재 머무는 공간';
+                const originalLocHtml = analyzeLocBtn.innerHTML;
 
-                const ratios = { ...envRatios[selectedEnvType] };
-                if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
-                if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
-                if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
+                let ratios, finalTitle = locText, customDesc = '', customTip = '';
 
-                const prof = getActiveProfile();
-                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                const dominantMeta = OHAENG_META[dominantKey];
-                const score = evaluateHarmony(ratios);
-                const needKey = prof.needEl || 'water';
+                try {
+                    if (rawLocText || lastGpsCoords) {
+                        analyzeLocBtn.disabled = true;
+                        analyzeLocBtn.innerHTML = '<span>⏳</span> 공간 · 지형 풍수 기운 정밀 분석 중...';
+                        const queryForApi = lastGpsCoords && rawLocText.startsWith('현재 GPS 위치') ? '' : rawLocText;
+                        const aiLoc = await callBackendLocationAI(queryForApi, lastGpsCoords);
+                        if (aiLoc) {
+                            ratios = normalizeRatios(aiLoc.ratios);
+                            finalTitle = aiLoc.place;
+                            if (lastGpsCoords) locationInputEl.value = aiLoc.place;
+                            customDesc = aiLoc.summary || '';
+                            const goodPart = aiLoc.goodFor ? `유리한 활동: ${aiLoc.goodFor}` : '';
+                            customTip = [goodPart, aiLoc.tip].filter(Boolean).join(' · ');
+                        }
+                    }
 
-                document.getElementById('loc-result-title').textContent = locText;
-                document.getElementById('loc-harmony-score').textContent = `${score}점`;
-                document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-                renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
+                    if (!ratios) {
+                        const envRatios = {
+                            city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
+                            nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
+                            water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
+                        };
 
-                document.getElementById('loc-analysis-desc').textContent =
-                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${OHAENG_META[needKey].name})과 상호작용하여 에너지 순환을 돕습니다.`;
-                document.getElementById('loc-action-tip').textContent =
-                    `추천 개운 행동: ${OHAENG_META[needKey].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+                        ratios = { ...envRatios[selectedEnvType] };
+                        if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
+                        if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
+                        if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
+                        ratios = normalizeRatios(ratios);
+                    }
 
-                document.getElementById('location-result-card').classList.remove('hidden');
+                    const prof = getActiveProfile();
+                    const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                    const dominantMeta = OHAENG_META[dominantKey];
+                    const score = evaluateHarmony(ratios);
+                    const needKey = prof.needEl || 'water';
+
+                    document.getElementById('loc-result-title').textContent = finalTitle;
+                    document.getElementById('loc-harmony-score').textContent = `${score}점`;
+                    document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+                    renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
+
+                    document.getElementById('loc-analysis-desc').textContent = customDesc
+                        || `선택하신 '${finalTitle}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${OHAENG_META[needKey].name})과 상호작용하여 에너지 순환을 돕습니다.`;
+                    document.getElementById('loc-action-tip').textContent = customTip
+                        || `추천 개운 행동: ${OHAENG_META[needKey].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+
+                    document.getElementById('location-result-card').classList.remove('hidden');
+                } finally {
+                    analyzeLocBtn.disabled = false;
+                    analyzeLocBtn.innerHTML = originalLocHtml;
+                }
             });
 
             // 초기 실행
