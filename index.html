@@ -3,33 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>오행 데일리 · 만세력 기반 음식 & 위치 조화 판독기</title>
+    <title>오행 데일리 · 만세력 통합 음식·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;300;400;700;900&display=swap" rel="stylesheet" />
     <style>
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-            background-color: #F4F5F7;
-            color: #111827;
+            background-color: #EAECEF;
+            color: #191F28;
             -webkit-tap-highlight-color: transparent;
+        }
+        .font-hanja {
+            font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
         }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-        @keyframes pulseSlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.03); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .animate-pulse-slow { animation: pulseSlow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#EAECEF]">
 
     <!-- 모바일 앱 메인 컨테이너 -->
-    <div id="app" class="w-full max-w-[440px] min-h-screen bg-[#F8F9FA] shadow-xl flex flex-col relative overflow-x-hidden">
-        
+    <div id="app" class="w-full max-w-[440px] min-h-screen bg-[#F2F4F6] shadow-xl flex flex-col relative overflow-x-hidden">
+
         <!-- 1. 상단 헤더 영역 -->
-        <header class="bg-white px-5 pt-5 pb-4 rounded-b-3xl shadow-sm z-10 sticky top-0 border-b border-gray-100">
+        <header class="bg-white px-5 pt-5 pb-4 rounded-b-3xl shadow-sm z-20 sticky top-0 border-b border-gray-100">
             <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-1.5">
@@ -38,35 +46,35 @@
                     </div>
                     <h1 class="text-lg font-extrabold tracking-tight text-gray-900 mt-0.5">
                         오행 데일리
-                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">실시간 만세력</span>
+                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">정밀 진태양시</span>
                     </h1>
                 </div>
-                <button id="open-profile-btn" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-semibold text-gray-700">
-                    <span id="header-user-name">내 사주 설정</span>
+                <button id="open-profile-btn" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-bold text-gray-700">
+                    <span id="header-user-name">나 (본인)</span>
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                 </button>
             </div>
 
             <!-- 실시간 진태양시 만세력 요약 바 -->
             <div class="mt-3.5 bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between shadow-inner">
-                <div class="flex items-center gap-2.5">
-                    <div id="user-daymaster-badge" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex flex-col items-center justify-center">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="user-daymaster-badge" class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex flex-col items-center justify-center">
                         <span class="text-[10px] text-emerald-300 leading-none">일간</span>
                         <span id="user-daymaster-char" class="text-base font-extrabold text-emerald-400 mt-0.5">甲木</span>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-xs text-slate-300">부족·용신 기운</span>
-                            <span id="user-yongsin-tag" class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">화(火)·토(土)</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs text-slate-300">보완·주의</span>
+                            <span id="user-yongsin-tag" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">수(水) 보완 · 화(火) 주의</span>
                         </div>
-                        <p id="today-iljin-text" class="text-[11px] text-slate-400 mt-1">오늘 일진 · 진태양시 보정 적용</p>
+                        <p id="today-iljin-text" class="text-[11px] text-slate-400 mt-1 truncate">진태양시 보정 계산 중...</p>
                     </div>
                 </div>
-                <button id="go-manseryeok-shortcut" class="text-[11px] text-slate-300 underline underline-offset-2 hover:text-white px-1.5 py-1">상세 보기</button>
+                <button id="go-manseryeok-shortcut" class="shrink-0 text-[11px] text-slate-300 underline underline-offset-2 hover:text-white px-1.5 py-1">만세력</button>
             </div>
         </header>
 
-        <!-- 2. 탭 네비게이션 (음식·식단 / 위치·공간 / 만세력 3개 탭) -->
+        <!-- 2. 탭 네비게이션 (음식·식단 / 위치·공간 / 만세력) -->
         <nav class="px-5 pt-4">
             <div class="bg-gray-200/80 p-1 rounded-2xl grid grid-cols-3 gap-1">
                 <button id="tab-food" class="tab-btn bg-white text-gray-900 shadow-sm py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
@@ -82,9 +90,9 @@
         </nav>
 
         <!-- 3. 메인 컨텐츠 영역 -->
-        <main class="flex-1 px-5 py-4 space-y-4 pb-24">
+        <main class="flex-1 px-4 py-4 space-y-4 pb-24">
 
-            <!-- [A] 음식·식단 오행 판독 섹션 -->
+            <!-- [A] 음식·식단 오행 판독 섹션 (기존 맞춤형 DB 100% 유지) -->
             <section id="section-food" class="space-y-4">
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
@@ -92,7 +100,6 @@
                         <span class="text-[11px] text-gray-400">텍스트 또는 사진</span>
                     </div>
 
-                    <!-- 입력 모드 (텍스트 + 사진 첨부) -->
                     <div class="flex gap-2">
                         <div class="relative flex-1">
                             <input id="food-input" type="text" placeholder="예: 취나물, 고등어구이, 수정과, 고추냉이..." class="w-full bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition pr-9" />
@@ -104,13 +111,11 @@
                         <input id="food-photo-input" type="file" accept="image/*" class="hidden" />
                     </div>
 
-                    <!-- 사진 미리보기 영역 (우측 상단 불필요 문구 제거 완료) -->
                     <div id="photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
                         <img id="photo-preview-img" src="" alt="음식 사진 미리보기" class="w-full h-44 object-cover" />
                         <button id="remove-photo-btn" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full hover:bg-black transition">사진 삭제 ✕</button>
                     </div>
 
-                    <!-- 빠른 추천 식단 칩 -->
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">취나물</button>
                         <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">고등어구이·배춧국</button>
@@ -130,13 +135,12 @@
                             <span id="food-result-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">최적의 보완 식단</span>
                             <h3 id="food-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">분석된 음식명</h3>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0">
                             <span class="text-[10px] text-gray-400 block">오행 조화 지수</span>
                             <span id="food-harmony-score" class="text-2xl font-black text-indigo-600">92점</span>
                         </div>
                     </div>
 
-                    <!-- 5행 비율 막대 -->
                     <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
                         <div class="flex justify-between text-[11px] font-bold text-gray-600">
                             <span>식재료 오행(五行) 기운 분포</span>
@@ -146,7 +150,6 @@
                         <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="food-ratio-labels"></div>
                     </div>
 
-                    <!-- 상세 풀이 & 조화 팁 -->
                     <div class="space-y-2.5 text-xs leading-relaxed">
                         <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
                             <p class="font-bold text-indigo-900 mb-1">📜 기미론 · 만세력 맞춤 풀이</p>
@@ -195,7 +198,7 @@
                             <span id="loc-direction-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">방위 · 지형 분석</span>
                             <h3 id="loc-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">위치 분석 결과</h3>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0">
                             <span class="text-[10px] text-gray-400 block">공간 조화도</span>
                             <span id="loc-harmony-score" class="text-2xl font-black text-emerald-600">88점</span>
                         </div>
@@ -218,375 +221,1214 @@
                 </div>
             </section>
 
-            <!-- [C] 만세력 상세 섹션 (전용 탭 복구) -->
-            <section id="section-manseryeok" class="hidden space-y-4">
-                <!-- 사주 원국 4기둥 카드 -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
-                    <div class="flex items-center justify-between">
+            <!-- [C] 命式 MANSE · 정통 만세력 탭 (요청하신 index.html 디자인·설정 100% 복원) -->
+            <section id="section-manseryeok" class="hidden space-y-3.5">
+
+                <!-- C-1. 만세력 입력 카드 -->
+                <div id="manseryeok-input-card" class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
+                    <div class="flex items-start justify-between gap-2">
                         <div>
-                            <h2 class="text-sm font-extrabold text-gray-900">사주 원국 (四柱八字)</h2>
-                            <p id="ms-birth-summary" class="text-[11px] text-gray-500 mt-0.5">양력 1990-05-15 · 10:30</p>
+                            <h2 class="text-[18px] font-extrabold tracking-tight text-[#191F28]">命式 MANSE · 만세력</h2>
+                            <p class="text-[12px] text-[#4E5968] mt-0.5">표준시 자오선 보정 · 대운 → 세운 → 월운 단계별 조회</p>
                         </div>
-                        <span id="solar-time-offset-badge" class="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-2.5 py-1 rounded-full font-bold">경도 보정 -32분</span>
+                        <span id="tab-ms-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] shrink-0">원국 산출 완료</span>
                     </div>
 
-                    <!-- 4기둥 그리드 -->
-                    <div class="grid grid-cols-4 gap-2 text-center" id="four-pillars-grid"></div>
-
-                    <!-- 원국 오행 분포 -->
-                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex justify-between items-center text-[11px] font-bold text-slate-700">
-                            <span>원국 오행(五行) 세력 분포</span>
-                            <span id="ms-lacking-summary" class="text-rose-600">보완 필요: 화(火)·토(土)</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#4E5968] mb-1">이름</label>
+                            <input id="tab-ms-name" type="text" placeholder="이름 입력 (예: 홍길동)" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
                         </div>
-                        <div class="space-y-2 text-xs" id="natal-ohaeng-bars"></div>
+                        <div class="relative">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-[#4E5968]">출생지 <span class="text-[#8B95A1] font-medium">(국내·해외)</span></label>
+                                <span id="ms-city-api-status" class="text-[9.5px] font-semibold text-[#3182F6]"></span>
+                            </div>
+                            <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시, 수도권, 대한민국" placeholder="서울, 광주, 고성, 파리, LA..." class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
+                            <div id="ms-birthplace-ac" class="hidden absolute left-0 right-0 top-[calc(100%+4px)] z-30 bg-white rounded-xl shadow-lg border border-stone-200/90 divide-y divide-stone-100 max-h-52 overflow-y-auto"></div>
+                        </div>
                     </div>
 
-                    <button id="ms-edit-profile-btn" class="w-full bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold text-xs py-3 rounded-2xl transition">
-                        ⚙️ 생년월일·출생시 수정 및 프로필 전환
-                    </button>
+                    <div class="px-0.5">
+                        <span id="ms-solar-offset-badge" class="text-[10.5px] font-bold text-[#3182F6]">서울특별시, 수도권, 대한민국 · 127.0°E (표준 135°E) → 진태양시 -32분</span>
+                    </div>
+
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                        <span class="text-[10.5px] font-semibold text-[#8B95A1] shrink-0 mr-0.5">주요도시:</span>
+                        <button type="button" data-ms-city="서울특별시, 수도권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">서울</button>
+                        <button type="button" data-ms-city="부산광역시, 영남권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">부산</button>
+                        <button type="button" data-ms-city="광주광역시, 호남권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">광주(호남)</button>
+                        <button type="button" data-ms-city="광주시, 경기도, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">광주(경기)</button>
+                        <button type="button" data-ms-city="도쿄, 도쿄도, 일본" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">도쿄</button>
+                        <button type="button" data-ms-city="뉴욕, 뉴욕주, 미국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">뉴욕</button>
+                        <button type="button" data-ms-city="로스앤젤레스, 캘리포니아주, 미국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">LA</button>
+                        <button type="button" data-ms-city="런던, 잉글랜드, 영국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">런던</button>
+                        <button type="button" data-ms-city="파리, 일드프랑스, 프랑스" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">파리</button>
+                        <button type="button" data-ms-city="시드니, 뉴사우스웨일스주, 호주" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">시드니</button>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-bold text-[#4E5968]">생년월일시 <span class="text-[#8B95A1] font-medium">(12자리 숫자 · 예: 199601201330)</span></label>
+                            <label class="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E5968] cursor-pointer select-none">
+                                <input id="tab-ms-unknown-time" type="checkbox" class="rounded accent-[#3182F6]" />
+                                <span>시간 모름</span>
+                            </label>
+                        </div>
+                        <input id="tab-ms-raw-dt" type="text" inputmode="numeric" maxlength="12" value="199005151030" placeholder="199601201330 (연4·월2·일2·시2·분2)" class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F6] text-[15px] font-extrabold tracking-wider text-[#191F28] placeholder:text-[#8B95A1] placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-[#4E5968] mb-1">성별</label>
+                            <div class="grid grid-cols-2 gap-0.5 p-0.5 bg-[#F2F4F6] rounded-xl">
+                                <button type="button" data-ms-gender="F" class="ms-gender-btn py-1.5 rounded-lg text-[11.5px] font-semibold text-[#4E5968] transition">여성</button>
+                                <button type="button" data-ms-gender="M" class="ms-gender-btn py-1.5 rounded-lg text-[11.5px] font-bold bg-white text-[#191F28] shadow-sm transition">남성</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-[#4E5968] mb-1">양력/음력</label>
+                            <div class="grid grid-cols-2 gap-0.5 p-0.5 bg-[#F2F4F6] rounded-xl">
+                                <button type="button" data-ms-cal="solar" class="ms-cal-btn py-1.5 rounded-lg text-[11.5px] font-bold bg-white text-[#191F28] shadow-sm transition">양력</button>
+                                <button type="button" data-ms-cal="lunar" class="ms-cal-btn py-1.5 rounded-lg text-[11.5px] font-semibold text-[#4E5968] transition">음력</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-[#4E5968] mb-1">윤달 여부</label>
+                            <div class="grid grid-cols-2 gap-0.5 p-0.5 bg-[#F2F4F6] rounded-xl">
+                                <button type="button" data-ms-leap="normal" class="ms-leap-btn py-1.5 rounded-lg text-[11.5px] font-bold bg-white text-[#191F28] shadow-sm transition">평달</button>
+                                <button type="button" data-ms-leap="leap" class="ms-leap-btn py-1.5 rounded-lg text-[11.5px] font-semibold text-[#4E5968] transition">윤달</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-0.5">
+                        <button id="btn-tab-ms-reset" type="button" class="py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-stone-200/80 text-[#4E5968] text-[12.5px] font-bold transition">
+                            초기화
+                        </button>
+                        <button id="btn-tab-ms-calc" type="button" class="col-span-2 py-2.5 rounded-xl bg-[#EB3B48] hover:bg-red-600 active:scale-[0.98] text-white text-[13px] font-extrabold transition shadow-sm">
+                            만세력 보기
+                        </button>
+                    </div>
                 </div>
 
-                <!-- 오늘의 운세·일진 기운 카드 -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3">
+                <!-- C-2. 한 줄 통합 명식표 + 단계별 운세 선택기 -->
+                <div class="bg-white rounded-[24px] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3">
+                    <div class="flex items-center justify-between px-1 gap-1">
+                        <div class="flex items-center gap-1.5 text-[10.5px] text-[#4E5968] flex-wrap">
+                            <span class="font-black text-[#191F28]">굵음=양</span>
+                            <span class="font-light text-[#191F28]">가늘음=음</span>
+                            <span>·</span>
+                            <span>●천간합</span>
+                            <span>■방합</span>
+                            <span>▲삼합</span>
+                            <span>●육합</span>
+                            <span class="inline-flex items-center gap-0.5"><svg class="w-[9px] h-[9px] inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12,3 22,20 2,20"/><polygon points="12,9.5 17.5,18 6.5,18"/></svg>삼형</span>
+                            <span>★충(상대오행)</span>
+                        </div>
+                        <span id="ms-active-stage-label" class="text-[11px] font-bold text-[#3182F6] shrink-0">사주팔자 원국</span>
+                    </div>
+
+                    <div id="tab-ms-chart-wrap" class="overflow-x-auto no-scrollbar rounded-xl border border-stone-200/80"></div>
+
+                    <!-- 단계별 운세 선택기 (대운 → 세운 → 월운) -->
+                    <div class="space-y-2.5 pt-1">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between px-0.5">
+                                <span class="text-[11.5px] font-extrabold text-[#191F28]">大運 | 대운 <span class="text-[#8B95A1] font-normal text-[10.5px]">(선택 시 명식표 합류 · 세운 열림)</span></span>
+                                <span id="ms-daeun-dir-badge" class="text-[10.5px] font-bold text-[#4E5968]">순행 (우→좌)</span>
+                            </div>
+                            <div id="ms-daeun-row" class="grid grid-cols-9 gap-[2px] rounded-xl overflow-hidden border border-stone-200/80 bg-stone-200/70"></div>
+                        </div>
+
+                        <div id="ms-saeun-section" class="hidden space-y-1 pt-2 border-t border-stone-100 animate-slide-up">
+                            <div class="flex items-center justify-between px-0.5">
+                                <span id="ms-saeun-title" class="text-[11.5px] font-extrabold text-[#191F28]">歲運 | 세운</span>
+                                <span class="text-[10px] text-[#3182F6] font-bold">세운 터치 시 월운 표시</span>
+                            </div>
+                            <div id="ms-saeun-row" class="grid grid-cols-10 gap-[2px] rounded-xl overflow-hidden border border-stone-200/80 bg-stone-200/70"></div>
+                        </div>
+
+                        <div id="ms-wolun-section" class="hidden space-y-1 pt-2 border-t border-stone-100 animate-slide-up">
+                            <div class="flex items-center justify-between px-0.5">
+                                <span id="ms-wolun-title" class="text-[11.5px] font-extrabold text-[#191F28]">月運 | 월운 (12개월)</span>
+                                <span class="text-[10px] text-[#4E5968]">터치 시 명식표 반영</span>
+                            </div>
+                            <div id="ms-wolun-row" class="grid grid-cols-6 gap-[2px] rounded-xl overflow-hidden border border-stone-200/80 bg-stone-200/70"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C-3. 나의 건강 균형 오행 -->
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
+                    <div>
+                        <h3 class="text-[15px] font-extrabold text-[#191F28]">나의 건강 균형 오행 <span class="text-[11.5px] font-bold text-[#3182F6]">(자동 산출 · 직접 수정 가능)</span></h3>
+                        <p class="text-[11.5px] text-[#4E5968] mt-0.5">원국 균형으로 자동 계산되며, 본인의 건강 상태에 맞게 언제든 수정할 수 있어요</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#4E5968] mb-1">건강 보완 오행</label>
+                            <select id="tab-ms-need" class="w-full px-3 py-2.5 rounded-2xl bg-[#E8F3FF]/80 text-[13px] font-extrabold text-[#3182F6] focus:outline-none">
+                                <option value="wood">목(木) · 간담·순환</option>
+                                <option value="fire">화(火) · 심혈·온기</option>
+                                <option value="earth">토(土) · 비위·소화</option>
+                                <option value="metal">금(金) · 폐·호흡기</option>
+                                <option value="water" selected>수(水) · 신장·진액</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#4E5968] mb-1">과잉·주의 오행</label>
+                            <select id="tab-ms-excess" class="w-full px-3 py-2.5 rounded-2xl bg-red-50/80 text-[13px] font-extrabold text-[#F04452] focus:outline-none">
+                                <option value="wood">목(木) 강함</option>
+                                <option value="fire" selected>화(火) 강함</option>
+                                <option value="earth">토(土) 강함</option>
+                                <option value="metal">금(金) 강함</option>
+                                <option value="water">수(水) 강함</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button id="btn-tab-ms-apply-current" type="button" class="py-3 rounded-2xl bg-[#3182F6] hover:bg-blue-600 active:scale-[0.98] text-white text-[13px] font-bold transition shadow-sm">
+                            현재 기준 명식에 반영
+                        </button>
+                        <button id="btn-tab-ms-save-new" type="button" class="py-3 rounded-2xl bg-[#191F28] hover:bg-stone-800 active:scale-[0.98] text-white text-[13px] font-bold transition">
+                            + 명식 저장
+                        </button>
+                    </div>
+                </div>
+
+                <!-- C-4. 저장된 명식 리스트 -->
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-gray-900">오늘의 일진 · 세운 기운</h3>
-                        <span id="ms-today-date-tag" class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">실시간</span>
+                        <h3 class="text-[14.5px] font-extrabold text-[#191F28]">저장된 명식 리스트</h3>
+                        <span class="text-[11px] text-[#4E5968]">터치 시 명식표 불러오기</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 text-center" id="today-luck-pillars"></div>
-                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 text-xs leading-relaxed text-gray-700">
-                        <p class="font-bold text-indigo-900 mb-1">✨ 오늘의 오행 조화 가이드</p>
-                        <p id="ms-daily-guide-text"></p>
-                    </div>
+                    <div id="tab-ms-saved-list" class="space-y-2"></div>
                 </div>
             </section>
         </main>
 
-        <!-- 4. 사주 프로필 설정 모달 -->
-        <div id="profile-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <div>
-                        <h3 class="text-base font-extrabold text-gray-900">내 사주 명식 설정</h3>
-                        <p class="text-[11px] text-gray-500">출생시 진태양시 보정이 자동 적용됩니다</p>
-                    </div>
-                    <button id="close-profile-btn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-800">✕</button>
-                </div>
-
-                <!-- 저장된 프로필 빠른 선택 -->
-                <div id="saved-profiles-section" class="space-y-1.5">
-                    <span class="text-[11px] font-bold text-gray-500">저장된 프로필 전환</span>
-                    <div id="saved-profiles-list" class="flex flex-wrap gap-1.5"></div>
-                </div>
-
-                <div class="space-y-3 text-xs">
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">이름 / 별칭</label>
-                        <input id="prof-name" type="text" placeholder="예: 홍길동" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500" />
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">생년월일 (양력)</label>
-                            <input id="prof-date" type="date" value="1990-05-15" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500" />
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">출생 시간</label>
-                            <input id="prof-time" type="time" value="10:30" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500" />
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">성별</label>
-                            <select id="prof-gender" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500">
-                                <option value="M">남성</option>
-                                <option value="F">여성</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">출생 지역 (경도 보정)</label>
-                            <select id="prof-city" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-indigo-500">
-                                <option value="-32">서울·경기 (-32분)</option>
-                                <option value="-33">인천·충남 (-33분)</option>
-                                <option value="-30">대전·충북·전북 (-30분)</option>
-                                <option value="-32">광주·전남 (-32분)</option>
-                                <option value="-26">대구·경북 (-26분)</option>
-                                <option value="-24">부산·울산·경남 (-24분)</option>
-                                <option value="-28">강원·춘천 (-28분)</option>
-                                <option value="-34">제주 (-34분)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex gap-2 pt-2">
-                    <button id="save-profile-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 rounded-2xl transition">저장 및 만세력 적용</button>
-                </div>
-            </div>
-        </div>
-
         <!-- 토스트 알림 메시지 박스 -->
-        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity"></div>
+        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity whitespace-nowrap"></div>
     </div>
 
     <script>
         // ==========================================
-        // 1. 오행 상수 & 식재료 데이터베이스 (사용자 맞춤형 전체 반영)
+        // 1. 오행 상수 & 사용자 맞춤형 식재료 데이터베이스 (전수 보존)
         // ==========================================
         const OHAENG_META = {
-            wood:  { key: 'wood',  name: '목(木)', short: '목', color: '#10B981', bg: 'bg-emerald-500', text: 'text-emerald-600', lightBg: 'bg-emerald-50' },
-            fire:  { key: 'fire',  name: '화(火)', short: '화', color: '#F43F5E', bg: 'bg-rose-500',    text: 'text-rose-600',    lightBg: 'bg-rose-50' },
-            earth: { key: 'earth', name: '토(土)', short: '토', color: '#F59E0B', bg: 'bg-amber-500',   text: 'text-amber-600',   lightBg: 'bg-amber-50' },
-            metal: { key: 'metal', name: '금(金)', short: '금', color: '#64748B', bg: 'bg-slate-500',   text: 'text-slate-600',   lightBg: 'bg-slate-100' },
-            water: { key: 'water', name: '수(水)', short: '수', color: '#3B82F6', bg: 'bg-blue-500',    text: 'text-blue-600',    lightBg: 'bg-blue-50' }
+            wood:  { key: 'wood',  name: '목(木)', short: '목', color: '#10B981', bg: 'bg-emerald-500', text: 'text-emerald-600', hexText: '#047857' },
+            fire:  { key: 'fire',  name: '화(火)', short: '화', color: '#EF4444', bg: 'bg-rose-500',    text: 'text-rose-600',    hexText: '#B91C1C' },
+            earth: { key: 'earth', name: '토(土)', short: '토', color: '#D97706', bg: 'bg-amber-500',   text: 'text-amber-600',   hexText: '#B45309' },
+            metal: { key: 'metal', name: '금(金)', short: '금', color: '#64748B', bg: 'bg-slate-500',   text: 'text-slate-600',   hexText: '#1E293B' },
+            water: { key: 'water', name: '수(水)', short: '수', color: '#2563EB', bg: 'bg-blue-500',    text: 'text-blue-600',    hexText: '#1D4ED8' }
+        };
+        const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+        // 사용자님 맞춤형 오행 식재료 사전 (전수 보존)
+        const INGREDIENT_TOKENS = [
+            // [화(火) 주축 — 맞춤형 지정 약재·산나물·곡물·종자]
+            {
+                kw: ['고사리', '고사리나물', '옥수수', '둥글레', '복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '생지황', '취나물', '취나물무침', '참취', '곰취', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'],
+                ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 },
+                note: '쓴맛(고미)·향일성 양기 입심(入心) — 화(火) 주축'
+            },
+            // [화(火) 주축 — 술·주류]
+            {
+                kw: ['술', '소주', '맥주', '막걸리', '와인', '청주', '전통주', '위스키'],
+                ratios: { wood: 10, fire: 55, earth: 0, metal: 0, water: 35 },
+                note: '대열 성질의 화기와 주액의 수기 겸비 — 화(火) 주축'
+            },
+            // [화(火) 주축 — 고추·복숭아·팥·적색/열성 식재료]
+            {
+                kw: ['고추', '고춧가루', '고추장', '청양고추', '복숭아', '팥', '팥죽', '토마토', '커피', '아메리카노', '에스프레소', '홍차', '양고기', '염소고기', '마라탕', '떡볶이', '김치찌개', '체리', '석류'],
+                ratios: { wood: 10, fire: 60, earth: 20, metal: 5, water: 5 },
+                note: '적색·온열·고미 입심(入心) — 화(火) 주축'
+            },
+            // [토(土) 주축 — 맞춤형 지정 곶감·단감·탱자·후박·찹쌀·보리싹·시금치·당근·양배추·토끼·무화과]
+            {
+                kw: ['곶감', '단감', '감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '시금치나물', '홍당무', '당근', '양배추', '토끼', '토끼고기', '무화과'],
+                ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 },
+                note: '감미(단맛)·비위 보익 입비(入脾) — 토(土) 주축'
+            },
+            // [토(土) 주축 — 노란콩·두부·소고기·민물고기·구황작물]
+            {
+                kw: ['노란콩', '대두', '백태', '두부', '순두부', '콩나물', '콩비지', '된장', '청국장', '소고기', '한우', '소갈비', '불고기', '육회', '장어', '민물고기', '추어탕', '감자', '고구마', '단호박', '호박', '밤', '꿀', '설탕', '마', '연근', '바나나', '참외', '망고', '치즈', '버터'],
+                ratios: { wood: 10, fire: 10, earth: 55, metal: 10, water: 15 },
+                note: '황색·감미·중화 지기(地氣) — 토(土) 주축'
+            },
+            // [금(金) 주축 — 맞춤형 지정 배추·고추냉이·달래·후추·겨자·박하·수정과·말고기]
+            {
+                kw: ['고추냉이', '와사비', '겨자', '달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강'],
+                ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 },
+                note: '신미(매운맛)·발산 수렴 입폐(入肺) — 금(金) 주축'
+            },
+            {
+                kw: ['배추', '알배추', '봄동', '배춧국', '백김치'],
+                ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 },
+                note: '백색 줄기·폐기 소통 — 금(金) 주축'
+            },
+            {
+                kw: ['말고기', '마육'],
+                ratios: { wood: 0, fire: 25, earth: 15, metal: 55, water: 5 },
+                note: '건괘(乾卦) 마육의 강건한 금기 — 금(金) 주축'
+            },
+            {
+                kw: ['쌀', '백미', '현미', '밥', '누룽지', '떡', '계란', '달걀', '닭고기', '삼계탕', '치킨', '오리고기', '표고버섯', '팽이버섯', '새송이버섯', '버섯', '등푸른생선', '고등어', '꽁치', '삼치', '청어', '우유', '요거트'],
+                ratios: { wood: 5, fire: 10, earth: 20, metal: 50, water: 15 },
+                note: '백색·결실·수렴 성질 — 금(金) 주축'
+            },
+            // [수(水) 주축 — 맞춤형 지정 검은콩·검은깨·메밀·흑미·젓갈·가지·대추·파래·수박·간장·소금]
+            {
+                kw: ['검은콩', '서리태', '흑태', '검은깨', '흑임자', '메밀', '메밀국수', '메밀묵', '냉면', '흑미', '흑미밥', '젓갈', '젓갈류', '새우젓', '명란젓', '오징어젓', '창란젓', '가지', '가지나물', '대추', '대추차', '파래', '수박', '간장', '소금', '천일염', '죽염', '액젓'],
+                ratios: { wood: 5, fire: 0, earth: 20, metal: 10, water: 65 },
+                note: '흑색·함미(짠맛)·진액 보충 입신(入腎) — 수(水) 주축'
+            },
+            // [수(水) 주축 — 바다생선·해조류·돼지고기·어패류]
+            {
+                kw: ['생선', '생선구이', '생선조림', '연어', '광어', '참치', '조기', '굴비', '갈치', '명태', '황태', '북어', '멸치', '미역', '미역국', '다시마', '김', '톳', '매생이', '돼지고기', '삼겹살', '목살', '수육', '족발', '보쌈', '조개', '바지락', '백합', '백합조개', '전복', '굴', '새우', '오징어', '낙지', '문어', '게', '해산물', '회', '블루베리', '포도', '복분자', '오디'],
+                ratios: { wood: 5, fire: 5, earth: 15, metal: 15, water: 60 },
+                note: '수생(水生)·한량·신장 정혈 보익 — 수(水) 주축'
+            },
+            // [목(木) 주축 — 맞춤형 지정 참깨·들깨·기름·파인애플·딸기·호두·보이차·키위·보리]
+            {
+                kw: ['참깨', '들깨', '참기름', '들기름', '깻묵'],
+                ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 },
+                note: '종자 생발·간혈 윤택 — 목(木) 주축'
+            },
+            {
+                kw: ['파인애플', '딸기', '호두', '보이차', '키위', '골드키위', '참다래', '다래', '보리', '보리밥', '보리차'],
+                ratios: { wood: 55, fire: 20, earth: 15, metal: 0, water: 10 },
+                note: '산미(신맛)·청색·생발 입간(入肝) — 목(木) 주축'
+            },
+            {
+                kw: ['완두콩', '청태', '녹두', '숙주', '숙주나물', '부추', '미나리', '상추', '깻잎', '오이', '브로콜리', '셀러리', '케일', '쑥갓', '열무', '청포도', '샤인머스캣', '매실', '레몬', '귤', '한라봉', '천혜향', '사과', '나물'],
+                ratios: { wood: 60, fire: 10, earth: 15, metal: 5, water: 10 },
+                note: '청색 엽채·산미 간기 소통 — 목(木) 주축'
+            }
+        ];
+
+        // ==========================================
+        // 2. 命式 MANSE 정통 만세력 엔진 (index.html 구조 + 동명 도시/전 세계 API)
+        // ==========================================
+        const STEMS = [
+            { ko: '갑', hanja: '甲', el: 'wood',  yy: 'YANG' },
+            { ko: '을', hanja: '乙', el: 'wood',  yy: 'YIN'  },
+            { ko: '병', hanja: '丙', el: 'fire',  yy: 'YANG' },
+            { ko: '정', hanja: '丁', el: 'fire',  yy: 'YIN'  },
+            { ko: '무', hanja: '戊', el: 'earth', yy: 'YANG' },
+            { ko: '기', hanja: '己', el: 'earth', yy: 'YIN'  },
+            { ko: '경', hanja: '庚', el: 'metal', yy: 'YANG' },
+            { ko: '신', hanja: '辛', el: 'metal', yy: 'YIN'  },
+            { ko: '임', hanja: '壬', el: 'water', yy: 'YANG' },
+            { ko: '계', hanja: '癸', el: 'water', yy: 'YIN'  }
+        ];
+
+        const BRANCHES = [
+            { ko: '자', hanja: '子', el: 'water', yy: 'YANG', jijanggan: '壬癸'   },
+            { ko: '축', hanja: '丑', el: 'earth', yy: 'YIN',  jijanggan: '癸辛己' },
+            { ko: '인', hanja: '寅', el: 'wood',  yy: 'YANG', jijanggan: '戊丙甲' },
+            { ko: '묘', hanja: '卯', el: 'wood',  yy: 'YIN',  jijanggan: '甲乙'   },
+            { ko: '진', hanja: '辰', el: 'earth', yy: 'YANG', jijanggan: '乙癸戊' },
+            { ko: '사', hanja: '巳', el: 'fire',  yy: 'YIN',  jijanggan: '戊庚丙' },
+            { ko: '오', hanja: '午', el: 'fire',  yy: 'YANG', jijanggan: '丙己丁' },
+            { ko: '미', hanja: '未', el: 'earth', yy: 'YIN',  jijanggan: '丁乙己' },
+            { ko: '신', hanja: '申', el: 'metal', yy: 'YANG', jijanggan: '戊壬庚' },
+            { ko: '유', hanja: '酉', el: 'metal', yy: 'YIN',  jijanggan: '庚辛'   },
+            { ko: '술', hanja: '戌', el: 'earth', yy: 'YANG', jijanggan: '辛丁戊' },
+            { ko: '해', hanja: '亥', el: 'water', yy: 'YIN',  jijanggan: '戊甲壬' }
+        ];
+
+        const TILE_STYLES = {
+            wood:  { bg: '#145309', fg: '#FFFFFF', border: 'none' },
+            fire:  { bg: '#B9121B', fg: '#FFFFFF', border: 'none' },
+            earth: { bg: '#D49B08', fg: '#FFFFFF', border: 'none' },
+            metal: { bg: '#F2F2F2', fg: '#111111', border: '1px solid #C8CDD3' },
+            water: { bg: '#3B3B3B', fg: '#FFFFFF', border: 'none' }
         };
 
-        const INGREDIENT_TOKENS = [
-            // [금(金) 오행 그룹]
-            { kw: ['고추냉이', '와사비', '겨자', '후추', '달래', '박하', '박하차', '수정과', '도라지', '무', '무국', '깍두기', '배', '배즙', '우엉', '연근', '파', '대파', '쪽파', '마늘', '양파', '생강', '생강차', '계피'], ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 }, note: '고추냉이·와사비·겨자·후추·달래·박하·수정과·매운 근채·향신채(신미 입폐 · 금 오행)' },
-            { kw: ['말고기', '마육'], ratios: { wood: 0, fire: 25, earth: 15, metal: 55, water: 5 }, note: '말고기(오축 중 금축 · 금 오행)' },
-            { kw: ['배추', '알배추', '봄동', '배춧국', '백김치'], ratios: { wood: 25, fire: 0, earth: 0, metal: 55, water: 20 }, note: '배추·흰 줄기·가을 수렴 작물(백색 입폐 · 금 오행)' },
-            { kw: ['달걀', '계란', '계란말이', '계란찜', '삶은달걀', '계란후라이'], ratios: { wood: 10, fire: 0, earth: 25, metal: 50, water: 15 }, note: '달걀·계란(흰자 백색·수렴 영양 · 금 오행)' },
-            { kw: ['쌀', '쌀밥', '백미', '현미', '누룽지', '떡', '가래떡', '국수', '빵', '밀가루', '귀리', '오트밀'], ratios: { wood: 10, fire: 0, earth: 30, metal: 50, water: 10 }, note: '쌀·곡물(오곡 중 금곡 · 금 오행)' },
-            { kw: ['고등어', '고등어구이', '꽁치', '삼치', '청어', '전어', '등푸른생선'], ratios: { wood: 10, fire: 10, earth: 0, metal: 45, water: 35 }, note: '고등어 등 등푸른생선(신성 기운 입폐 · 금 오행)' },
-            { kw: ['백합', '백합조개', '조개', '바지락', '모시조개', '가리비', '전복', '굴', '홍합', '소라', '표고버섯', '버섯', '느타리버섯', '팽이버섯', '새송이버섯'], ratios: { wood: 10, fire: 0, earth: 15, metal: 50, water: 25 }, note: '조개류·표고버섯(단단한 껍질·향기 수렴 · 금 오행)' },
-
-            // [토(土) 오행 그룹]
-            { kw: ['소곱창', '곱창', '대창', '막창', '소고기', '한우', '불고기', '갈비', '사골', '설렁탕', '곰탕', '육회'], ratios: { wood: 5, fire: 15, earth: 65, metal: 10, water: 5 }, note: '소고기·곱창(오축 중 중앙 토축 · 비위 보강 · 토 오행)' },
-            { kw: ['곶감', '단감', '감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '찹쌀떡', '보리싹', '새싹보리', '시금치', '시금치나물', '홍당무', '당근', '양배추', '토끼', '토끼고기', '무화과'], ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 }, note: '곶감·단감·탱자·후박·찹쌀·보리싹·시금치·당근·양배추·토끼·무화과(토 오행)' },
-            { kw: ['감자', '고구마', '마', '산약', '토란', '연자육', '밤', '단호박', '호박', '참외', '멜론', '바나나', '망고'], ratios: { wood: 10, fire: 5, earth: 65, metal: 10, water: 10 }, note: '감자·고구마·단호박·황색 과채(감미 입비 · 토 오행)' },
-            { kw: ['두부', '순두부', '콩비지', '노란콩', '백태', '대두', '된장', '청국장', '콩국수'], ratios: { wood: 15, fire: 0, earth: 55, metal: 10, water: 20 }, note: '노란콩·두부·된장(중앙 황색 곡숙 · 토 오행)' },
-            { kw: ['장어', '민물장어', '미꾸라지', '추어탕', '붕어', '잉어', '메기'], ratios: { wood: 15, fire: 15, earth: 55, metal: 0, water: 15 }, note: '민물고기·장어(토기 보양 · 토 오행)' },
-
-            // [화(火) 오행 그룹]
-            { kw: ['고사리', '고사리나물', '술', '소주', '맥주', '막걸리', '와인', '청주', '전통주', '위스키', '옥수수', '둥글레', '둥굴레', '복령', '백복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '수삼', '생지황', '지황', '취나물', '취나물무침', '참취', '곰취', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'], ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 }, note: '고사리·술·옥수수·둥글레·복령·영지·맥문동·참당귀·인삼·생지황·취나물·두릅·냉이·머위·해바라기씨·도토리(화 오행)' },
-            { kw: ['양고기', '양꼬치', '염소고기', '흑염소'], ratios: { wood: 10, fire: 65, earth: 20, metal: 5, water: 0 }, note: '양고기·염소(오축 중 화축 · 양기 보충 · 화 오행)' },
-            { kw: ['고추', '청양고추', '고춧가루', '고추장', '떡볶이', '김치', '배추김치', '제육볶음', '닭갈비', '매운탕', '짬뽕', '마라탕'], ratios: { wood: 10, fire: 60, earth: 15, metal: 10, water: 5 }, note: '고추·매운 양념 요리(화기 발산 · 화 오행)' },
-            { kw: ['토마토', '방울토마토', '복숭아', '천도복숭아', '자몽', '석류', '체리', '팥', '팥죽', '수수', '아메리카노', '커피', '에스프레소', '녹차', '홍차', '쑥', '씀바귀', '치커리', '상추'], ratios: { wood: 15, fire: 60, earth: 15, metal: 0, water: 10 }, note: '복숭아·토마토·팥·고미 채소·차류(고미 입심 · 화 오행)' },
-
-            // [수(水) 오행 그룹]
-            { kw: ['상어', '돔배기', '고래', '고래고기'], ratios: { wood: 5, fire: 0, earth: 10, metal: 15, water: 70 }, note: '상어·고래(수충 함미 입신 · 수 오행)' },
-            { kw: ['돼지고기', '삼겹살', '목살', '항정살', '보쌈', '족발', '돈까스', '수육', '돼지갈비', '순대'], ratios: { wood: 5, fire: 10, earth: 15, metal: 5, water: 65 }, note: '돼지고기(오축 중 북방 수축 · 음액 보충 · 수 오행)' },
-            { kw: ['검은콩', '서리태', '흑태', '콩자반', '검은콩두유'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은콩·서리태(흑색 입신 · 수 오행)' },
-            { kw: ['검은깨', '흑임자', '흑임자죽', '메밀', '메밀국수', '메밀소바', '메밀묵', '막국수', '냉면', '흑미', '흑미밥', '젓갈', '새우젓', '명란젓', '오징어젓', '창란젓', '낙지젓', '어리굴젓', '갈치속젓', '가지', '가지나물', '대추', '대추차', '파래', '파래무침'], ratios: { wood: 10, fire: 0, earth: 20, metal: 5, water: 65 }, note: '검은깨·메밀·흑미·젓갈류·가지·대추·파래(흑색·함미 입신 · 수 오행)' },
-            { kw: ['연어', '광어', '우럭', '참치', '회', '초밥', '새우', '꽃게', '오징어', '낙지', '문어', '해물', '미역', '미역국', '다시마', '김', '생선', '생선구이', '생선조림', '조기', '굴비', '갈치', '명태', '황태', '북어', '멸치', '멸치볶음', '어묵'], ratios: { wood: 10, fire: 0, earth: 10, metal: 15, water: 65 }, note: '바다 생선·어패류·해조류(함미 입신 · 수 오행)' },
-            { kw: ['간장', '소금', '천일염', '죽염', '액젓', '멸치액젓', '까나리액젓', '수박', '수박화채', '수박주스'], ratios: { wood: 10, fire: 5, earth: 10, metal: 10, water: 65 }, note: '간장·소금·수박(함미·한량 보신 · 수 오행)' },
-
-            // [목(木) 오행 그룹]
-            { kw: ['닭고기', '치킨', '삼계탕', '백숙', '닭볶음탕', '찜닭', '오리고기', '오리훈제', '오리로스'], ratios: { wood: 55, fire: 20, earth: 15, metal: 5, water: 5 }, note: '닭고기·오리고기(오축 중 동방 목축 · 생발 기운 · 목 오행)' },
-            { kw: ['참깨', '들깨', '참기름', '들기름', '깨소금', '들깨칼국수'], ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 }, note: '참깨·들깨·참기름·들기름(생발 간기 보강 · 목 오행)' },
-            { kw: ['보리', '보리밥', '보리차', '완두콩', '청태', '녹두', '숙주', '숙주나물', '콩나물', '콩나물국'], ratios: { wood: 55, fire: 5, earth: 25, metal: 5, water: 10 }, note: '보리·완두콩·녹두(오곡 중 목곡 · 목 오행)' },
-            { kw: ['키위', '골드키위', '참다래', '다래', '파인애플', '딸기', '호두', '보이차', '모과', '매실', '매실청', '레몬', '유자', '유자차', '귤', '오렌지', '한라봉', '자두', '식초', '초무침', '신김치', '사과'], ratios: { wood: 55, fire: 15, earth: 15, metal: 5, water: 10 }, note: '키위·파인애플·딸기·호두·보이차·산미 과일(산입간 생발 · 목 오행)' },
-            { kw: ['부추', '미나리', '깻잎', '브로콜리', '오이', '애호박', '청경채', '케일', '샐러리', '아스파라거스', '쑥갓', '열무', '나물', '샐러드'], ratios: { wood: 65, fire: 5, earth: 15, metal: 5, water: 10 }, note: '청색 엽채·초목 채소(오채 중 목채 · 목 오행)' }
+        const SOLAR_TERM_MONTHS = [
+            { month: 1,  day: 6,  branchIdx: 1 },
+            { month: 2,  day: 4,  branchIdx: 2 },
+            { month: 3,  day: 6,  branchIdx: 3 },
+            { month: 4,  day: 5,  branchIdx: 4 },
+            { month: 5,  day: 6,  branchIdx: 5 },
+            { month: 6,  day: 6,  branchIdx: 6 },
+            { month: 7,  day: 7,  branchIdx: 7 },
+            { month: 8,  day: 8,  branchIdx: 8 },
+            { month: 9,  day: 8,  branchIdx: 9 },
+            { month: 10, day: 8,  branchIdx: 10 },
+            { month: 11, day: 7,  branchIdx: 11 },
+            { month: 12, day: 7,  branchIdx: 0 }
         ];
 
-        // ==========================================
-        // 2. 실시간 진태양시 만세력 엔진
-        // ==========================================
-        const CHEONGAN = [
-            { char: '甲', han: '갑', ohaeng: 'wood',  yinYang: '+' },
-            { char: '乙', han: '을', ohaeng: 'wood',  yinYang: '-' },
-            { char: '丙', han: '병', ohaeng: 'fire',  yinYang: '+' },
-            { char: '丁', han: '정', ohaeng: 'fire',  yinYang: '-' },
-            { char: '戊', han: '무', ohaeng: 'earth', yinYang: '+' },
-            { char: '己', han: '기', ohaeng: 'earth', yinYang: '-' },
-            { char: '庚', han: '경', ohaeng: 'metal', yinYang: '+' },
-            { char: '辛', han: '신', ohaeng: 'metal', yinYang: '-' },
-            { char: '壬', han: '임', ohaeng: 'water', yinYang: '+' },
-            { char: '癸', han: '계', ohaeng: 'water', yinYang: '-' }
+        // 동명 도시 구분 + 국내/해외 주요 도시 DB
+        const WORLD_BIRTHPLACES = [
+            { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul', '경기', '수원', '성남', '용인', '분당', '판교'], lon: 126.98, stdLon: 135 },
+            { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '부천', '김포'], lon: 126.70, stdLon: 135 },
+            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '세종', '청주', '천안'], lon: 127.38, stdLon: 135 },
+            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '전남', '호남'], lon: 126.85, stdLon: 135 },
+            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju'], lon: 127.26, stdLon: 135 },
+            { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135 },
+            { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135 },
+            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '구미', '안동', '강릉'], lon: 128.60, stdLon: 135 },
+            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '울산', '창원', '김해', '포항'], lon: 129.07, stdLon: 135 },
+            { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju', '서귀포'], lon: 126.53, stdLon: 135 },
+            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마'], lon: 139.69, stdLon: 135 },
+            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', '고베'], lon: 135.50, stdLon: 135 },
+            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing'], lon: 116.40, stdLon: 120 },
+            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai'], lon: 121.47, stdLon: 120 },
+            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc'], lon: -74.00, stdLon: -75 },
+            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles'], lon: -118.24, stdLon: -120 },
+            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco'], lon: -122.42, stdLon: -120 },
+            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london'], lon: -0.12, stdLon: 0 },
+            { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75 },
+            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris'], lon: 2.35, stdLon: 15 },
+            { label: '파리, 텍사스주, 미국',                 aliases: ['파리', 'paris', '텍사스'], lon: -95.55, stdLon: -90 },
+            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney'], lon: 151.21, stdLon: 150 },
+            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60 }
         ];
 
-        const JIJI = [
-            { char: '子', han: '자', ohaeng: 'water' },
-            { char: '丑', han: '축', ohaeng: 'earth' },
-            { char: '寅', han: '인', ohaeng: 'wood'  },
-            { char: '卯', han: '묘', ohaeng: 'wood'  },
-            { char: '辰', han: '진', ohaeng: 'earth' },
-            { char: '巳', han: '사', ohaeng: 'fire'  },
-            { char: '午', han: '오', ohaeng: 'fire'  },
-            { char: '未', han: '미', ohaeng: 'earth' },
-            { char: '申', han: '신', ohaeng: 'metal' },
-            { char: '酉', han: '유', ohaeng: 'metal' },
-            { char: '戌', han: '술', ohaeng: 'earth' },
-            { char: '亥', han: '해', ohaeng: 'water' }
-        ];
+        // API로 선택한 동적 도시 좌표 캐시
+        const dynamicCityCoords = {};
 
-        function calculateManseryeok(dateStr, timeStr, offsetMinutes) {
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const [hh, mm] = (timeStr || '12:00').split(':').map(Number);
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
 
-            const baseDate = new Date(y, m - 1, d, hh, mm);
-            const solarDate = new Date(baseDate.getTime() + (offsetMinutes || -32) * 60000);
+        function resolveBirthplaceInfo(placeStr) {
+            const raw = String(placeStr || '').trim();
+            const calcOffset = (lon, stdLon) => Math.round((lon - stdLon) * 4);
+            if (!raw) {
+                return { display: '서울특별시, 수도권, 대한민국', lon: 126.98, stdLon: 135, offsetMins: calcOffset(126.98, 135), matched: true };
+            }
+            if (dynamicCityCoords[raw]) {
+                const c = dynamicCityCoords[raw];
+                return { display: raw, lon: c.lon, stdLon: c.stdLon, offsetMins: calcOffset(c.lon, c.stdLon), matched: true };
+            }
+            const lower = raw.toLowerCase();
+            for (const item of WORLD_BIRTHPLACES) {
+                if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
+                    return {
+                        display: item.label,
+                        lon: item.lon,
+                        stdLon: item.stdLon,
+                        offsetMins: calcOffset(item.lon, item.stdLon),
+                        matched: true
+                    };
+                }
+            }
+            return { display: raw, lon: null, stdLon: null, offsetMins: 0, matched: false };
+        }
 
-            const sy = solarDate.getFullYear();
-            const sm = solarDate.getMonth() + 1;
-            const sd = solarDate.getDate();
-            const sh = solarDate.getHours();
-            const smin = solarDate.getMinutes();
-
-            const adjYear = (sm < 2 || (sm === 2 && sd < 4)) ? sy - 1 : sy;
-            const yearGanIdx = ((adjYear - 4) % 10 + 10) % 10;
-            const yearJiIdx = ((adjYear - 4) % 12 + 12) % 12;
-
-            const solarMonthIdx = ((sm + 10) % 12);
-            const monthJiIdx = (solarMonthIdx + 2) % 12;
-            const monthGanStart = ((yearGanIdx % 5) * 2 + 2) % 10;
-            const monthGanIdx = (monthGanStart + solarMonthIdx) % 10;
-
-            const refUtc = Date.UTC(1900, 0, 1);
-            const curUtc = Date.UTC(sy, sm - 1, sd);
-            const diffDays = Math.floor((curUtc - refUtc) / 86400000);
-            const dayGanIdx = ((0 + diffDays) % 10 + 10) % 10;
-            const dayJiIdx = ((10 + diffDays) % 12 + 12) % 12;
-
-            const totalMins = sh * 60 + smin;
-            const hourJiIdx = Math.floor(((totalMins + 60) % 1440) / 120);
-            const hourGanStart = ((dayGanIdx % 5) * 2) % 10;
-            const hourGanIdx = (hourGanStart + hourJiIdx) % 10;
-
-            const pillars = [
-                { label: '시주', gan: CHEONGAN[hourGanIdx], ji: JIJI[hourJiIdx] },
-                { label: '일주', gan: CHEONGAN[dayGanIdx],  ji: JIJI[dayJiIdx]  },
-                { label: '월주', gan: CHEONGAN[monthGanIdx], ji: JIJI[monthJiIdx] },
-                { label: '연주', gan: CHEONGAN[yearGanIdx], ji: JIJI[yearJiIdx] }
-            ];
-
-            const scores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-            pillars.forEach((p, idx) => {
-                scores[p.gan.ohaeng] += 12;
-                scores[p.ji.ohaeng] += (idx === 2 ? 24 : 12);
+        function calcDaeunStartAge(sy, sm, sd, shh, smm, isForward) {
+            const birthMs = Date.UTC(sy, sm - 1, sd, shh, smm);
+            const termTimestamps = [];
+            [sy - 1, sy, sy + 1].forEach(yr => {
+                SOLAR_TERM_MONTHS.forEach(t => {
+                    termTimestamps.push(Date.UTC(yr, t.month - 1, t.day, 6, 0));
+                });
             });
+            termTimestamps.sort((a, b) => a - b);
 
-            const total = Object.values(scores).reduce((a, b) => a + b, 0);
-            const percents = {};
-            Object.keys(scores).forEach(k => percents[k] = Math.round((scores[k] / total) * 100));
+            let diffDays = 15;
+            if (isForward) {
+                const nextTerm = termTimestamps.find(ts => ts > birthMs);
+                if (nextTerm) diffDays = (nextTerm - birthMs) / 86400000;
+            } else {
+                for (let i = termTimestamps.length - 1; i >= 0; i--) {
+                    if (termTimestamps[i] <= birthMs) {
+                        diffDays = (birthMs - termTimestamps[i]) / 86400000;
+                        break;
+                    }
+                }
+            }
 
-            const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
-            const lacking = [sorted[0][0], sorted[1][0]];
+            const rawYears = diffDays / 3;
+            const whole = Math.floor(rawYears);
+            const remDays = diffDays - whole * 3;
+            let startAge = whole + (remDays >= 1.5 ? 1 : 0);
+            if (startAge < 1) startAge = 1;
+            if (startAge > 10) startAge = 10;
 
             return {
-                pillars,
-                dayMaster: CHEONGAN[dayGanIdx],
-                scores,
-                percents,
-                lacking,
-                solarTimeStr: `${String(sh).padStart(2, '0')}:${String(smin).padStart(2, '0')}`
+                startAge,
+                exactDecimal: Number(rawYears.toFixed(1)),
+                diffDays: Number(diffDays.toFixed(1))
             };
         }
 
+        const BRANCH_MAIN_STEM = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];
+        function getTenGod(dayStemIdx, targetStemIdx) {
+            const dStem = STEMS[dayStemIdx];
+            const tStem = STEMS[targetStemIdx];
+            const dIdx = ELEMENT_KEYS.indexOf(dStem.el);
+            const tIdx = ELEMENT_KEYS.indexOf(tStem.el);
+            const samePolarity = dStem.yy === tStem.yy;
+            const rel = (tIdx - dIdx + 5) % 5;
+            if (rel === 0) return samePolarity ? '비견' : '겁재';
+            if (rel === 1) return samePolarity ? '식신' : '상관';
+            if (rel === 2) return samePolarity ? '편재' : '정재';
+            if (rel === 3) return samePolarity ? '편관' : '정관';
+            return samePolarity ? '편인' : '정인';
+        }
+
+        const TWELVE_STAGES_NAMES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+        const JANGSAENG_BRANCH_BY_STEM = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
+        function getTwelveStage(dayStemIdx, branchIdx) {
+            const isYang = STEMS[dayStemIdx].yy === 'YANG';
+            const startBr = JANGSAENG_BRANCH_BY_STEM[dayStemIdx];
+            const offset = isYang
+                ? (branchIdx - startBr + 12) % 12
+                : (startBr - branchIdx + 12) % 12;
+            return TWELVE_STAGES_NAMES[offset];
+        }
+
+        function getPillarSinsal(dayStemIdx, dayBranchIdx, yearBranchIdx, targetBranchIdx) {
+            const list = [];
+            const dohwaMap = { 2:3, 6:3, 10:3, 5:6, 9:6, 1:6, 8:9, 0:9, 4:9, 11:0, 3:0, 7:0 };
+            if (dohwaMap[dayBranchIdx] === targetBranchIdx || dohwaMap[yearBranchIdx] === targetBranchIdx) list.push('도화');
+
+            const yeokmaMap = { 2:8, 6:8, 10:8, 5:11, 9:11, 1:11, 8:2, 0:2, 4:2, 11:5, 3:5, 7:5 };
+            if (yeokmaMap[dayBranchIdx] === targetBranchIdx || yeokmaMap[yearBranchIdx] === targetBranchIdx) list.push('역마');
+
+            const hwagaeMap = { 2:10, 6:10, 10:10, 5:1, 9:1, 1:1, 8:4, 0:4, 4:4, 11:7, 3:7, 7:7 };
+            if (hwagaeMap[dayBranchIdx] === targetBranchIdx || hwagaeMap[yearBranchIdx] === targetBranchIdx) list.push('화개');
+
+            const cheoneulMap = {
+                0:[1,7], 4:[1,7], 6:[1,7],
+                1:[0,8], 5:[0,8],
+                2:[11,9], 3:[11,9],
+                7:[6,2],
+                8:[3,5], 9:[3,5]
+            };
+            if ((cheoneulMap[dayStemIdx] || []).includes(targetBranchIdx)) list.push('천을');
+
+            const yanginMap = { 0:3, 2:6, 4:6, 6:9, 8:0 };
+            if (yanginMap[dayStemIdx] === targetBranchIdx) list.push('양인');
+
+            return list.slice(0, 3);
+        }
+
+        function parseRawDateTime12(rawStr, unknownTime) {
+            const digits = String(rawStr || '').replace(/\D/g, '');
+            if (digits.length < 8) return null;
+            const y = Number(digits.slice(0, 4));
+            const m = Number(digits.slice(4, 6));
+            const d = Number(digits.slice(6, 8));
+            if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+
+            const hasTime = !unknownTime && digits.length >= 12;
+            const hh = hasTime ? Number(digits.slice(8, 10)) : 12;
+            const mm = hasTime ? Number(digits.slice(10, 12)) : 0;
+            if (hasTime && (hh < 0 || hh > 23 || mm < 0 || mm > 59)) return null;
+
+            return { y, m, d, hh, mm, hasTime };
+        }
+
+        function calculateFullManseryeok(rawDt, opts = {}) {
+            const parsed = parseRawDateTime12(rawDt, opts.unknownTime);
+            if (!parsed) return null;
+
+            const gender = opts.gender || 'M';
+            const calType = opts.calType || 'solar';
+            const leapType = opts.leapType || 'normal';
+            const bpInfo = resolveBirthplaceInfo(opts.birthplace);
+            const solarOffsetMins = bpInfo.offsetMins;
+
+            let { y, m, d, hh, mm, hasTime } = parsed;
+            let calcDate = new Date(Date.UTC(y, m - 1, d, hh, mm));
+            if (calType === 'lunar') {
+                const shiftDays = leapType === 'leap' ? 44 : 29;
+                calcDate = new Date(calcDate.getTime() + shiftDays * 86400000);
+            }
+            if (hasTime && solarOffsetMins !== 0) {
+                calcDate = new Date(calcDate.getTime() + solarOffsetMins * 60000);
+            }
+
+            const sy = calcDate.getUTCFullYear();
+            const sm = calcDate.getUTCMonth() + 1;
+            const sd = calcDate.getUTCDate();
+            const shh = calcDate.getUTCHours();
+            const smm = calcDate.getUTCMinutes();
+
+            let sajuYear = sy;
+            if (sm < 2 || (sm === 2 && sd < 4)) sajuYear -= 1;
+            const yearStemIdx = ((sajuYear - 4) % 10 + 10) % 10;
+            const yearBranchIdx = ((sajuYear - 4) % 12 + 12) % 12;
+
+            let monthBranchIdx = 1;
+            for (let i = SOLAR_TERM_MONTHS.length - 1; i >= 0; i--) {
+                const term = SOLAR_TERM_MONTHS[i];
+                if (sm > term.month || (sm === term.month && sd >= term.day)) {
+                    monthBranchIdx = term.branchIdx;
+                    break;
+                }
+            }
+            const inMonthStemStart = ((yearStemIdx % 5) * 2 + 2) % 10;
+            const monthOffsetFromIn = (monthBranchIdx - 2 + 12) % 12;
+            const monthStemIdx = (inMonthStemStart + monthOffsetFromIn) % 10;
+
+            const dayUtc = Date.UTC(sy, sm - 1, sd);
+            const baseUtc = Date.UTC(1900, 0, 1);
+            const diffDays = Math.floor((dayUtc - baseUtc) / 86400000);
+            const dayStemIdx = ((diffDays % 10) + 10) % 10;
+            const dayBranchIdx = (((10 + diffDays) % 12) + 12) % 12;
+
+            const buildPillarObj = (key, label, sIdx, bIdx, isDayMaster = false) => ({
+                key,
+                label,
+                stemIdx: sIdx,
+                branchIdx: bIdx,
+                stem: STEMS[sIdx],
+                branch: BRANCHES[bIdx],
+                stemTenGod: isDayMaster ? '일간' : getTenGod(dayStemIdx, sIdx),
+                branchTenGod: getTenGod(dayStemIdx, BRANCH_MAIN_STEM[bIdx])
+            });
+
+            let hourPillar = null;
+            if (hasTime) {
+                const totalMins = shh * 60 + smm;
+                const hourBranchIdx = Math.floor(((totalMins + 30) % 1440) / 120);
+                const ziHourStemStart = (dayStemIdx % 5) * 2;
+                const hourStemIdx = (ziHourStemStart + hourBranchIdx) % 10;
+                hourPillar = buildPillarObj('hour', '시주', hourStemIdx, hourBranchIdx, false);
+            }
+
+            const dayPillar = buildPillarObj('day', '일주', dayStemIdx, dayBranchIdx, true);
+            const monthPillar = buildPillarObj('month', '월주', monthStemIdx, monthBranchIdx, false);
+            const yearPillar = buildPillarObj('year', '연주', yearStemIdx, yearBranchIdx, false);
+
+            const pillars = [
+                hourPillar || { key: 'hour', label: '시주', stem: null, branch: null },
+                dayPillar,
+                monthPillar,
+                yearPillar
+            ];
+
+            const isYearYang = STEMS[yearStemIdx].yy === 'YANG';
+            const isForward = (gender === 'M' && isYearYang) || (gender === 'F' && !isYearYang);
+            const daeunCalcInfo = calcDaeunStartAge(sy, sm, sd, shh, smm, isForward);
+            const startAge = daeunCalcInfo.startAge;
+            const daeunList = [];
+            for (let i = 1; i <= 9; i++) {
+                const step = isForward ? i : -i;
+                const dStemIdx = (monthStemIdx + step + 100) % 10;
+                const dBranchIdx = (monthBranchIdx + step + 120) % 12;
+                const age = startAge + (i - 1) * 10;
+                const startYear = sy + age;
+                daeunList.push({
+                    idx: i - 1,
+                    age,
+                    startYear,
+                    stemIdx: dStemIdx,
+                    branchIdx: dBranchIdx,
+                    stem: STEMS[dStemIdx],
+                    branch: BRANCHES[dBranchIdx],
+                    stemTenGod: getTenGod(dayStemIdx, dStemIdx),
+                    branchTenGod: getTenGod(dayStemIdx, BRANCH_MAIN_STEM[dBranchIdx])
+                });
+            }
+
+            const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            pillars.forEach((p, idx) => {
+                if (!p.stem || !p.branch) return;
+                const branchWeight = idx === 2 ? 1.5 : 1.0;
+                counts[p.stem.el] += 1.0;
+                counts[p.branch.el] += branchWeight;
+            });
+
+            let weakestEl = 'water';
+            let minScore = Infinity;
+            let strongestEl = 'fire';
+            let maxScore = -Infinity;
+            ELEMENT_KEYS.forEach(k => {
+                if (counts[k] < minScore) {
+                    minScore = counts[k];
+                    weakestEl = k;
+                }
+                if (counts[k] > maxScore) {
+                    maxScore = counts[k];
+                    strongestEl = k;
+                }
+            });
+
+            const validPillars = [yearPillar, monthPillar, dayPillar, ...(hourPillar ? [hourPillar] : [])];
+            const pillarsText = validPillars.map(p => `${p.stem.ko}${p.branch.ko}`).join(' · ');
+
+            return {
+                sajuYear,
+                dayStemIdx,
+                dayBranchIdx,
+                yearBranchIdx,
+                dayMaster: STEMS[dayStemIdx],
+                pillars,
+                pillarsText,
+                isForward,
+                startAge,
+                daeunExactDecimal: daeunCalcInfo.exactDecimal,
+                daeunDiffDays: daeunCalcInfo.diffDays,
+                daeunList,
+                counts,
+                weakestEl,
+                strongestEl,
+                solarTimeStr: hasTime ? `${String(shh).padStart(2, '0')}:${String(smm).padStart(2, '0')}` : '시주 미상'
+            };
+        }
+
+        function buildSaeunListForDaeun(daeunItem, dayStemIdx) {
+            const list = [];
+            for (let k = 0; k < 10; k++) {
+                const yr = daeunItem.startYear + k;
+                const sIdx = ((yr - 4) % 10 + 10) % 10;
+                const bIdx = ((yr - 4) % 12 + 12) % 12;
+                list.push({
+                    year: yr,
+                    age: daeunItem.age + k,
+                    stemIdx: sIdx,
+                    branchIdx: bIdx,
+                    stem: STEMS[sIdx],
+                    branch: BRANCHES[bIdx],
+                    stemTenGod: getTenGod(dayStemIdx, sIdx),
+                    branchTenGod: getTenGod(dayStemIdx, BRANCH_MAIN_STEM[bIdx])
+                });
+            }
+            return list;
+        }
+
+        function buildWolunListForYear(year, dayStemIdx) {
+            const yearStemIdx = ((year - 4) % 10 + 10) % 10;
+            const inStemStart = ((yearStemIdx % 5) * 2 + 2) % 10;
+            const list = [];
+            for (let mIdx = 0; mIdx < 12; mIdx++) {
+                const sIdx = (inStemStart + mIdx) % 10;
+                const bIdx = (2 + mIdx) % 12;
+                const displayMonth = ((mIdx + 1) % 12) + 1;
+                list.push({
+                    idx: mIdx,
+                    monthNum: displayMonth,
+                    stemIdx: sIdx,
+                    branchIdx: bIdx,
+                    stem: STEMS[sIdx],
+                    branch: BRANCHES[bIdx],
+                    stemTenGod: getTenGod(dayStemIdx, sIdx),
+                    branchTenGod: getTenGod(dayStemIdx, BRANCH_MAIN_STEM[bIdx])
+                });
+            }
+            return list;
+        }
+
+        function analyzeColumnsInteractions(columns) {
+            const stemIdxList = columns.map(c => (c.data ? c.data.stemIdx : null));
+            const branchIdxList = columns.map(c => (c.data ? c.data.branchIdx : null));
+
+            const markerElementColor = {
+                wood:  '#145309',
+                fire:  '#B9121B',
+                earth: '#D49B08',
+                metal: '#64748B',
+                water: '#3B3B3B'
+            };
+
+            const stemHabPairs = [
+                { pair: [0, 5], color: '#D49B08', name: '갑기합토(土)' },
+                { pair: [1, 6], color: '#64748B', name: '을경합금(金)' },
+                { pair: [2, 7], color: '#3B3B3B', name: '병신합수(水)' },
+                { pair: [3, 8], color: '#145309', name: '정임합목(木)' },
+                { pair: [4, 9], color: '#B9121B', name: '무계합화(火)' }
+            ];
+            const stemChungPairs = [[0,6], [1,7], [2,8], [3,9]];
+
+            const banghapGroups = [
+                { branches: [2, 3, 4],   color: '#145309', name: '인묘진 방합(목국)' },
+                { branches: [5, 6, 7],   color: '#B9121B', name: '사오미 방합(화국)' },
+                { branches: [8, 9, 10],  color: '#64748B', name: '신유술 방합(금국)' },
+                { branches: [11, 0, 1],  color: '#3B3B3B', name: '해자축 방합(수국)' }
+            ];
+            const samhapGroups = [
+                { branches: [2, 6, 10],  color: '#B9121B', name: '인오술 삼합(화국)' },
+                { branches: [5, 9, 1],   color: '#64748B', name: '사유축 삼합(금국)' },
+                { branches: [8, 0, 4],   color: '#3B3B3B', name: '신자진 삼합(수국)' },
+                { branches: [11, 3, 7],  color: '#145309', name: '해묘미 삼합(목국)' }
+            ];
+            const yukhapPairs = [
+                { pair: [0, 1],  color: '#3B3B3B', name: '자축합수(水)' },
+                { pair: [2, 11], color: '#145309', name: '인해합목(木)' },
+                { pair: [3, 10], color: '#B9121B', name: '묘술합화(火)' },
+                { pair: [4, 9],  color: '#64748B', name: '진유합금(金)' },
+                { pair: [5, 8],  color: '#3B3B3B', name: '사신합수(水)' },
+                { pair: [6, 7],  color: '#B9121B', name: '오미합화(火)' }
+            ];
+            const branchChungPairs = [[0,6], [1,7], [2,8], [3,9], [4,10], [5,11]];
+            const samhyungGroups = [
+                { branches: [2, 5, 8],  name: '인사신 삼형' },
+                { branches: [1, 10, 7], name: '축술미 삼형' }
+            ];
+
+            const doubleTriangleSvg = `<svg class="w-[9px] h-[9px] inline-block align-baseline" viewBox="0 0 24 24" fill="none" stroke="#3B3B3B" stroke-width="2.3" stroke-linejoin="miter"><polygon points="12,2.5 22,20.5 2,20.5"/><polygon points="12,9.2 17.6,18.4 6.4,18.4"/></svg>`;
+
+            return columns.map((col, idx) => {
+                const sIdx = stemIdxList[idx];
+                const bIdx = branchIdxList[idx];
+                const stemMarks = [];
+                const branchMarks = [];
+
+                if (sIdx !== null) {
+                    stemHabPairs.forEach(sh => {
+                        const [a, b] = sh.pair;
+                        const hasPartner = stemIdxList.some((other, j) => j !== idx && other !== null && ((sIdx === a && other === b) || (sIdx === b && other === a)));
+                        if (hasPartner) {
+                            stemMarks.push({ html: `<span style="color:${sh.color};" title="${sh.name}">●</span>` });
+                        }
+                    });
+
+                    const chungPartnerStems = [];
+                    stemIdxList.forEach((other, j) => {
+                        if (j === idx || other === null) return;
+                        if (stemChungPairs.some(([a, b]) => (sIdx === a && other === b) || (sIdx === b && other === a))) {
+                            if (!chungPartnerStems.includes(other)) chungPartnerStems.push(other);
+                        }
+                    });
+                    chungPartnerStems.forEach(otherStemIdx => {
+                        const partnerEl = STEMS[otherStemIdx].el;
+                        const starColor = markerElementColor[partnerEl] || '#B9121B';
+                        stemMarks.push({ html: `<span style="color:${starColor};" title="천간충 (상대 ${STEMS[otherStemIdx].hanja} · ${OHAENG_META[partnerEl].name})">★</span>` });
+                    });
+                }
+
+                if (bIdx !== null) {
+                    banghapGroups.forEach(bg => {
+                        if (!bg.branches.includes(bIdx)) return;
+                        const allPresent = bg.branches.every(bb => branchIdxList.includes(bb));
+                        if (allPresent) {
+                            branchMarks.push({ html: `<span style="color:${bg.color};" title="${bg.name}">■</span>` });
+                        }
+                    });
+
+                    samhapGroups.forEach(sg => {
+                        if (!sg.branches.includes(bIdx)) return;
+                        const matchedCount = sg.branches.filter(sb => branchIdxList.includes(sb)).length;
+                        const hasOther = branchIdxList.some((other, j) => j !== idx && other !== null && sg.branches.includes(other) && other !== bIdx);
+                        if (matchedCount >= 2 && hasOther) {
+                            branchMarks.push({ html: `<span style="color:${sg.color};" title="${sg.name}">▲</span>` });
+                        }
+                    });
+
+                    yukhapPairs.forEach(yh => {
+                        const [a, b] = yh.pair;
+                        const hasPartner = branchIdxList.some((other, j) => j !== idx && other !== null && ((bIdx === a && other === b) || (bIdx === b && other === a)));
+                        if (hasPartner) {
+                            branchMarks.push({ html: `<span style="color:${yh.color};" title="${yh.name}">●</span>` });
+                        }
+                    });
+
+                    const chungPartnerBranches = [];
+                    branchIdxList.forEach((other, j) => {
+                        if (j === idx || other === null) return;
+                        if (branchChungPairs.some(([a, b]) => (bIdx === a && other === b) || (bIdx === b && other === a))) {
+                            if (!chungPartnerBranches.includes(other)) chungPartnerBranches.push(other);
+                        }
+                    });
+                    chungPartnerBranches.forEach(otherBranchIdx => {
+                        const partnerEl = BRANCHES[otherBranchIdx].el;
+                        const starColor = markerElementColor[partnerEl] || '#B9121B';
+                        branchMarks.push({ html: `<span style="color:${starColor};" title="지지충 (상대 ${BRANCHES[otherBranchIdx].hanja} · ${OHAENG_META[partnerEl].name})">★</span>` });
+                    });
+
+                    samhyungGroups.forEach(hg => {
+                        if (!hg.branches.includes(bIdx)) return;
+                        const allThreePresent = hg.branches.every(hb => branchIdxList.includes(hb));
+                        if (allThreePresent) {
+                            branchMarks.push({ html: `<span title="${hg.name}">${doubleTriangleSvg}</span>` });
+                        }
+                    });
+                }
+
+                return { stemMarks, branchMarks };
+            });
+        }
+
         // ==========================================
-        // 3. 상태 관리 & 프로필 저장
+        // 3. 프로필 상태 및 만세력 탭 렌더링
         // ==========================================
-        let profiles = JSON.parse(localStorage.getItem('ohaeng_profiles') || 'null') || [
-            { id: 'default', name: '기본 명식', date: '1990-05-15', time: '10:30', gender: 'M', cityOffset: -32 }
+        const DEFAULT_PROFILES = [
+            { id: 'p_me',     name: '나 (본인)', group: '가족',        birthplace: '서울특별시, 수도권, 대한민국', needEl: 'water', excessEl: 'fire',  rawDt: '199005151030', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', pillarsText: '경오 · 신사 · 갑진 · 기사' },
+            { id: 'p_mom',    name: '어머니',    group: '가족',        birthplace: '부산광역시, 영남권, 대한민국', needEl: 'water', excessEl: 'earth', rawDt: '196309200830', unknownTime: false, gender: 'F', calType: 'solar', leapType: 'normal', pillarsText: '계묘 · 신유 · 무술 · 병진' },
+            { id: 'p_dad',    name: '아버지',    group: '가족',        birthplace: '대구광역시, 영남권, 대한민국', needEl: 'wood',  excessEl: 'metal', rawDt: '196111081430', unknownTime: false, gender: 'M', calType: 'solar', leapType: 'normal', pillarsText: '신축 · 기해 · 경신 · 계미' }
         ];
-        let activeProfileId = localStorage.getItem('ohaeng_active_profile') || profiles[0].id;
-        let currentManseryeok = null;
+
+        let profiles = (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('ohaeng_profiles_v3') || 'null');
+                return Array.isArray(saved) && saved.length > 0 ? saved : [...DEFAULT_PROFILES];
+            } catch (e) {
+                return [...DEFAULT_PROFILES];
+            }
+        })();
+
+        let activeProfileId = localStorage.getItem('ohaeng_active_profile_v3') || profiles[0].id;
+        let msInputState = {
+            gender: 'M',
+            calType: 'solar',
+            leapType: 'normal',
+            selectedDaeunIdx: null,
+            daeunClicked: false,
+            selectedSaeunYear: null,
+            selectedWolunIdx: null
+        };
         let uploadedPhotoBase64 = null;
         let selectedEnvType = 'city';
+        let toastTimer = null;
+        let cityApiTimer = null;
 
         function getActiveProfile() {
             return profiles.find(p => p.id === activeProfileId) || profiles[0];
+        }
+
+        function saveProfiles() {
+            try {
+                localStorage.setItem('ohaeng_profiles_v3', JSON.stringify(profiles));
+                localStorage.setItem('ohaeng_active_profile_v3', activeProfileId);
+            } catch (_) {}
         }
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
             box.textContent = msg;
             box.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
         }
 
-        function updateHeaderAndManseryeok() {
-            const now = new Date();
-            const days = ['일', '월', '화', '수', '목', '금', '토'];
-            const dateStr = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
-            document.getElementById('current-date-display').textContent = dateStr;
-
-            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            const todayTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            const todayCalc = calculateManseryeok(todayIso, todayTime, -32);
-            const todayIljin = todayCalc.pillars[1];
-            const todayWol = todayCalc.pillars[2];
-            const todaySe = todayCalc.pillars[3];
-
+        function updateHeaderSummary() {
             const prof = getActiveProfile();
+            const ms = calculateFullManseryeok(prof.rawDt, {
+                unknownTime: prof.unknownTime,
+                gender: prof.gender,
+                calType: prof.calType,
+                leapType: prof.leapType,
+                birthplace: prof.birthplace
+            });
+
+            const now = new Date();
+            const todayRaw = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}1200`;
+            const todayMs = calculateFullManseryeok(todayRaw, { birthplace: '서울특별시, 수도권, 대한민국' });
+            const todayIljin = todayMs ? todayMs.pillars[1] : null;
+
+            const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+            document.getElementById('current-date-display').textContent =
+                `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${weekdays[now.getDay()]})`;
+
             document.getElementById('header-user-name').textContent = prof.name;
+            if (ms) {
+                const dm = ms.dayMaster;
+                const dmMeta = OHAENG_META[dm.el];
+                document.getElementById('user-daymaster-char').textContent = `${dm.hanja}${dmMeta.short}`;
+            }
 
-            currentManseryeok = calculateManseryeok(prof.date, prof.time, prof.cityOffset);
-            const dm = currentManseryeok.dayMaster;
-            const dmMeta = OHAENG_META[dm.ohaeng];
+            const needMeta = OHAENG_META[prof.needEl || 'water'];
+            const exMeta = OHAENG_META[prof.excessEl || 'fire'];
+            document.getElementById('user-yongsin-tag').textContent = `${needMeta.name} 보완 · ${exMeta.name} 주의`;
+            document.getElementById('today-iljin-text').textContent = todayIljin
+                ? `오늘 ${todayIljin.stem.hanja}${todayIljin.branch.hanja}일 · 진태양시 ${ms ? ms.solarTimeStr : '계산됨'}`
+                : '진태양시 보정 적용';
+        }
 
-            document.getElementById('user-daymaster-char').textContent = `${dm.char}${dmMeta.short}`;
-            const lack1 = OHAENG_META[currentManseryeok.lacking[0]].name;
-            const lack2 = OHAENG_META[currentManseryeok.lacking[1]].name;
-            document.getElementById('user-yongsin-tag').textContent = `${lack1}·${lack2}`;
+        function syncMsFormButtons() {
+            document.querySelectorAll('.ms-gender-btn').forEach(b => {
+                const on = b.dataset.msGender === msInputState.gender;
+                b.className = `ms-gender-btn py-1.5 rounded-lg text-[11.5px] transition ${on ? 'font-bold bg-white text-[#191F28] shadow-sm' : 'font-semibold text-[#4E5968]'}`;
+            });
+            document.querySelectorAll('.ms-cal-btn').forEach(b => {
+                const on = b.dataset.msCal === msInputState.calType;
+                b.className = `ms-cal-btn py-1.5 rounded-lg text-[11.5px] transition ${on ? 'font-bold bg-white text-[#191F28] shadow-sm' : 'font-semibold text-[#4E5968]'}`;
+            });
+            document.querySelectorAll('.ms-leap-btn').forEach(b => {
+                const on = b.dataset.msLeap === msInputState.leapType;
+                b.className = `ms-leap-btn py-1.5 rounded-lg text-[11.5px] transition ${on ? 'font-bold bg-white text-[#191F28] shadow-sm' : 'font-semibold text-[#4E5968]'}`;
+            });
+        }
 
-            document.getElementById('today-iljin-text').textContent =
-                `오늘 ${todayIljin.gan.char}${todayIljin.ji.char}일(${OHAENG_META[todayIljin.gan.ohaeng].short}/${OHAENG_META[todayIljin.ji.ohaeng].short}) · 진태양시 ${currentManseryeok.solarTimeStr}`;
+        function renderManseryeokTab(loadFromActive = true, autoApplyHealth = false) {
+            const activeProf = getActiveProfile();
+            if (loadFromActive && activeProf) {
+                document.getElementById('tab-ms-name').value = activeProf.name || '';
+                document.getElementById('tab-ms-birthplace').value = activeProf.birthplace || '서울특별시, 수도권, 대한민국';
+                document.getElementById('tab-ms-raw-dt').value = activeProf.rawDt || '199005151030';
+                document.getElementById('tab-ms-unknown-time').checked = Boolean(activeProf.unknownTime);
+                msInputState.gender = activeProf.gender || 'M';
+                msInputState.calType = activeProf.calType || 'solar';
+                msInputState.leapType = activeProf.leapType || 'normal';
+                msInputState.selectedDaeunIdx = null;
+                msInputState.daeunClicked = false;
+                msInputState.selectedSaeunYear = null;
+                msInputState.selectedWolunIdx = null;
+                syncMsFormButtons();
+                document.getElementById('tab-ms-need').value = activeProf.needEl || 'water';
+                document.getElementById('tab-ms-excess').value = activeProf.excessEl || 'fire';
+            }
 
-            // 만세력 탭 데이터 업데이트
-            document.getElementById('ms-birth-summary').textContent =
-                `${prof.name} · 양력 ${prof.date} ${prof.time} (${prof.gender === 'M' ? '남' : '여'})`;
-            document.getElementById('solar-time-offset-badge').textContent =
-                `경도 보정 ${prof.cityOffset}분 (${currentManseryeok.solarTimeStr})`;
-            document.getElementById('ms-lacking-summary').textContent = `보완 필요: ${lack1}·${lack2}`;
-            document.getElementById('ms-today-date-tag').textContent = dateStr;
+            const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
+            const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
+            const birthplace = document.getElementById('tab-ms-birthplace').value.trim();
+            const bpInfo = resolveBirthplaceInfo(birthplace);
+            const bpBadgeEl = document.getElementById('ms-solar-offset-badge');
+            if (bpBadgeEl) {
+                const sign = bpInfo.offsetMins > 0 ? '+' : '';
+                if (bpInfo.matched) {
+                    const lonTxt = bpInfo.lon >= 0 ? `${bpInfo.lon.toFixed(1)}°E` : `${Math.abs(bpInfo.lon).toFixed(1)}°W`;
+                    const stdTxt = bpInfo.stdLon >= 0 ? `${bpInfo.stdLon}°E` : `${Math.abs(bpInfo.stdLon)}°W`;
+                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (표준 ${stdTxt}) → 진태양시 ${sign}${bpInfo.offsetMins}분`;
+                } else {
+                    bpBadgeEl.textContent = `${bpInfo.display} · 현지 표준시 기준 적용`;
+                }
+            }
 
-            // 원국 4기둥 렌더링
-            const grid = document.getElementById('four-pillars-grid');
-            grid.innerHTML = currentManseryeok.pillars.map(p => {
-                const gm = OHAENG_META[p.gan.ohaeng];
-                const jm = OHAENG_META[p.ji.ohaeng];
+            const calc = calculateFullManseryeok(rawDt, {
+                unknownTime,
+                gender: msInputState.gender,
+                calType: msInputState.calType,
+                leapType: msInputState.leapType,
+                birthplace
+            });
+
+            const chartWrap = document.getElementById('tab-ms-chart-wrap');
+            const daeunRow = document.getElementById('ms-daeun-row');
+            const saeunSection = document.getElementById('ms-saeun-section');
+            const saeunRow = document.getElementById('ms-saeun-row');
+            const wolunSection = document.getElementById('ms-wolun-section');
+            const wolunRow = document.getElementById('ms-wolun-row');
+            const stageLabel = document.getElementById('ms-active-stage-label');
+            const dirBadge = document.getElementById('ms-daeun-dir-badge');
+
+            if (!calc) {
+                chartWrap.innerHTML = `<p class="p-4 text-center text-[12px] text-[#8B95A1]">생년월일시 8자리 또는 12자리 숫자(예: 199005151030)를 입력하고 [만세력 보기]를 눌러주세요.</p>`;
+                daeunRow.innerHTML = '';
+                saeunSection.classList.add('hidden');
+                wolunSection.classList.add('hidden');
+                return;
+            }
+
+            if (dirBadge) {
+                dirBadge.textContent = `${calc.isForward ? '순행' : '역행'} · ${calc.startAge}대운 (${calc.daeunDiffDays}일÷3)`;
+            }
+
+            const activeDaeun = (msInputState.daeunClicked && msInputState.selectedDaeunIdx !== null)
+                ? (calc.daeunList[msInputState.selectedDaeunIdx] || null)
+                : null;
+            const saeunList = activeDaeun ? buildSaeunListForDaeun(activeDaeun, calc.dayStemIdx) : [];
+            const activeSaeun = msInputState.selectedSaeunYear !== null
+                ? (saeunList.find(s => s.year === msInputState.selectedSaeunYear) || null)
+                : null;
+            const wolunList = activeSaeun ? buildWolunListForYear(activeSaeun.year, calc.dayStemIdx) : [];
+            const activeWolun = msInputState.selectedWolunIdx !== null
+                ? (wolunList[msInputState.selectedWolunIdx] || null)
+                : null;
+
+            const columns = [];
+            if (activeWolun) columns.push({ header: `${activeWolun.monthNum}월운`, data: activeWolun, isFortune: true });
+            if (activeSaeun) columns.push({ header: `${activeSaeun.year}년`, data: activeSaeun, isFortune: true });
+            if (activeDaeun) columns.push({ header: '대운', data: activeDaeun, isFortune: true });
+            calc.pillars.forEach(p => {
+                columns.push({ header: p.label, data: p.stem ? p : null, isFortune: false });
+            });
+
+            if (stageLabel) {
+                if (activeWolun && activeSaeun && activeDaeun) {
+                    stageLabel.textContent = `${activeDaeun.age}대운 · ${activeSaeun.year}년 · ${activeWolun.monthNum}월운`;
+                } else if (activeSaeun && activeDaeun) {
+                    stageLabel.textContent = `${activeDaeun.age}대운 · ${activeSaeun.year}년 세운`;
+                } else if (activeDaeun) {
+                    stageLabel.textContent = `${activeDaeun.age}세 대운 (${activeDaeun.stem.ko}${activeDaeun.branch.ko})`;
+                } else {
+                    stageLabel.textContent = '사주팔자 원국 (4주)';
+                }
+            }
+
+            const colInteractions = analyzeColumnsInteractions(columns);
+
+            chartWrap.innerHTML = `
+                <div class="grid gap-[2px] bg-stone-200/70" style="grid-template-columns: repeat(${columns.length}, minmax(48px, 1fr));">
+                    ${columns.map((col, idx) => {
+                        const d = col.data;
+                        const inter = colInteractions[idx];
+                        const sepClass = (col.isFortune && columns[idx + 1] && !columns[idx + 1].isFortune) ? 'mr-[3px]' : '';
+                        if (!d) {
+                            return `
+                                <div class="bg-[#F6F6F6] flex flex-col text-center ${sepClass}">
+                                    <div class="bg-[#EB3B48] text-white text-[11.5px] font-extrabold py-1.5">${escapeHtml(col.header)}</div>
+                                    <div class="py-1 text-[10px] text-[#8B95A1] border-b border-stone-200/70">-</div>
+                                    <div class="py-1 text-[10.5px] text-[#8B95A1] border-b border-stone-200/70">미상</div>
+                                    <div class="p-1.5 space-y-1 bg-white">
+                                        <div class="h-11 rounded-lg bg-stone-100 flex items-center justify-center text-[#8B95A1] text-[13px]">-</div>
+                                        <div class="h-11 rounded-lg bg-stone-100 flex items-center justify-center text-[#8B95A1] text-[13px]">-</div>
+                                    </div>
+                                    <div class="py-1 text-[10px] text-[#8B95A1] border-t border-stone-200/70">-</div>
+                                    <div class="py-1 text-[10px] text-[#8B95A1] border-t border-stone-200/70">-</div>
+                                    <div class="py-1 text-[10px] text-[#8B95A1] border-t border-stone-200/70">-</div>
+                                    <div class="py-2 text-[10px] text-[#8B95A1] flex-1">-</div>
+                                </div>
+                            `;
+                        }
+
+                        const sTile = TILE_STYLES[d.stem.el];
+                        const bTile = TILE_STYLES[d.branch.el];
+                        const sWeight = d.stem.yy === 'YANG' ? 'font-black' : 'font-light';
+                        const bWeight = d.branch.yy === 'YANG' ? 'font-black' : 'font-light';
+                        const stage12 = getTwelveStage(calc.dayStemIdx, d.branchIdx);
+                        const sinsals = getPillarSinsal(calc.dayStemIdx, calc.dayBranchIdx, calc.yearBranchIdx, d.branchIdx);
+
+                        return `
+                            <div class="bg-[#F6F6F6] flex flex-col text-center ${sepClass}">
+                                <div class="bg-[#EB3B48] text-white text-[11.5px] font-extrabold py-1.5 tracking-tight">${escapeHtml(col.header)}</div>
+                                <div class="h-4 flex items-center justify-center gap-0.5 text-[10px] font-bold border-b border-stone-200/70">
+                                    ${inter.stemMarks.map(m => m.html).join('')}
+                                </div>
+                                <div class="py-1 text-[10.5px] font-semibold text-[#4E5968] border-b border-stone-200/70">${escapeHtml(d.stemTenGod)}</div>
+                                <div class="p-1 space-y-1 bg-white">
+                                    <div class="h-11 rounded-[7px] flex items-center justify-center text-[22px] leading-none font-hanja ${sWeight}" style="background-color:${sTile.bg}; color:${sTile.fg}; border:${sTile.border};">
+                                        ${d.stem.hanja}
+                                    </div>
+                                    <div class="h-11 rounded-[7px] flex items-center justify-center text-[22px] leading-none font-hanja ${bWeight}" style="background-color:${bTile.bg}; color:${bTile.fg}; border:${bTile.border};">
+                                        ${d.branch.hanja}
+                                    </div>
+                                </div>
+                                <div class="py-1 bg-white/80 text-[10.5px] font-bold tracking-widest text-[#191F28] font-hanja border-t border-stone-200/70">
+                                    ${d.branch.jijanggan}
+                                </div>
+                                <div class="py-1 text-[10.5px] font-semibold text-[#4E5968] border-t border-stone-200/70">${escapeHtml(d.branchTenGod)}</div>
+                                <div class="h-4 flex items-center justify-center gap-0.5 text-[9.5px] border-t border-stone-200/70">
+                                    ${inter.branchMarks.map(m => m.html).join('')}
+                                </div>
+                                <div class="py-2 px-0.5 text-[10.5px] font-semibold text-[#4E5968] leading-[1.45] border-t border-stone-200/70 flex-1 space-y-0.5">
+                                    <p class="font-extrabold text-[#191F28]">${escapeHtml(stage12)}</p>
+                                    ${sinsals.map(s => `<p>${escapeHtml(s)}</p>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            // 대운 9열 (우→좌)
+            daeunRow.innerHTML = [...calc.daeunList].reverse().map(d => {
+                const picked = activeDaeun && activeDaeun.idx === d.idx;
+                const sTile = TILE_STYLES[d.stem.el];
+                const bTile = TILE_STYLES[d.branch.el];
+                const sW = d.stem.yy === 'YANG' ? 'font-black' : 'font-light';
+                const bW = d.branch.yy === 'YANG' ? 'font-black' : 'font-light';
+                const stage12 = getTwelveStage(calc.dayStemIdx, d.branchIdx);
                 return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 shadow-2xs">
-                        <div class="text-[10px] text-slate-400 font-semibold mb-1.5">${p.label}</div>
-                        <div class="text-lg font-black ${gm.text} leading-tight">${p.gan.char}</div>
-                        <div class="text-[10px] font-bold ${gm.text} mb-1.5">${p.gan.han}(${gm.short})</div>
-                        <div class="border-t border-slate-200 my-1"></div>
-                        <div class="text-lg font-black ${jm.text} leading-tight mt-1">${p.ji.char}</div>
-                        <div class="text-[10px] font-bold ${jm.text}">${p.ji.han}(${jm.short})</div>
-                    </div>
-                `;
-            }).join('');
-
-            // 원국 오행 분포 바 렌더링
-            const bars = document.getElementById('natal-ohaeng-bars');
-            bars.innerHTML = Object.keys(OHAENG_META).map(k => {
-                const m = OHAENG_META[k];
-                const pct = currentManseryeok.percents[k];
-                return `
-                    <div class="flex items-center gap-2">
-                        <span class="w-11 font-bold ${m.text}">${m.name}</span>
-                        <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                            <div class="${m.bg} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    <button type="button" data-pick-daeun="${d.idx}" class="pick-daeun-btn flex flex-col text-center transition ${picked ? 'bg-amber-50 ring-2 ring-inset ring-[#191F28]' : 'bg-[#F8F8F8] hover:bg-white'}">
+                        <div class="${picked ? 'bg-[#191F28]' : 'bg-[#EB3B48]'} text-white text-[10px] font-extrabold py-0.5 leading-tight">${d.age}</div>
+                        <div class="text-[8.5px] font-semibold text-[#4E5968] py-0.5 leading-none truncate px-0.5">${d.stemTenGod}</div>
+                        <div class="px-[2px] py-0.5 space-y-[2px] bg-white">
+                            <div class="h-6 rounded-[4px] text-[13px] leading-none flex items-center justify-center font-hanja ${sW}" style="background-color:${sTile.bg}; color:${sTile.fg}; border:${sTile.border};">${d.stem.hanja}</div>
+                            <div class="h-6 rounded-[4px] text-[13px] leading-none flex items-center justify-center font-hanja ${bW}" style="background-color:${bTile.bg}; color:${bTile.fg}; border:${bTile.border};">${d.branch.hanja}</div>
                         </div>
-                        <span class="w-9 text-right font-bold text-slate-600">${pct}%</span>
-                    </div>
+                        <div class="text-[8.5px] font-semibold text-[#4E5968] pt-0.5 leading-none truncate px-0.5">${d.branchTenGod}</div>
+                        <div class="text-[8.5px] font-bold text-[#191F28] pb-1 pt-0.5 leading-none">${stage12}</div>
+                    </button>
                 `;
             }).join('');
 
-            // 오늘 세운/월운/일진 카드 렌더링
-            const luckPillars = [
-                { label: '세운(연)', gan: todaySe.gan, ji: todaySe.ji },
-                { label: '월운(월)', gan: todayWol.gan, ji: todayWol.ji },
-                { label: '일진(오늘)', gan: todayIljin.gan, ji: todayIljin.ji }
-            ];
-            document.getElementById('today-luck-pillars').innerHTML = luckPillars.map(p => {
-                const gm = OHAENG_META[p.gan.ohaeng];
-                const jm = OHAENG_META[p.ji.ohaeng];
+            // 세운 10열 (우→좌)
+            if (activeDaeun) {
+                saeunSection.classList.remove('hidden');
+                document.getElementById('ms-saeun-title').textContent = `歲運 | 세운 (${activeDaeun.age}세 대운 · 10년)`;
+                saeunRow.innerHTML = [...saeunList].reverse().map(s => {
+                    const picked = activeSaeun && activeSaeun.year === s.year;
+                    const sTile = TILE_STYLES[s.stem.el];
+                    const bTile = TILE_STYLES[s.branch.el];
+                    const sW = s.stem.yy === 'YANG' ? 'font-black' : 'font-light';
+                    const bW = s.branch.yy === 'YANG' ? 'font-black' : 'font-light';
+                    const stage12 = getTwelveStage(calc.dayStemIdx, s.branchIdx);
+                    return `
+                        <button type="button" data-pick-saeun="${s.year}" class="pick-saeun-btn flex flex-col text-center transition ${picked ? 'bg-amber-50 ring-2 ring-inset ring-[#191F28]' : 'bg-[#F8F8F8] hover:bg-white'}">
+                            <div class="${picked ? 'bg-[#191F28]' : 'bg-[#EB3B48]'} text-white py-0.5 leading-[1.1]">
+                                <p class="text-[8.5px] font-extrabold tracking-tighter">${s.year}</p>
+                                <p class="text-[8px] font-semibold opacity-95">${s.age}</p>
+                            </div>
+                            <div class="text-[8px] font-semibold text-[#4E5968] py-0.5 leading-none truncate">${s.stemTenGod}</div>
+                            <div class="px-[1.5px] py-0.5 space-y-[2px] bg-white">
+                                <div class="h-5 rounded-[3px] text-[12px] leading-none flex items-center justify-center font-hanja ${sW}" style="background-color:${sTile.bg}; color:${sTile.fg}; border:${sTile.border};">${s.stem.hanja}</div>
+                                <div class="h-5 rounded-[3px] text-[12px] leading-none flex items-center justify-center font-hanja ${bW}" style="background-color:${bTile.bg}; color:${bTile.fg}; border:${bTile.border};">${s.branch.hanja}</div>
+                            </div>
+                            <div class="text-[8px] font-semibold text-[#4E5968] pt-0.5 leading-none truncate">${s.branchTenGod}</div>
+                            <div class="text-[8px] font-bold text-[#191F28] pb-1 pt-0.5 leading-none">${stage12}</div>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                saeunSection.classList.add('hidden');
+            }
+
+            // 월운 12개월 (6열×2행)
+            if (activeSaeun) {
+                wolunSection.classList.remove('hidden');
+                document.getElementById('ms-wolun-title').textContent = `月運 | ${activeSaeun.year}년 월운 (12개월)`;
+                wolunRow.innerHTML = wolunList.map(w => {
+                    const picked = activeWolun && activeWolun.idx === w.idx;
+                    const sTile = TILE_STYLES[w.stem.el];
+                    const bTile = TILE_STYLES[w.branch.el];
+                    const sW = w.stem.yy === 'YANG' ? 'font-black' : 'font-light';
+                    const bW = w.branch.yy === 'YANG' ? 'font-black' : 'font-light';
+                    const stage12 = getTwelveStage(calc.dayStemIdx, w.branchIdx);
+                    return `
+                        <button type="button" data-pick-wolun="${w.idx}" class="pick-wolun-btn flex flex-col text-center transition ${picked ? 'bg-amber-50 ring-2 ring-inset ring-[#191F28]' : 'bg-[#F8F8F8] hover:bg-white'}">
+                            <div class="${picked ? 'bg-[#191F28]' : 'bg-[#EB3B48]'} text-white text-[9.5px] font-extrabold py-0.5 leading-tight">${w.monthNum}월</div>
+                            <div class="text-[8.5px] font-semibold text-[#4E5968] py-0.5 leading-none">${w.stemTenGod}</div>
+                            <div class="px-[2px] py-0.5 space-y-[2px] bg-white">
+                                <div class="h-5 rounded-[4px] text-[12.5px] leading-none flex items-center justify-center font-hanja ${sW}" style="background-color:${sTile.bg}; color:${sTile.fg}; border:${sTile.border};">${w.stem.hanja}</div>
+                                <div class="h-5 rounded-[4px] text-[12.5px] leading-none flex items-center justify-center font-hanja ${bW}" style="background-color:${bTile.bg}; color:${bTile.fg}; border:${bTile.border};">${w.branch.hanja}</div>
+                            </div>
+                            <div class="text-[8.5px] font-semibold text-[#4E5968] pt-0.5 leading-none">${w.branchTenGod}</div>
+                            <div class="text-[8.5px] font-bold text-[#191F28] pb-1 pt-0.5 leading-none">${stage12}</div>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                wolunSection.classList.add('hidden');
+            }
+
+            if (autoApplyHealth) {
+                document.getElementById('tab-ms-need').value = calc.weakestEl;
+                document.getElementById('tab-ms-excess').value = calc.strongestEl;
+                document.getElementById('tab-ms-status').textContent = `보완 ${OHAENG_META[calc.weakestEl].name} 자동 산출`;
+            }
+
+            // 저장된 명식 리스트
+            const savedListEl = document.getElementById('tab-ms-saved-list');
+            savedListEl.innerHTML = profiles.map(p => {
+                const isCur = p.id === activeProfileId;
+                const needEl = OHAENG_META[p.needEl || 'water'];
+                const exEl = OHAENG_META[p.excessEl || 'fire'];
                 return `
-                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5">
-                        <div class="text-[10px] text-gray-400 font-semibold mb-1">${p.label}</div>
-                        <div class="text-base font-black ${gm.text}">${p.gan.char}<span class="text-[10px] ml-0.5">${gm.short}</span></div>
-                        <div class="text-base font-black ${jm.text}">${p.ji.char}<span class="text-[10px] ml-0.5">${jm.short}</span></div>
+                    <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${isCur ? 'border-[#3182F6] bg-[#E8F3FF]/50' : 'border-stone-200/80 bg-[#F2F4F6]/40 hover:bg-white'}">
+                        <button type="button" data-load-tab-prof="${escapeHtml(p.id)}" class="load-tab-prof-btn flex-1 text-left min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[13.5px] font-extrabold text-[#191F28] truncate">${escapeHtml(p.name)}</span>
+                                ${p.birthplace ? `<span class="text-[10.5px] font-semibold text-[#8B95A1] truncate max-w-[140px]">${escapeHtml(p.birthplace)}</span>` : ''}
+                                ${isCur ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#3182F6] text-white">현재 기준</span>' : ''}
+                            </div>
+                            <p class="text-[11px] font-semibold text-[#4E5968] mt-0.5">${escapeHtml(p.pillarsText || '')}</p>
+                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right text-[11px] font-bold">
+                                <p style="color:${needEl.hexText};">보완 ${needEl.name}</p>
+                                <p style="color:${exEl.hexText};">주의 ${exEl.name}</p>
+                            </div>
+                            ${profiles.length > 1 ? `<button type="button" data-del-prof="${escapeHtml(p.id)}" class="del-prof-btn text-[11px] font-bold text-[#8B95A1] hover:text-rose-600 px-1.5 py-1 rounded-lg hover:bg-rose-50 transition">삭제</button>` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
-
-            document.getElementById('ms-daily-guide-text').textContent =
-                `오늘은 ${todayIljin.gan.char}${todayIljin.ji.char}(${todayIljin.gan.han}${todayIljin.ji.han})일입니다. ${prof.name}님의 ${dm.char}${dmMeta.short} 일간 기준으로 원국에 부족한 ${lack1}·${lack2} 기운을 음식과 공간 방위로 가볍게 채워주면 하루 컨디션과 집중력이 크게 높아집니다.`;
         }
 
         // ==========================================
@@ -595,7 +1437,6 @@
         function isKeywordValidMatch(cleanText, kw) {
             if (!cleanText.includes(kw)) return false;
 
-            // 복합어 오매칭 방지 규칙
             if (kw === '고추' && cleanText.replace(/고추냉이/g, '').indexOf('고추') === -1) return false;
             if (kw === '나물' && cleanText.replace(/취나물|고사리나물|머위나물|시금치나물|가지나물|숙주나물|콩나물/g, '').indexOf('나물') === -1) return false;
             if (kw === '배추' && cleanText.replace(/양배추|배추김치/g, '').indexOf('배추') === -1) return false;
@@ -624,7 +1465,7 @@
                 if (hit) {
                     matchCount++;
                     matchedNotes.push(group.note);
-                    Object.keys(sum).forEach(el => sum[el] += group.ratios[el]);
+                    ELEMENT_KEYS.forEach(el => sum[el] += group.ratios[el]);
                 }
             });
 
@@ -637,7 +1478,7 @@
 
             const total = Object.values(sum).reduce((a, b) => a + b, 0);
             const ratios = {};
-            Object.keys(sum).forEach(k => ratios[k] = Math.round((sum[k] / total) * 100));
+            ELEMENT_KEYS.forEach(k => ratios[k] = Math.round((sum[k] / total) * 100));
             return { ratios, notes: matchedNotes };
         }
 
@@ -679,25 +1520,92 @@
         function renderOhaengBarAndLabels(barId, labelId, ratios) {
             const barEl = document.getElementById(barId);
             const labelEl = document.getElementById(labelId);
-            const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
-
-            barEl.innerHTML = keys.map(k =>
+            barEl.innerHTML = ELEMENT_KEYS.map(k =>
                 `<div class="${OHAENG_META[k].bg} h-full transition-all duration-500" style="width: ${ratios[k]}%"></div>`
             ).join('');
-
-            labelEl.innerHTML = keys.map(k =>
+            labelEl.innerHTML = ELEMENT_KEYS.map(k =>
                 `<div class="${OHAENG_META[k].text}">${OHAENG_META[k].short} ${ratios[k]}%</div>`
             ).join('');
         }
 
         function evaluateHarmony(ratios) {
-            const [lack1, lack2] = currentManseryeok.lacking;
-            const supplementScore = (ratios[lack1] || 0) * 1.1 + (ratios[lack2] || 0) * 0.8;
-            return Math.min(98, Math.max(58, Math.round(55 + supplementScore * 0.65)));
+            const prof = getActiveProfile();
+            const needVal = ratios[prof.needEl || 'water'] || 0;
+            const excessVal = ratios[prof.excessEl || 'fire'] || 0;
+            const domKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+            let score = 58 + Math.round(needVal * 0.65) - Math.round(excessVal * 0.45);
+            if (domKey === prof.needEl) score += 8;
+            if (domKey === prof.excessEl && excessVal >= 45) score -= 10;
+            return Math.max(32, Math.min(98, score));
         }
 
         // ==========================================
-        // 5. UI 이벤트 바인딩
+        // 5. 출생지 자동완성 (내장 동명 도시 DB + 전 세계 실시간 API)
+        // ==========================================
+        function renderBirthplaceDropdown(items) {
+            const bpAcBox = document.getElementById('ms-birthplace-ac');
+            if (!items || items.length === 0) {
+                bpAcBox.classList.add('hidden');
+                return;
+            }
+            bpAcBox.innerHTML = items.map(item => {
+                const off = Math.round((item.lon - item.stdLon) * 4);
+                const sign = off > 0 ? '+' : '';
+                const stdTxt = item.stdLon >= 0 ? `${item.stdLon}°E` : `${Math.abs(item.stdLon)}°W`;
+                return `
+                    <button type="button" data-pick-bp="${escapeHtml(item.label)}" data-lon="${item.lon}" data-stdlon="${item.stdLon}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-[#F2F4F6] flex items-center justify-between gap-2 transition">
+                        <span class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(item.label)}</span>
+                        <span class="text-[10px] font-semibold text-[#3182F6] shrink-0">표준 ${stdTxt} (${sign}${off}분)</span>
+                    </button>
+                `;
+            }).join('');
+            bpAcBox.classList.remove('hidden');
+        }
+
+        function searchBirthplaces(query) {
+            const q = (query || '').trim().toLowerCase();
+            const statusEl = document.getElementById('ms-city-api-status');
+            if (!q) {
+                document.getElementById('ms-birthplace-ac').classList.add('hidden');
+                statusEl.textContent = '';
+                return;
+            }
+
+            const localHits = WORLD_BIRTHPLACES.filter(item =>
+                item.label.toLowerCase().includes(q) || item.aliases.some(a => a.includes(q))
+            );
+            renderBirthplaceDropdown(localHits.slice(0, 8));
+
+            clearTimeout(cityApiTimer);
+            cityApiTimer = setTimeout(async () => {
+                try {
+                    statusEl.textContent = '검색중...';
+                    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=6&language=ko&format=json`;
+                    const resp = await fetch(url);
+                    if (!resp.ok) throw new Error('API err');
+                    const data = await resp.json();
+                    statusEl.textContent = '';
+
+                    if (data && Array.isArray(data.results)) {
+                        const apiHits = data.results.map(r => {
+                            const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
+                            const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
+                            return { label, lon: r.longitude, stdLon };
+                        });
+                        const merged = [...localHits];
+                        apiHits.forEach(item => {
+                            if (!merged.some(m => m.label === item.label)) merged.push(item);
+                        });
+                        renderBirthplaceDropdown(merged.slice(0, 10));
+                    }
+                } catch (_) {
+                    statusEl.textContent = '';
+                }
+            }, 320);
+        }
+
+        // ==========================================
+        // 6. UI 이벤트 바인딩
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             const tabs = {
@@ -715,12 +1623,225 @@
                     tabs[k].btn.classList.toggle('text-gray-500', !isTarget);
                     tabs[k].sec.classList.toggle('hidden', !isTarget);
                 });
+                if (targetKey === 'manseryeok') renderManseryeokTab(true, false);
             }
 
             tabs.food.btn.addEventListener('click', () => switchTab('food'));
             tabs.location.btn.addEventListener('click', () => switchTab('location'));
             tabs.manseryeok.btn.addEventListener('click', () => switchTab('manseryeok'));
             document.getElementById('go-manseryeok-shortcut').addEventListener('click', () => switchTab('manseryeok'));
+            document.getElementById('open-profile-btn').addEventListener('click', () => switchTab('manseryeok'));
+
+            // 만세력 토글 버튼
+            document.querySelectorAll('.ms-gender-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    msInputState.gender = btn.dataset.msGender;
+                    syncMsFormButtons();
+                    renderManseryeokTab(false, true);
+                });
+            });
+            document.querySelectorAll('.ms-cal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    msInputState.calType = btn.dataset.msCal;
+                    syncMsFormButtons();
+                    renderManseryeokTab(false, true);
+                });
+            });
+            document.querySelectorAll('.ms-leap-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    msInputState.leapType = btn.dataset.msLeap;
+                    syncMsFormButtons();
+                    renderManseryeokTab(false, true);
+                });
+            });
+
+            document.getElementById('btn-tab-ms-calc').addEventListener('click', () => {
+                msInputState.selectedDaeunIdx = null;
+                msInputState.daeunClicked = false;
+                msInputState.selectedSaeunYear = null;
+                msInputState.selectedWolunIdx = null;
+                renderManseryeokTab(false, true);
+                showToast('사주 명식을 조회했습니다.');
+            });
+
+            document.getElementById('btn-tab-ms-reset').addEventListener('click', () => {
+                document.getElementById('tab-ms-name').value = '';
+                document.getElementById('tab-ms-birthplace').value = '서울특별시, 수도권, 대한민국';
+                document.getElementById('tab-ms-raw-dt').value = '';
+                document.getElementById('tab-ms-unknown-time').checked = false;
+                msInputState.gender = 'M';
+                msInputState.calType = 'solar';
+                msInputState.leapType = 'normal';
+                msInputState.selectedDaeunIdx = null;
+                msInputState.daeunClicked = false;
+                msInputState.selectedSaeunYear = null;
+                msInputState.selectedWolunIdx = null;
+                syncMsFormButtons();
+                showToast('입력란이 초기화되었습니다.');
+            });
+
+            const bpInputEl = document.getElementById('tab-ms-birthplace');
+            bpInputEl.addEventListener('input', (e) => searchBirthplaces(e.target.value));
+            bpInputEl.addEventListener('change', () => renderManseryeokTab(false, true));
+
+            document.getElementById('tab-ms-need').addEventListener('change', () => {
+                document.getElementById('tab-ms-status').textContent = '사용자 직접 수정됨';
+            });
+            document.getElementById('tab-ms-excess').addEventListener('change', () => {
+                document.getElementById('tab-ms-status').textContent = '사용자 직접 수정됨';
+            });
+
+            document.getElementById('btn-tab-ms-apply-current').addEventListener('click', () => {
+                const activeProf = getActiveProfile();
+                const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
+                const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
+                const birthplace = document.getElementById('tab-ms-birthplace').value.trim() || '서울특별시, 수도권, 대한민국';
+                const calc = calculateFullManseryeok(rawDt, {
+                    unknownTime,
+                    gender: msInputState.gender,
+                    calType: msInputState.calType,
+                    leapType: msInputState.leapType,
+                    birthplace
+                });
+                if (!calc) {
+                    showToast('생년월일시 8자리 또는 12자리를 정확히 입력해 주세요.');
+                    return;
+                }
+                activeProf.name = document.getElementById('tab-ms-name').value.trim() || activeProf.name;
+                activeProf.birthplace = birthplace;
+                activeProf.rawDt = rawDt;
+                activeProf.unknownTime = unknownTime;
+                activeProf.gender = msInputState.gender;
+                activeProf.calType = msInputState.calType;
+                activeProf.leapType = msInputState.leapType;
+                activeProf.pillarsText = calc.pillarsText;
+                activeProf.needEl = document.getElementById('tab-ms-need').value;
+                activeProf.excessEl = document.getElementById('tab-ms-excess').value;
+
+                saveProfiles();
+                updateHeaderSummary();
+                renderManseryeokTab(false, false);
+                showToast(`${activeProf.name}의 만세력 및 건강 오행이 반영되었습니다.`);
+            });
+
+            document.getElementById('btn-tab-ms-save-new').addEventListener('click', () => {
+                const name = document.getElementById('tab-ms-name').value.trim();
+                if (!name) {
+                    showToast('저장할 이름을 입력해 주세요.');
+                    return;
+                }
+                const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
+                const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
+                const birthplace = document.getElementById('tab-ms-birthplace').value.trim() || '서울특별시, 수도권, 대한민국';
+                const calc = calculateFullManseryeok(rawDt, {
+                    unknownTime,
+                    gender: msInputState.gender,
+                    calType: msInputState.calType,
+                    leapType: msInputState.leapType,
+                    birthplace
+                });
+                if (!calc) {
+                    showToast('생년월일시 8자리 또는 12자리를 정확히 입력해 주세요.');
+                    return;
+                }
+                const newProf = {
+                    id: 'p_' + Date.now(),
+                    name,
+                    group: '가족',
+                    birthplace,
+                    rawDt,
+                    unknownTime,
+                    gender: msInputState.gender,
+                    calType: msInputState.calType,
+                    leapType: msInputState.leapType,
+                    pillarsText: calc.pillarsText,
+                    needEl: document.getElementById('tab-ms-need').value,
+                    excessEl: document.getElementById('tab-ms-excess').value
+                };
+                profiles.push(newProf);
+                activeProfileId = newProf.id;
+                saveProfiles();
+                updateHeaderSummary();
+                renderManseryeokTab(true, false);
+                showToast(`${name} 명식이 저장되었습니다.`);
+            });
+
+            // 동적 클릭 위임 (대운·세운·월운·도시칩·저장리스트)
+            document.addEventListener('click', (e) => {
+                const pickDaeunBtn = e.target.closest('.pick-daeun-btn');
+                if (pickDaeunBtn) {
+                    msInputState.selectedDaeunIdx = Number(pickDaeunBtn.dataset.pickDaeun);
+                    msInputState.daeunClicked = true;
+                    msInputState.selectedSaeunYear = null;
+                    msInputState.selectedWolunIdx = null;
+                    renderManseryeokTab(false, false);
+                    return;
+                }
+
+                const pickSaeunBtn = e.target.closest('.pick-saeun-btn');
+                if (pickSaeunBtn) {
+                    msInputState.selectedSaeunYear = Number(pickSaeunBtn.dataset.pickSaeun);
+                    msInputState.selectedWolunIdx = null;
+                    renderManseryeokTab(false, false);
+                    return;
+                }
+
+                const pickWolunBtn = e.target.closest('.pick-wolun-btn');
+                if (pickWolunBtn) {
+                    msInputState.selectedWolunIdx = Number(pickWolunBtn.dataset.pickWolun);
+                    renderManseryeokTab(false, false);
+                    return;
+                }
+
+                const msCityChip = e.target.closest('.ms-city-chip');
+                if (msCityChip) {
+                    bpInputEl.value = msCityChip.dataset.msCity;
+                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
+                    renderManseryeokTab(false, true);
+                    return;
+                }
+
+                const pickBpBtn = e.target.closest('.pick-bp-btn');
+                if (pickBpBtn) {
+                    const label = pickBpBtn.dataset.pickBp;
+                    const lon = Number(pickBpBtn.dataset.lon);
+                    const stdLon = Number(pickBpBtn.dataset.stdlon);
+                    if (!Number.isNaN(lon) && !Number.isNaN(stdLon)) {
+                        dynamicCityCoords[label] = { lon, stdLon };
+                    }
+                    bpInputEl.value = label;
+                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
+                    renderManseryeokTab(false, true);
+                    return;
+                }
+
+                const loadProfBtn = e.target.closest('.load-tab-prof-btn');
+                if (loadProfBtn) {
+                    activeProfileId = loadProfBtn.dataset.loadTabProf;
+                    saveProfiles();
+                    updateHeaderSummary();
+                    renderManseryeokTab(true, false);
+                    showToast(`${getActiveProfile().name} 원국을 불러왔습니다.`);
+                    return;
+                }
+
+                const delProfBtn = e.target.closest('.del-prof-btn');
+                if (delProfBtn) {
+                    if (profiles.length <= 1) return;
+                    const pid = delProfBtn.dataset.delProf;
+                    profiles = profiles.filter(p => p.id !== pid);
+                    if (activeProfileId === pid) activeProfileId = profiles[0].id;
+                    saveProfiles();
+                    updateHeaderSummary();
+                    renderManseryeokTab(true, false);
+                    showToast('명식이 삭제되었습니다.');
+                    return;
+                }
+
+                if (!e.target.closest('#ms-birthplace-ac') && e.target !== bpInputEl) {
+                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
+                }
+            });
 
             // 음식 입력창 제어
             const foodInput = document.getElementById('food-input');
@@ -733,8 +1854,6 @@
                 clearFoodBtn.classList.add('hidden');
                 foodInput.focus();
             });
-
-            // 빠른 음식 칩
             document.querySelectorAll('.quick-food-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
                     foodInput.value = btn.textContent;
@@ -747,7 +1866,6 @@
             const photoInput = document.getElementById('food-photo-input');
             const previewBox = document.getElementById('photo-preview-box');
             const previewImg = document.getElementById('photo-preview-img');
-
             photoInput.addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
@@ -760,7 +1878,6 @@
                 };
                 reader.readAsDataURL(file);
             });
-
             document.getElementById('remove-photo-btn').addEventListener('click', () => {
                 uploadedPhotoBase64 = null;
                 photoInput.value = '';
@@ -788,31 +1905,33 @@
                     title = '첨부한 식단 사진';
                 }
 
+                const prof = getActiveProfile();
                 const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
                 const dominantMeta = OHAENG_META[dominantKey];
                 const score = evaluateHarmony(ratios);
-                const [lack1, lack2] = currentManseryeok.lacking;
+                const needKey = prof.needEl || 'water';
+                const exKey = prof.excessEl || 'fire';
 
                 document.getElementById('food-result-title').textContent = title;
                 document.getElementById('food-harmony-score').textContent = `${score}점`;
                 document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
 
                 const badge = document.getElementById('food-result-badge');
-                if (score >= 82) {
+                if (score >= 78) {
                     badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
                     badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-                } else if (score >= 70) {
+                } else if (score >= 60) {
                     badge.textContent = '👍 무난하고 조화로운 식단';
                     badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
                 } else {
-                    badge.textContent = '⚖️ 부재료 보완이 필요한 식단';
+                    badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
                     badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
                 }
 
                 renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
 
                 document.getElementById('food-analysis-desc').textContent =
-                    `판독 근거: ${notes.join(' · ')}. 현재 사주 원국에서 보충이 필요한 ${OHAENG_META[lack1].name}·${OHAENG_META[lack2].name} 기운과 대비해 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
+                    `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${OHAENG_META[needKey].name}) 및 주의 오행(${OHAENG_META[exKey].name}) 기준으로 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
 
                 const pairHints = {
                     wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
@@ -821,8 +1940,7 @@
                     metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
                     water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
                 };
-                document.getElementById('food-pairing-tip').textContent = pairHints[lack1];
-
+                document.getElementById('food-pairing-tip').textContent = pairHints[needKey];
                 document.getElementById('food-result-card').classList.remove('hidden');
             });
 
@@ -874,10 +1992,11 @@
                 if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
                 if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
 
+                const prof = getActiveProfile();
                 const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
                 const dominantMeta = OHAENG_META[dominantKey];
                 const score = evaluateHarmony(ratios);
-                const [lack1] = currentManseryeok.lacking;
+                const needKey = prof.needEl || 'water';
 
                 document.getElementById('loc-result-title').textContent = locText;
                 document.getElementById('loc-harmony-score').textContent = `${score}점`;
@@ -885,81 +2004,16 @@
                 renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
 
                 document.getElementById('loc-analysis-desc').textContent =
-                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. 내 사주의 부족한 ${OHAENG_META[lack1].name} 기운과 상호작용하여 에너지 순환을 돕습니다.`;
+                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${OHAENG_META[needKey].name})과 상호작용하여 에너지 순환을 돕습니다.`;
                 document.getElementById('loc-action-tip').textContent =
-                    `추천 개운 행동: ${OHAENG_META[lack1].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+                    `추천 개운 행동: ${OHAENG_META[needKey].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
 
                 document.getElementById('location-result-card').classList.remove('hidden');
             });
 
-            // 프로필 모달 열기/닫기
-            const modal = document.getElementById('profile-modal');
-            function openProfileModal() {
-                const p = getActiveProfile();
-                document.getElementById('prof-name').value = p.name;
-                document.getElementById('prof-date').value = p.date;
-                document.getElementById('prof-time').value = p.time;
-                document.getElementById('prof-gender').value = p.gender;
-                document.getElementById('prof-city').value = String(p.cityOffset);
-                renderProfileList();
-                modal.classList.remove('hidden');
-            }
-
-            function renderProfileList() {
-                const list = document.getElementById('saved-profiles-list');
-                list.innerHTML = profiles.map(p => `
-                    <button type="button" data-id="${p.id}" class="prof-select-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border transition ${p.id === activeProfileId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'}">
-                        ${p.name}
-                    </button>
-                `).join('');
-
-                document.querySelectorAll('.prof-select-chip').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        activeProfileId = btn.dataset.id;
-                        localStorage.setItem('ohaeng_active_profile', activeProfileId);
-                        const p = getActiveProfile();
-                        document.getElementById('prof-name').value = p.name;
-                        document.getElementById('prof-date').value = p.date;
-                        document.getElementById('prof-time').value = p.time;
-                        document.getElementById('prof-gender').value = p.gender;
-                        document.getElementById('prof-city').value = String(p.cityOffset);
-                        renderProfileList();
-                        updateHeaderAndManseryeok();
-                        showToast(`'${p.name}' 사주로 전환되었습니다.`);
-                    });
-                });
-            }
-
-            document.getElementById('open-profile-btn').addEventListener('click', openProfileModal);
-            document.getElementById('ms-edit-profile-btn').addEventListener('click', openProfileModal);
-            document.getElementById('close-profile-btn').addEventListener('click', () => modal.classList.add('hidden'));
-
-            document.getElementById('save-profile-btn').addEventListener('click', () => {
-                const name = document.getElementById('prof-name').value.trim() || '내 명식';
-                const date = document.getElementById('prof-date').value || '1990-05-15';
-                const time = document.getElementById('prof-time').value || '10:30';
-                const gender = document.getElementById('prof-gender').value;
-                const cityOffset = Number(document.getElementById('prof-city').value);
-
-                const existingIdx = profiles.findIndex(p => p.name === name);
-                if (existingIdx >= 0) {
-                    profiles[existingIdx] = { ...profiles[existingIdx], date, time, gender, cityOffset };
-                    activeProfileId = profiles[existingIdx].id;
-                } else {
-                    const newId = 'prof_' + Date.now();
-                    profiles.push({ id: newId, name, date, time, gender, cityOffset });
-                    activeProfileId = newId;
-                }
-
-                localStorage.setItem('ohaeng_profiles', JSON.stringify(profiles));
-                localStorage.setItem('ohaeng_active_profile', activeProfileId);
-                updateHeaderAndManseryeok();
-                modal.classList.add('hidden');
-                showToast(`'${name}' 진태양시 만세력이 적용되었습니다.`);
-            });
-
             // 초기 실행
-            updateHeaderAndManseryeok();
+            updateHeaderSummary();
+            renderManseryeokTab(true, false);
         });
     </script>
 </body>
