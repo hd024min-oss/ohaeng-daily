@@ -234,7 +234,7 @@
                         <span id="tab-ms-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] shrink-0">원국 산출 완료</span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-2.5">
                         <div>
                             <label class="block text-[11px] font-bold text-[#4E5968] mb-1">이름</label>
                             <input id="tab-ms-name" type="text" placeholder="이름 입력 (예: 홍길동)" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
@@ -247,24 +247,6 @@
                             <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시, 수도권, 대한민국" placeholder="서울, 광주, 고성, 파리, LA..." class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
                             <div id="ms-birthplace-ac" class="hidden absolute left-0 right-0 top-[calc(100%+4px)] z-30 bg-white rounded-xl shadow-lg border border-stone-200/90 divide-y divide-stone-100 max-h-52 overflow-y-auto"></div>
                         </div>
-                    </div>
-
-                    <div class="px-0.5">
-                        <span id="ms-solar-offset-badge" class="text-[10.5px] font-bold text-[#3182F6]">서울특별시, 수도권, 대한민국 · 127.0°E (표준 135°E) → 진태양시 -32분</span>
-                    </div>
-
-                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                        <span class="text-[10.5px] font-semibold text-[#8B95A1] shrink-0 mr-0.5">주요도시:</span>
-                        <button type="button" data-ms-city="서울특별시, 수도권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">서울</button>
-                        <button type="button" data-ms-city="부산광역시, 영남권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">부산</button>
-                        <button type="button" data-ms-city="광주광역시, 호남권, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">광주(호남)</button>
-                        <button type="button" data-ms-city="광주시, 경기도, 대한민국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">광주(경기)</button>
-                        <button type="button" data-ms-city="도쿄, 도쿄도, 일본" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">도쿄</button>
-                        <button type="button" data-ms-city="뉴욕, 뉴욕주, 미국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">뉴욕</button>
-                        <button type="button" data-ms-city="로스앤젤레스, 캘리포니아주, 미국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">LA</button>
-                        <button type="button" data-ms-city="런던, 잉글랜드, 영국" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">런던</button>
-                        <button type="button" data-ms-city="파리, 일드프랑스, 프랑스" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">파리</button>
-                        <button type="button" data-ms-city="시드니, 뉴사우스웨일스주, 호주" class="ms-city-chip px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-stone-200/80 text-[11px] font-semibold text-[#4E5968] shrink-0 transition">시드니</button>
                     </div>
 
                     <div>
@@ -427,39 +409,36 @@
         };
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
-        // 사용자님 맞춤형 오행 식재료 사전 (복합어 우선순위 반영)
+        // 사용자님 맞춤형 오행 식재료 사전
         const INGREDIENT_TOKENS = [
-            // [화(火) 주축 — 맞춤형 지정 약재·산나물·곡물·종자]
+            // [화(火) 주축]
             {
                 kw: ['고사리', '고사리나물', '옥수수', '둥글레', '복령', '영지버섯', '영지', '맥문동', '참당귀', '당귀', '인삼', '홍삼', '생지황', '취나물', '취나물무침', '참취', '곰취', '두릅', '냉이', '머위', '머위나물', '머윗대', '해바라기씨', '도토리', '도토리묵', '도토리전'],
                 ratios: { wood: 15, fire: 55, earth: 25, metal: 0, water: 5 },
                 note: '쓴맛(고미)·향일성 양기 입심(入心) — 화(火) 주축'
             },
-            // [화(火) 주축 — 술·주류]
             {
                 kw: ['술', '소주', '맥주', '막걸리', '와인', '청주', '전통주', '위스키'],
                 ratios: { wood: 10, fire: 55, earth: 0, metal: 0, water: 35 },
                 note: '대열 성질의 화기와 주액의 수기 겸비 — 화(火) 주축'
             },
-            // [화(火) 주축 — 고추·복숭아·팥·적색/열성 식재료]
             {
                 kw: ['고추', '고춧가루', '고추장', '청양고추', '복숭아', '팥', '팥죽', '토마토', '커피', '아메리카노', '에스프레소', '홍차', '양고기', '염소고기', '마라탕', '떡볶이', '김치찌개', '체리', '석류'],
                 ratios: { wood: 10, fire: 60, earth: 20, metal: 5, water: 5 },
                 note: '적색·온열·고미 입심(入心) — 화(火) 주축'
             },
-            // [토(土) 주축 — 맞춤형 지정 곶감·단감·탱자·후박·찹쌀·보리싹·시금치·당근·양배추·토끼·무화과]
+            // [토(土) 주축]
             {
                 kw: ['곶감', '단감', '감', '홍시', '연시', '반건시', '탱자', '후박', '찹쌀', '보리싹', '새싹보리', '시금치', '시금치나물', '홍당무', '당근', '양배추', '토끼', '토끼고기', '무화과'],
                 ratios: { wood: 15, fire: 0, earth: 55, metal: 15, water: 15 },
                 note: '감미(단맛)·비위 보익 입비(入脾) — 토(土) 주축'
             },
-            // [토(土) 주축 — 노란콩·두부·소고기·민물고기·구황작물]
             {
-                kw: ['노란콩', '대두', '백태', '두부', '순두부', '콩나물', '콩비지', '된장', '청국장', '소고기', '한우', '소갈비', '불고기', '육회', '장어', '민물고기', '추어탕', '감자', '고구마', '단호박', '호박', '밤', '꿀', '설탕', '마', '연근', '바나나', '참외', '망고', '치즈', '버터'],
+                kw: ['노란콩', '대두', '백태', '두부', '순두부', '콩나물', '콩비지', '된장', '청국장', '소고기', '한우', '소갈비', '불고기', '육회', '장어', '민물고기', '추어탕', '고구마', '단호박', '호박', '밤', '꿀', '설탕', '마', '연근', '바나나', '참외', '망고', '치즈', '버터'],
                 ratios: { wood: 10, fire: 10, earth: 55, metal: 10, water: 15 },
                 note: '황색·감미·중화 지기(地氣) — 토(土) 주축'
             },
-            // [금(金) 주축 — 맞춤형 지정 배추·고추냉이·달래·후추·겨자·박하·수정과·말고기]
+            // [금(金) 주축]
             {
                 kw: ['고추냉이', '와사비', '겨자', '달래', '후추', '박하', '박하차', '수정과', '도라지', '무', '배', '배즙', '우엉', '파', '대파', '쪽파', '마늘', '양파', '생강'],
                 ratios: { wood: 10, fire: 15, earth: 10, metal: 55, water: 10 },
@@ -480,19 +459,23 @@
                 ratios: { wood: 5, fire: 10, earth: 20, metal: 50, water: 15 },
                 note: '백색·결실·수렴 성질 — 금(金) 주축'
             },
-            // [수(水) 주축 — 맞춤형 지정 검은콩·검은깨·메밀·흑미·젓갈·가지·대추·파래·수박·간장·소금]
+            // [수(水) 주축]
             {
                 kw: ['검은콩', '서리태', '흑태', '검은깨', '흑임자', '메밀', '메밀국수', '메밀묵', '냉면', '흑미', '흑미밥', '젓갈', '젓갈류', '새우젓', '명란젓', '오징어젓', '창란젓', '가지', '가지나물', '대추', '대추차', '파래', '수박', '간장', '소금', '천일염', '죽염', '액젓'],
                 ratios: { wood: 5, fire: 0, earth: 20, metal: 10, water: 65 },
                 note: '흑색·함미(짠맛)·진액 보충 입신(入腎) — 수(水) 주축'
             },
-            // [수(水) 주축 — 바다생선·해조류·돼지고기·어패류]
             {
                 kw: ['생선', '생선구이', '생선조림', '연어', '광어', '참치', '조기', '굴비', '갈치', '명태', '황태', '북어', '멸치', '미역', '미역국', '다시마', '김', '톳', '매생이', '돼지고기', '삼겹살', '목살', '수육', '족발', '보쌈', '조개', '바지락', '백합', '백합조개', '전복', '굴', '새우', '오징어', '낙지', '문어', '게', '해산물', '회', '블루베리', '포도', '복분자', '오디'],
                 ratios: { wood: 5, fire: 5, earth: 15, metal: 15, water: 60 },
                 note: '수생(水生)·한량·신장 정혈 보익 — 수(水) 주축'
             },
-            // [목(木) 주축 — 맞춤형 지정 참깨·들깨·기름·파인애플·딸기·호두·보이차·키위·보리]
+            // [목(木) 주축]
+            {
+                kw: ['작약', '백작약', '적작약', '차전자피', '차전자', '치자', '치자차', '결명자', '결명자차', '신김치', '묵은지', '감자'],
+                ratios: { wood: 55, fire: 10, earth: 15, metal: 5, water: 15 },
+                note: '산미·청간·소통 입간(入肝) — 목(木) 주축'
+            },
             {
                 kw: ['참깨', '들깨', '참기름', '들기름', '깻묵'],
                 ratios: { wood: 55, fire: 0, earth: 25, metal: 0, water: 20 },
@@ -564,32 +547,91 @@
             { month: 12, day: 7,  branchIdx: 0 }
         ];
 
-        // 동명 도시 구분 + 국내/해외 주요 도시 DB (IANA 타임존 포함)
+        // 동명 도시 구분 + 국내 시·군 및 해외 주요 도시 확장 DB (IANA 타임존 포함)
         const WORLD_BIRTHPLACES = [
-            { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul', '경기', '수원', '성남', '용인', '분당', '판교'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '부천', '김포'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '세종', '청주', '천안'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '전남', '호남'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
+            // 수도권
+            { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '강화'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '수원시, 경기도, 대한민국',             aliases: ['수원', 'suwon', '오산', '화성'], lon: 127.03, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '성남시, 경기도, 대한민국',             aliases: ['성남', 'seongnam', '분당', '판교', '하남'], lon: 127.14, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '용인시, 경기도, 대한민국',             aliases: ['용인', 'yongin', '이천', '여주'], lon: 127.18, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '고양시, 경기도, 대한민국',             aliases: ['고양', 'goyang', '일산', '파주', '김포'], lon: 126.83, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '안양시, 경기도, 대한민국',             aliases: ['안양', 'anyang', '과천', '군포', '의왕', '광명', '부천', '시흥', '안산'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '의정부시, 경기도, 대한민국',           aliases: ['의정부', 'uijeongbu', '남양주', '구리', '양주', '동두천', '포천', '연천'], lon: 127.05, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '평택시, 경기도, 대한민국',             aliases: ['평택', 'pyeongtaek', '안성'], lon: 127.11, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju', '양평', '가평'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
+            // 강원권
+            { label: '춘천시, 강원특별자치도, 대한민국',     aliases: ['춘천', 'chuncheon', '홍천', '화천', '양구', '인제', '철원'], lon: 127.73, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '원주시, 강원특별자치도, 대한민국',     aliases: ['원주', 'wonju', '횡성', '영월', '평창'], lon: 127.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '강릉시, 강원특별자치도, 대한민국',     aliases: ['강릉', 'gangneung', '동해', '삼척', '태백', '정선'], lon: 128.88, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '속초시, 강원특별자치도, 대한민국',     aliases: ['속초', 'sokcho', '양양'], lon: 128.59, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul' },
+            // 충청권
+            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '계룡', '금산', '옥천', '영동'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '세종특별자치시, 충청권, 대한민국',     aliases: ['세종', 'sejong', '공주'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '청주시, 충청북도, 대한민국',           aliases: ['청주', 'cheongju', '진천', '증평', '괴산', '음성', '보은'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '충주시, 충청북도, 대한민국',           aliases: ['충주', 'chungju', '제천', '단양'], lon: 127.93, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '천안시, 충청남도, 대한민국',           aliases: ['천안', 'cheonan', '아산', 'asan'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '서산시, 충청남도, 대한민국',           aliases: ['서산', 'seosan', '당진', '태안', '홍성', '예산', '보령', '서천'], lon: 126.45, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '논산시, 충청남도, 대한민국',           aliases: ['논산', 'nonsan', '부여', '청양'], lon: 127.10, stdLon: 135, tz: 'Asia/Seoul' },
+            // 호남권
+            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '나주', '담양', '화순', '장성', '영광', '함평'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '전주시, 전북특별자치도, 대한민국',     aliases: ['전주', 'jeonju', '완주', '진안', '무주', '장수', '임실'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '익산시, 전북특별자치도, 대한민국',     aliases: ['익산', 'iksan', '군산', 'gunsan', '김제', '부안', '고창', '정읍'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '남원시, 전북특별자치도, 대한민국',     aliases: ['남원', 'namwon', '순창', '곡성', '구례'], lon: 127.39, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '목포시, 전라남도, 대한민국',           aliases: ['목포', 'mokpo', '무안', '신안', '영암', '해남', '진도', '완도', '강진', '장흥'], lon: 126.39, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '여수시, 전라남도, 대한민국',           aliases: ['여수', 'yeosu', '순천', 'suncheon', '광양', 'gwangyang', '고흥', '보성'], lon: 127.66, stdLon: 135, tz: 'Asia/Seoul' },
+            // 영남권
+            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '경산', '영천', '청도', '칠곡', '성주', '고령'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '구미시, 경상북도, 대한민국',           aliases: ['구미', 'gumi', '김천', '상주', '문경', '예천'], lon: 128.34, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '안동시, 경상북도, 대한민국',           aliases: ['안동', 'andong', '영주', '봉화', '영양', '의성', '군위', '청송'], lon: 128.73, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '포항시, 경상북도, 대한민국',           aliases: ['포항', 'pohang', '경주', 'gyeongju', '영덕', '울진', '울릉'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '울산광역시, 영남권, 대한민국',         aliases: ['울산', 'ulsan'], lon: 129.31, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '양산', 'yangsan'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '창원시, 경상남도, 대한민국',           aliases: ['창원', 'changwon', '마산', '진해', '김해', 'gimhae', '밀양', '함안', '창녕'], lon: 128.68, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '진주시, 경상남도, 대한민국',           aliases: ['진주', 'jinju', '사천', '하동', '산청', '함양', '거창', '합천', '의령'], lon: 128.11, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '통영시, 경상남도, 대한민국',           aliases: ['통영', 'tongyeong', '거제', 'geoje', '남해'], lon: 128.43, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '구미', '안동', '강릉'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '울산', '창원', '김해', '포항'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju', '서귀포'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
-            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', '고베'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
-            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai' },
-            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai' },
-            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
-            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
-            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles' },
-            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
+            // 제주권
+            { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '서귀포시, 제주특별자치도, 대한민국',   aliases: ['서귀포', 'seogwipo'], lon: 126.56, stdLon: 135, tz: 'Asia/Seoul' },
+            // 아시아 주요 도시
+            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마', '지바', '사이타마'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', 'kyoto', '고베', 'kobe', '나고야', 'nagoya'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '후쿠오카, 후쿠오카현, 일본',           aliases: ['후쿠오카', 'fukuoka', '삿포로', 'sapporo'], lon: 130.40, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing', '톈진', '칭다오', '선양', '하얼빈'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai', '항저우', '난징', '쑤저우'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '홍콩, 홍콩특별행정구, 중국',           aliases: ['홍콩', 'hong kong', 'hongkong', '선전', '광저우', '마카오'], lon: 114.17, stdLon: 120, tz: 'Asia/Hong_Kong' },
+            { label: '타이베이, 타이베이시, 대만',           aliases: ['타이베이', '대만', '타이완', 'taipei', 'taiwan'], lon: 121.56, stdLon: 120, tz: 'Asia/Taipei' },
+            { label: '싱가포르, 싱가포르',                   aliases: ['싱가포르', '싱가폴', 'singapore'], lon: 103.82, stdLon: 120, tz: 'Asia/Singapore' },
+            { label: '방콕, 방콕, 태국',                     aliases: ['방콕', '태국', 'bangkok', 'thailand'], lon: 100.50, stdLon: 105, tz: 'Asia/Bangkok' },
+            { label: '하노이, 하노이, 베트남',               aliases: ['하노이', 'hanoi', '베트남', 'vietnam'], lon: 105.83, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
+            { label: '호치민, 호치민, 베트남',               aliases: ['호치민', 'ho chi minh', '사이공'], lon: 106.63, stdLon: 105, tz: 'Asia/Ho_Chi_Minh' },
+            { label: '마닐라, 메트로마닐라, 필리핀',         aliases: ['마닐라', '필리핀', 'manila', 'philippines'], lon: 120.98, stdLon: 120, tz: 'Asia/Manila' },
+            { label: '자카르타, 자카르타, 인도네시아',       aliases: ['자카르타', '인도네시아', 'jakarta', 'indonesia'], lon: 106.85, stdLon: 105, tz: 'Asia/Jakarta' },
+            { label: '뉴델리, 델리, 인도',                   aliases: ['뉴델리', '델리', '인도', 'new delhi', 'delhi', 'india'], lon: 77.21, stdLon: 82.5, tz: 'Asia/Kolkata' },
+            // 미주 주요 도시
+            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc', '보스턴', '워싱턴'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
+            { label: '시카고, 일리노이주, 미국',             aliases: ['시카고', 'chicago', '휴스턴', '댈러스'], lon: -87.63, stdLon: -90, tz: 'America/Chicago' },
+            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles', '샌디에이고'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco', '산호세'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '시애틀, 워싱턴주, 미국',               aliases: ['시애틀', 'seattle', '포틀랜드'], lon: -122.33, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '호놀룰루, 하와이주, 미국',             aliases: ['하와이', '호놀룰루', 'hawaii', 'honolulu'], lon: -157.86, stdLon: -150, tz: 'Pacific/Honolulu' },
+            { label: '토론토, 온타리오주, 캐나다',           aliases: ['토론토', 'toronto', '몬트리올', '오타와', '캐나다'], lon: -79.38, stdLon: -75, tz: 'America/Toronto' },
+            { label: '밴쿠버, 브리티시컬럼비아주, 캐나다',   aliases: ['밴쿠버', 'vancouver'], lon: -123.12, stdLon: -120, tz: 'America/Vancouver' },
+            // 유럽·오세아니아 주요 도시
+            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london', 'uk'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
             { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75, tz: 'America/Toronto' },
-            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
+            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris', 'france'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
             { label: '그랑빌, 노르망디, 프랑스',             aliases: ['granville', '그랑빌', 'granville, france'], lon: -1.60, stdLon: 15, tz: 'Europe/Paris' },
             { label: '파리, 텍사스주, 미국',                 aliases: ['파리', 'paris', '텍사스'], lon: -95.55, stdLon: -90, tz: 'America/Chicago' },
-            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney' },
-            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60, tz: 'America/Halifax' }
+            { label: '베를린, 베를린주, 독일',               aliases: ['베를린', '독일', '프랑크푸르트', '뮌헨', 'berlin', 'germany'], lon: 13.40, stdLon: 15, tz: 'Europe/Berlin' },
+            { label: '로마, 라치오주, 이탈리아',             aliases: ['로마', '이탈리아', '밀라노', 'rome', 'italy'], lon: 12.50, stdLon: 15, tz: 'Europe/Rome' },
+            { label: '마드리드, 마드리드주, 스페인',         aliases: ['마드리드', '바르셀로나', '스페인', 'madrid', 'spain'], lon: -3.70, stdLon: 15, tz: 'Europe/Madrid' },
+            { label: '취리히, 취리히주, 스위스',             aliases: ['취리히', '스위스', '제네바', 'zurich', 'switzerland'], lon: 8.54, stdLon: 15, tz: 'Europe/Zurich' },
+            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney', 'melbourne', '멜버른'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney' },
+            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60, tz: 'America/Halifax' },
+            { label: '오클랜드, 오클랜드, 뉴질랜드',         aliases: ['오클랜드', '뉴질랜드', 'auckland', 'new zealand'], lon: 174.76, stdLon: 180, tz: 'Pacific/Auckland' }
         ];
 
         // API로 선택한 동적 도시 좌표·타임존 캐시
@@ -696,6 +738,10 @@
                 if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
                     return buildResult(item.label, item.lon, item.stdLon, item.tz);
                 }
+            }
+            // 국내 지명(한글 또는 Korea 포함)인데 DB에 아직 없는 경우 대한민국 평균 경도(127.5°E) + 역사적 표준시 자동 적용
+            if (/[가-힣]/.test(raw) || lower.includes('korea') || lower.includes('대한민국')) {
+                return buildResult(`${raw} (대한민국 기준)`, 127.50, 135, 'Asia/Seoul');
             }
             return { display: raw, lon: null, stdLon: null, utcOffsetMins: 0, utcLabel: '', tz: '', offsetMins: 0, matched: false };
         }
@@ -1254,21 +1300,6 @@
             const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
             const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
             const birthplace = document.getElementById('tab-ms-birthplace').value.trim();
-            const parsedDtForBp = parseRawDateTime12(rawDt, unknownTime);
-            const bpInfo = resolveBirthplaceInfo(birthplace, parsedDtForBp);
-            const bpBadgeEl = document.getElementById('ms-solar-offset-badge');
-            if (bpBadgeEl) {
-                const sign = bpInfo.offsetMins > 0 ? '+' : '';
-                if (bpInfo.matched) {
-                    const lonTxt = bpInfo.lon >= 0 ? `${bpInfo.lon.toFixed(2)}°E` : `${Math.abs(bpInfo.lon).toFixed(2)}°W`;
-                    const stdTxt = bpInfo.stdLon >= 0 ? `${bpInfo.stdLon.toFixed(2)}°E` : `${Math.abs(bpInfo.stdLon).toFixed(2)}°W`;
-                    const yrTag = parsedDtForBp ? `${parsedDtForBp.y}년 당시 ` : '';
-                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (${yrTag}표준 ${stdTxt}, ${bpInfo.utcLabel}) → 태양시 ${sign}${bpInfo.offsetMins}분`;
-                } else {
-                    bpBadgeEl.textContent = `${bpInfo.display} · 현지 표준시 기준 적용`;
-                }
-            }
-
             const calc = calculateFullManseryeok(rawDt, {
                 unknownTime,
                 gender: msInputState.gender,
@@ -1722,26 +1753,48 @@
         // ==========================================
         // 5. 출생지 자동완성 (내장 동명 도시 DB + 전 세계 실시간 API)
         // ==========================================
+        let citySearchSeq = 0;
+
+        function closeBirthplaceDropdown() {
+            clearTimeout(cityApiTimer);
+            citySearchSeq++;
+            const bpAcBox = document.getElementById('ms-birthplace-ac');
+            if (bpAcBox) bpAcBox.classList.add('hidden');
+            const statusEl = document.getElementById('ms-city-api-status');
+            if (statusEl) statusEl.textContent = '';
+        }
+
         function renderBirthplaceDropdown(items) {
             const bpAcBox = document.getElementById('ms-birthplace-ac');
+            if (!bpAcBox) return;
             if (!items || items.length === 0) {
                 bpAcBox.classList.add('hidden');
                 return;
             }
-            const rawDt = document.getElementById('tab-ms-raw-dt')?.value?.trim() || '';
+            const rawDt = document.getElementById('tab-ms-raw-dt')?.value.trim() || '';
             const unknownTime = document.getElementById('tab-ms-unknown-time')?.checked || false;
-            const parsedDt = parseRawDateTime12(rawDt, unknownTime);
+            const dateCtx = parseRawDateTime12(rawDt, unknownTime);
 
             bpAcBox.innerHTML = items.map(item => {
-                const utcOff = getHistoricalUtcOffsetMinutes(item.tz, parsedDt, item.stdLon);
+                const utcOff = getHistoricalUtcOffsetMinutes(item.tz, dateCtx, item.stdLon);
                 const histStdLon = utcOff / 4;
                 const off = Math.round((item.lon - histStdLon) * 4);
                 const sign = off > 0 ? '+' : '';
-                const stdTxt = histStdLon >= 0 ? `${histStdLon.toFixed(1)}°E` : `${Math.abs(histStdLon).toFixed(1)}°W`;
+                const badge = item.source === 'api'
+                    ? `<span class="text-[9px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-bold shrink-0">전세계</span>`
+                    : `<span class="text-[9px] bg-[#E8F3FF] text-[#3182F6] px-1.5 py-0.5 rounded font-bold shrink-0">추천</span>`;
                 return `
-                    <button type="button" data-pick-bp="${escapeHtml(item.label)}" data-lon="${item.lon}" data-stdlon="${item.stdLon}" data-tz="${escapeHtml(item.tz || '')}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-[#F2F4F6] flex items-center justify-between gap-2 transition">
-                        <span class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(item.label)}</span>
-                        <span class="text-[10px] font-semibold text-[#3182F6] shrink-0">표준 ${stdTxt} (${sign}${off}분)</span>
+                    <button type="button"
+                        data-pick-bp="${escapeHtml(item.label)}"
+                        data-pick-lon="${item.lon}"
+                        data-pick-std="${item.stdLon}"
+                        data-pick-tz="${escapeHtml(item.tz || '')}"
+                        class="pick-bp-btn w-full px-3 py-2.5 text-left hover:bg-[#F2F4F6] flex items-center justify-between gap-2 transition">
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(item.label)}</p>
+                            <p class="text-[10px] text-[#8B95A1]">${item.lon >= 0 ? item.lon.toFixed(2) + '°E' : Math.abs(item.lon).toFixed(2) + '°W'} · 보정 ${sign}${off}분</p>
+                        </div>
+                        ${badge}
                     </button>
                 `;
             }).join('');
@@ -1749,54 +1802,116 @@
         }
 
         function searchBirthplaces(query) {
-            const q = (query || '').trim().toLowerCase();
+            const q = (query || '').trim();
+            const lower = q.toLowerCase();
             const statusEl = document.getElementById('ms-city-api-status');
-            if (!q) {
-                document.getElementById('ms-birthplace-ac').classList.add('hidden');
-                statusEl.textContent = '';
+            if (!lower) {
+                closeBirthplaceDropdown();
                 return;
             }
 
+            const mySeq = ++citySearchSeq;
             const localHits = WORLD_BIRTHPLACES.filter(item =>
-                item.label.toLowerCase().includes(q) || item.aliases.some(a => a.includes(q))
-            );
-            renderBirthplaceDropdown(localHits.slice(0, 8));
+                item.label.toLowerCase().includes(lower) ||
+                item.aliases.some(a => a.toLowerCase().includes(lower))
+            ).map(item => ({ ...item, source: 'local' }));
+
+            renderBirthplaceDropdown(localHits.slice(0, 10));
 
             clearTimeout(cityApiTimer);
             cityApiTimer = setTimeout(async () => {
+                if (mySeq !== citySearchSeq) return;
                 try {
-                    statusEl.textContent = '검색중...';
-                    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=6&language=ko&format=json`;
+                    if (statusEl) statusEl.textContent = '검색 중...';
+                    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=ko&format=json`;
                     const resp = await fetch(url);
-                    if (!resp.ok) throw new Error('API err');
+                    if (!resp.ok) throw new Error('Geocoding API error');
                     const data = await resp.json();
-                    statusEl.textContent = '';
+                    if (mySeq !== citySearchSeq) return;
+                    if (statusEl) statusEl.textContent = '';
 
-                    if (data && Array.isArray(data.results)) {
-                        const apiHits = data.results.map(r => {
-                            const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
-                            const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
-                            return { label, lon: r.longitude, stdLon, tz: r.timezone || '' };
-                        });
+                    if (data && Array.isArray(data.results) && data.results.length > 0) {
+                        const normalizeBaseCity = (lbl) => String(lbl || '')
+                            .split(',')[0]
+                            .trim()
+                            .toLowerCase()
+                            .replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구)$/, '');
+                        const getCountryPart = (lbl) => {
+                            const parts = String(lbl || '').split(',').map(s => s.trim().toLowerCase());
+                            return parts[parts.length - 1] || '';
+                        };
+                        const getRegionHint = (lbl) => {
+                            const s = String(lbl || '');
+                            if (/강원/.test(s)) return '강원';
+                            if (/경상남|경남/.test(s)) return '경남';
+                            if (/경상북|경북/.test(s)) return '경북';
+                            if (/경기/.test(s)) return '경기';
+                            if (/충청북|충북/.test(s)) return '충북';
+                            if (/충청남|충남/.test(s)) return '충남';
+                            if (/전라북|전북/.test(s)) return '전북';
+                            if (/전라남|전남/.test(s)) return '전남';
+                            return '';
+                        };
+
+                        const hasLocalKoreaMatch = localHits.some(item => item.tz === 'Asia/Seoul');
+                        const apiHits = data.results
+                            .filter(r => {
+                                const isKorea = r.country_code === 'KR' || r.timezone === 'Asia/Seoul';
+                                // 내장 DB에서 이미 국내 시·군이 매칭된 경우, API의 국내 소규모 마을(인구 5만 미만) 제외
+                                if (hasLocalKoreaMatch && isKorea && (!r.population || r.population < 50000)) {
+                                    return false;
+                                }
+                                return true;
+                            })
+                            .map(r => {
+                                const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
+                                const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
+                                return {
+                                    label,
+                                    lon: r.longitude,
+                                    lat: r.latitude,
+                                    stdLon,
+                                    tz: r.timezone || '',
+                                    source: 'api'
+                                };
+                            });
                         const merged = [...localHits];
                         apiHits.forEach(item => {
-                            if (!merged.some(m => m.label === item.label)) merged.push(item);
+                            const itemBase = normalizeBaseCity(item.label);
+                            const itemCountry = getCountryPart(item.label);
+                            const itemRegion = getRegionHint(item.label);
+                            const dup = merged.some(m => {
+                                if (m.label.toLowerCase() === item.label.toLowerCase()) return true;
+                                const mBase = normalizeBaseCity(m.label);
+                                const mCountry = getCountryPart(m.label);
+                                const mRegion = getRegionHint(m.label);
+                                // 서로 다른 도(예: 강원 고성 vs 경남 고성, 경기도 광주 vs 광주광역시)는 별도 도시로 유지
+                                if (mRegion && itemRegion && mRegion !== itemRegion) return false;
+                                if (mBase && mBase === itemBase && mCountry === itemCountry && Math.abs(m.lon - item.lon) < 0.25) {
+                                    return true;
+                                }
+                                if (m.lat != null && item.lat != null) {
+                                    return Math.abs(m.lon - item.lon) < 0.15 && Math.abs(m.lat - item.lat) < 0.15;
+                                }
+                                return Math.abs(m.lon - item.lon) < 0.08 && mCountry === itemCountry;
+                            });
+                            if (!dup) merged.push(item);
                         });
-                        renderBirthplaceDropdown(merged.slice(0, 10));
+                        renderBirthplaceDropdown(merged.slice(0, 12));
                     }
                 } catch (_) {
-                    statusEl.textContent = '';
+                    if (mySeq === citySearchSeq && statusEl) statusEl.textContent = '';
                 }
-            }, 320);
+            }, 300);
         }
 
         // ==========================================
-        // 6. UI 이벤트 바인딩
+        // 6. UI 이벤트 바인딩 및 초기화
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             const tabs = {
-                food: { btn: document.getElementById('tab-food'), sec: document.getElementById('section-food') },
-                location: { btn: document.getElementById('tab-location'), sec: document.getElementById('section-location') },
+                food:       { btn: document.getElementById('tab-food'),       sec: document.getElementById('section-food') },
+                location:   { btn: document.getElementById('tab-location'),   sec: document.getElementById('section-location') },
                 manseryeok: { btn: document.getElementById('tab-manseryeok'), sec: document.getElementById('section-manseryeok') }
             };
 
@@ -1809,7 +1924,9 @@
                     tabs[k].btn.classList.toggle('text-gray-500', !isTarget);
                     tabs[k].sec.classList.toggle('hidden', !isTarget);
                 });
-                if (targetKey === 'manseryeok') renderManseryeokTab(true, false);
+                if (targetKey === 'manseryeok') {
+                    renderManseryeokTab(true, false);
+                }
             }
 
             tabs.food.btn.addEventListener('click', () => switchTab('food'));
@@ -1841,7 +1958,24 @@
                 });
             });
 
+            // 출생지 검색 입력
+            const bpInputEl = document.getElementById('tab-ms-birthplace');
+            bpInputEl.addEventListener('input', (e) => {
+                searchBirthplaces(e.target.value);
+            });
+            bpInputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    closeBirthplaceDropdown();
+                    renderManseryeokTab(false, true);
+                } else if (e.key === 'Escape') {
+                    closeBirthplaceDropdown();
+                }
+            });
+
+            // 만세력 보기 / 초기화 / 반영 / 저장
             document.getElementById('btn-tab-ms-calc').addEventListener('click', () => {
+                closeBirthplaceDropdown();
                 msInputState.selectedDaeunIdx = null;
                 msInputState.daeunClicked = false;
                 msInputState.selectedSaeunYear = null;
@@ -1851,6 +1985,7 @@
             });
 
             document.getElementById('btn-tab-ms-reset').addEventListener('click', () => {
+                closeBirthplaceDropdown();
                 document.getElementById('tab-ms-name').value = '';
                 document.getElementById('tab-ms-birthplace').value = '서울특별시, 수도권, 대한민국';
                 document.getElementById('tab-ms-raw-dt').value = '';
@@ -1865,10 +2000,6 @@
                 syncMsFormButtons();
                 showToast('입력란이 초기화되었습니다.');
             });
-
-            const bpInputEl = document.getElementById('tab-ms-birthplace');
-            bpInputEl.addEventListener('input', (e) => searchBirthplaces(e.target.value));
-            bpInputEl.addEventListener('change', () => renderManseryeokTab(false, true));
 
             document.getElementById('tab-ms-need').addEventListener('change', () => {
                 document.getElementById('tab-ms-status').textContent = '사용자 직접 수정됨';
@@ -1952,8 +2083,30 @@
                 showToast(`${name} 명식이 저장되었습니다.`);
             });
 
-            // 동적 클릭 위임 (대운·세운·월운·도시칩·저장리스트)
+            // 동적 클릭 위임 (출생지 드롭다운 선택 · 대운/세운/월운 · 명식 불러오기/삭제)
             document.addEventListener('click', (e) => {
+                const pickBpBtn = e.target.closest('.pick-bp-btn');
+                if (pickBpBtn) {
+                    const label = pickBpBtn.dataset.pickBp;
+                    const lon = Number(pickBpBtn.dataset.pickLon);
+                    const stdLon = Number(pickBpBtn.dataset.pickStd);
+                    const tz = pickBpBtn.dataset.pickTz || '';
+                    if (Number.isFinite(lon)) {
+                        dynamicCityCoords[label] = { lon, stdLon: Number.isFinite(stdLon) ? stdLon : 135, tz };
+                    }
+                    bpInputEl.value = label;
+                    closeBirthplaceDropdown();
+                    renderManseryeokTab(false, true);
+                    return;
+                }
+
+                if (!e.target.closest('#ms-birthplace-ac') && e.target !== bpInputEl) {
+                    const bpAcBox = document.getElementById('ms-birthplace-ac');
+                    if (bpAcBox && !bpAcBox.classList.contains('hidden')) {
+                        closeBirthplaceDropdown();
+                    }
+                }
+
                 const pickDaeunBtn = e.target.closest('.pick-daeun-btn');
                 if (pickDaeunBtn) {
                     msInputState.selectedDaeunIdx = Number(pickDaeunBtn.dataset.pickDaeun);
@@ -1979,33 +2132,6 @@
                     return;
                 }
 
-                const msCityChip = e.target.closest('.ms-city-chip');
-                if (msCityChip) {
-                    bpInputEl.value = msCityChip.dataset.msCity;
-                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
-                    renderManseryeokTab(false, true);
-                    return;
-                }
-
-                const pickBpBtn = e.target.closest('.pick-bp-btn');
-                if (pickBpBtn) {
-                    const label = pickBpBtn.dataset.pickBp;
-                    const lon = Number(pickBpBtn.dataset.lon);
-                    const stdLon = Number(pickBpBtn.dataset.stdlon);
-                    const tz = pickBpBtn.dataset.tz || '';
-                    if (!Number.isNaN(lon) && !Number.isNaN(stdLon)) {
-                        dynamicCityCoords[label] = { lon, stdLon, tz };
-                    }
-                    bpInputEl.value = label;
-                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
-                    renderManseryeokTab(false, true);
-                    return;
-                }
-
-                if (!e.target.closest('#ms-birthplace-ac') && e.target !== bpInputEl) {
-                    document.getElementById('ms-birthplace-ac').classList.add('hidden');
-                }
-
                 const loadTabProfBtn = e.target.closest('.load-tab-prof-btn');
                 if (loadTabProfBtn) {
                     activeProfileId = loadTabProfBtn.dataset.loadTabProf;
@@ -2017,8 +2143,7 @@
                 }
 
                 const delProfBtn = e.target.closest('.del-prof-btn');
-                if (delProfBtn) {
-                    if (profiles.length <= 1) return;
+                if (delProfBtn && profiles.length > 1) {
                     const pid = delProfBtn.dataset.delProf;
                     const target = profiles.find(p => p.id === pid);
                     profiles = profiles.filter(p => p.id !== pid);
@@ -2031,7 +2156,7 @@
                 }
             });
 
-            // 음식 입력창 & 빠른 추천 칩 제어
+            // 음식 입력창 제어
             const foodInput = document.getElementById('food-input');
             const clearFoodBtn = document.getElementById('clear-food-input');
             foodInput.addEventListener('input', () => {
@@ -2057,10 +2182,11 @@
                 });
             });
 
-            // 사진 첨부 & 미리보기 (모바일 고해상도 사진 자동 최적화 포함)
+            // 사진 첨부 & 압축 미리보기
             const photoInput = document.getElementById('food-photo-input');
             const previewBox = document.getElementById('photo-preview-box');
             const previewImg = document.getElementById('photo-preview-img');
+
             photoInput.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
@@ -2073,9 +2199,10 @@
                     previewBox.classList.remove('hidden');
                     showToast('음식 사진이 첨부되었습니다.');
                 } catch (_) {
-                    showToast('사진을 불러오지 못했습니다. 다시 시도해 주세요.');
+                    showToast('사진을 불러오는 중 오류가 발생했습니다.');
                 }
             });
+
             document.getElementById('remove-photo-btn').addEventListener('click', () => {
                 uploadedPhotoBase64 = null;
                 uploadedPhotoRawBase64 = null;
@@ -2084,7 +2211,7 @@
                 previewBox.classList.add('hidden');
             });
 
-            // 음식 판독 실행 (사진 첨부 시 Vercel /api/analyze 비전 AI 우선 호출 → 실패 시 로컬 자동 백업)
+            // 음식 판독 실행 (비전 AI 서버 우선 호출 → 미연결 시 로컬 맞춤형 DB/색채 백업)
             const analyzeFoodBtn = document.getElementById('analyze-food-btn');
             analyzeFoodBtn.addEventListener('click', async () => {
                 const text = foodInput.value.trim();
@@ -2093,78 +2220,74 @@
                     return;
                 }
 
-                const originalBtnHtml = analyzeFoodBtn.innerHTML;
-                let ratios, notes, title, customSummary = '', customTip = '';
+                const origBtnHtml = analyzeFoodBtn.innerHTML;
+                let ratios, notes, title, serverTip = null;
 
-                try {
-                    if (uploadedPhotoRawBase64) {
-                        analyzeFoodBtn.disabled = true;
-                        analyzeFoodBtn.innerHTML = '<span>⏳</span> AI 비전 · 본초 오행 정밀 판독 중...';
-                        const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, text);
-                        if (aiRes) {
-                            ratios = normalizeRatios(aiRes.ratios);
-                            title = aiRes.name;
-                            notes = [aiRes.baseReason, aiRes.cookingReason].filter(Boolean);
-                            customSummary = aiRes.summary || '';
-                            customTip = aiRes.tip || '';
-                        }
-                    }
-
-                    if (!ratios) {
-                        if (text) {
-                            const res = analyzeFoodText(text);
-                            ratios = normalizeRatios(res.ratios);
-                            notes = res.notes;
-                            title = text;
-                        } else {
-                            ratios = normalizeRatios(analyzeImageColors(previewImg));
-                            notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
-                            title = '첨부한 식단 사진';
-                        }
-                    }
-
-                    const prof = getActiveProfile();
-                    const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                    const dominantMeta = OHAENG_META[dominantKey];
-                    const score = evaluateHarmony(ratios);
-                    const needKey = prof.needEl || 'water';
-                    const exKey = prof.excessEl || 'fire';
-
-                    document.getElementById('food-result-title').textContent = title;
-                    document.getElementById('food-harmony-score').textContent = `${score}점`;
-                    document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-
-                    const badge = document.getElementById('food-result-badge');
-                    if (score >= 78) {
-                        badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
-                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-                    } else if (score >= 60) {
-                        badge.textContent = '👍 무난하고 조화로운 식단';
-                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-                    } else {
-                        badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
-                        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-                    }
-
-                    renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
-
-                    document.getElementById('food-analysis-desc').textContent = customSummary
-                        ? `${customSummary}${notes.length ? ` (${notes.join(' · ')})` : ''}`
-                        : `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${OHAENG_META[needKey].name}) 및 주의 오행(${OHAENG_META[exKey].name}) 기준으로 ${dominantMeta.name} 에너지가 중심을 이룹니다.`;
-
-                    const pairHints = {
-                        wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
-                        fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
-                        earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
-                        metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
-                        water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
-                    };
-                    document.getElementById('food-pairing-tip').textContent = customTip || pairHints[needKey];
-                    document.getElementById('food-result-card').classList.remove('hidden');
-                } finally {
+                if (uploadedPhotoRawBase64) {
+                    analyzeFoodBtn.disabled = true;
+                    analyzeFoodBtn.innerHTML = `<span>⏳</span> 비전 AI로 음식 오행 정밀 판독 중...`;
+                    const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, text);
                     analyzeFoodBtn.disabled = false;
-                    analyzeFoodBtn.innerHTML = originalBtnHtml;
+                    analyzeFoodBtn.innerHTML = origBtnHtml;
+
+                    if (aiRes) {
+                        ratios = normalizeRatios(aiRes.ratios);
+                        title = aiRes.name || text || 'AI 판독 식단';
+                        notes = [aiRes.summary || aiRes.baseReason || 'Gemini 비전 AI 정밀 판독 결과'];
+                        serverTip = aiRes.tip || null;
+                    }
                 }
+
+                if (!ratios) {
+                    if (text) {
+                        const res = analyzeFoodText(text);
+                        ratios = res.ratios;
+                        notes = res.notes;
+                        title = text;
+                    } else {
+                        ratios = analyzeImageColors(previewImg);
+                        notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
+                        title = '첨부한 식단 사진';
+                    }
+                }
+
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const prof = getActiveProfile();
+                const needMeta = OHAENG_META[prof.needEl || 'water'];
+                const exMeta = OHAENG_META[prof.excessEl || 'fire'];
+
+                document.getElementById('food-result-title').textContent = title;
+                document.getElementById('food-harmony-score').textContent = `${score}점`;
+                document.getElementById('food-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+
+                const badge = document.getElementById('food-result-badge');
+                if (score >= 78) {
+                    badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                } else if (score >= 58) {
+                    badge.textContent = '👍 무난하고 조화로운 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                } else {
+                    badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                }
+
+                renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
+
+                document.getElementById('food-analysis-desc').textContent =
+                    `판독 근거: ${notes.join(' · ')}. ${prof.name}님의 보완 목표(${needMeta.name})와 주의 오행(${exMeta.name}) 기준으로 ${dominantMeta.name} 기운이 중심을 이룹니다.`;
+
+                const pairHints = {
+                    wood: '부추·미나리·키위·들깨·보리차 등 청색/산미 기운을 곁들이면 간기 소통에 좋습니다.',
+                    fire: '고사리·취나물·인삼차·옥수수·복숭아 등 양기를 돋우는 식재료를 함께 드세요.',
+                    earth: '시금치·당근·양배추·단호박·곶감·두부 등 비위를 편안하게 하는 토기 음식이 좋습니다.',
+                    metal: '배추·도라지·고추냉이·달래·계란·수정과 등 폐기와 수렴을 돕는 식재료를 추천합니다.',
+                    water: '검은콩·검은깨·메밀·미역·가지·대추차 등 신장의 진액을 보충하는 음식을 곁들이세요.'
+                };
+                document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
+                document.getElementById('food-result-card').classList.remove('hidden');
             });
 
             // 위치 환경 칩 선택
@@ -2180,12 +2303,6 @@
                 });
             });
 
-            // 위치 텍스트 직접 수정 시 이전 GPS 좌표 초기화
-            const locationInputEl = document.getElementById('location-input');
-            locationInputEl.addEventListener('input', () => {
-                lastGpsCoords = null;
-            });
-
             // GPS 감지
             document.getElementById('gps-detect-btn').addEventListener('click', () => {
                 if (!navigator.geolocation) {
@@ -2195,80 +2312,76 @@
                 showToast('현재 위치 좌표를 확인 중입니다...');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        lastGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                        const lat = pos.coords.latitude.toFixed(3);
-                        const lon = pos.coords.longitude.toFixed(3);
-                        locationInputEl.value = `현재 GPS 위치 (${lat}, ${lon})`;
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        lastGpsCoords = { lat, lng };
+                        document.getElementById('location-input').value = `현재 GPS 위치 (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
                         showToast('GPS 위치가 입력되었습니다.');
                     },
                     () => {
                         lastGpsCoords = null;
-                        locationInputEl.value = '서울특별시 중심권';
+                        document.getElementById('location-input').value = '서울특별시 중심권';
                         showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
                     }
                 );
             });
 
-            // 위치 판독 실행 (Vercel /api/analyze 지형·풍수 AI 우선 호출 → 실패 시 로컬 자동 백업)
+            // 위치 판독 실행 (서버 우선 호출 → 미연결 시 로컬 지형 판독 백업)
             const analyzeLocBtn = document.getElementById('analyze-location-btn');
             analyzeLocBtn.addEventListener('click', async () => {
-                const rawLocText = locationInputEl.value.trim();
-                const locText = rawLocText || '현재 머무는 공간';
-                const originalLocHtml = analyzeLocBtn.innerHTML;
+                const rawLocText = document.getElementById('location-input').value.trim();
+                const origBtnHtml = analyzeLocBtn.innerHTML;
+                let locText = rawLocText || '현재 머무는 공간';
+                let ratios = null;
+                let serverDesc = null;
+                let serverTip = null;
 
-                let ratios, finalTitle = locText, customDesc = '', customTip = '';
-
-                try {
-                    if (rawLocText || lastGpsCoords) {
-                        analyzeLocBtn.disabled = true;
-                        analyzeLocBtn.innerHTML = '<span>⏳</span> 공간 · 지형 풍수 기운 정밀 분석 중...';
-                        const queryForApi = lastGpsCoords && rawLocText.startsWith('현재 GPS 위치') ? '' : rawLocText;
-                        const aiLoc = await callBackendLocationAI(queryForApi, lastGpsCoords);
-                        if (aiLoc) {
-                            ratios = normalizeRatios(aiLoc.ratios);
-                            finalTitle = aiLoc.place;
-                            if (lastGpsCoords) locationInputEl.value = aiLoc.place;
-                            customDesc = aiLoc.summary || '';
-                            const goodPart = aiLoc.goodFor ? `유리한 활동: ${aiLoc.goodFor}` : '';
-                            customTip = [goodPart, aiLoc.tip].filter(Boolean).join(' · ');
-                        }
-                    }
-
-                    if (!ratios) {
-                        const envRatios = {
-                            city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
-                            nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
-                            water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
-                        };
-
-                        ratios = { ...envRatios[selectedEnvType] };
-                        if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
-                        if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
-                        if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
-                        ratios = normalizeRatios(ratios);
-                    }
-
-                    const prof = getActiveProfile();
-                    const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
-                    const dominantMeta = OHAENG_META[dominantKey];
-                    const score = evaluateHarmony(ratios);
-                    const needKey = prof.needEl || 'water';
-
-                    document.getElementById('loc-result-title').textContent = finalTitle;
-                    document.getElementById('loc-harmony-score').textContent = `${score}점`;
-                    document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
-                    renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
-
-                    document.getElementById('loc-analysis-desc').textContent = customDesc
-                        || `선택하신 '${finalTitle}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${OHAENG_META[needKey].name})과 상호작용하여 에너지 순환을 돕습니다.`;
-                    document.getElementById('loc-action-tip').textContent = customTip
-                        || `추천 개운 행동: ${OHAENG_META[needKey].name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
-
-                    document.getElementById('location-result-card').classList.remove('hidden');
-                } finally {
+                if (rawLocText || lastGpsCoords) {
+                    analyzeLocBtn.disabled = true;
+                    analyzeLocBtn.innerHTML = `<span>⏳</span> 공간·풍수 AI 기운 분석 중...`;
+                    const aiLoc = await callBackendLocationAI(rawLocText, lastGpsCoords);
                     analyzeLocBtn.disabled = false;
-                    analyzeLocBtn.innerHTML = originalLocHtml;
+                    analyzeLocBtn.innerHTML = origBtnHtml;
+
+                    if (aiLoc) {
+                        locText = aiLoc.place || locText;
+                        ratios = normalizeRatios(aiLoc.ratios);
+                        serverDesc = aiLoc.summary || null;
+                        serverTip = aiLoc.tip || null;
+                    }
                 }
+
+                if (!ratios) {
+                    const envRatios = {
+                        city:   { wood: 10, fire: 35, earth: 20, metal: 25, water: 10 },
+                        nature: { wood: 50, fire: 15, earth: 20, metal: 5,  water: 10 },
+                        water:  { wood: 15, fire: 5,  earth: 15, metal: 15, water: 50 }
+                    };
+                    ratios = { ...envRatios[selectedEnvType] };
+                    if (/산|숲|공원|수목원/.test(locText)) { ratios.wood += 20; ratios.fire -= 10; ratios.metal -= 10; }
+                    if (/강|바다|해운대|호수|천|해변/.test(locText)) { ratios.water += 20; ratios.fire -= 10; ratios.earth -= 10; }
+                    if (/강남|여의도|종로|빌딩|역/.test(locText)) { ratios.metal += 15; ratios.fire += 10; ratios.wood -= 15; ratios.water -= 10; }
+                    ratios = normalizeRatios(ratios);
+                }
+
+                const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
+                const dominantMeta = OHAENG_META[dominantKey];
+                const score = evaluateHarmony(ratios);
+                const prof = getActiveProfile();
+                const needMeta = OHAENG_META[prof.needEl || 'water'];
+
+                document.getElementById('loc-result-title').textContent = locText;
+                document.getElementById('loc-harmony-score').textContent = `${score}점`;
+                document.getElementById('loc-dominant-element').textContent = `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`;
+                renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', ratios);
+
+                document.getElementById('loc-analysis-desc').textContent = serverDesc ||
+                    `선택하신 '${locText}' 공간은 ${dominantMeta.name} 기운이 강하게 흐르는 지형입니다. ${prof.name}님의 보완 오행(${needMeta.name})과 상호작용하여 에너지 순환을 돕습니다.`;
+                document.getElementById('loc-action-tip').textContent = serverTip
+                    ? `💡 ${serverTip}`
+                    : `추천 개운 행동: ${needMeta.name} 방위(목=동, 화=남, 토=중앙, 금=서, 수=북)를 바라보며 잠시 심호흡하거나 해당 오행 차를 마셔보세요.`;
+
+                document.getElementById('location-result-card').classList.remove('hidden');
             });
 
             // 초기 실행
