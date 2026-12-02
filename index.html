@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행 데일리 · 정밀 진태양시 만세력 & 음식·위치 판독기</title>
+    <title>오행 데일리 · 정밀 진태양시 만세력 & 걸신·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,7 +49,7 @@
                         <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">정밀 진태양시</span>
                     </h1>
                 </div>
-                <button id="open-profile-btn" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-bold text-gray-700">
+                <button id="open-profile-btn" type="button" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-bold text-gray-700">
                     <span id="header-user-name">나 (본인)</span>
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                 </button>
@@ -70,20 +70,20 @@
                         <p id="today-iljin-text" class="text-[11px] text-slate-400 mt-1 truncate">진태양시 보정 계산 중...</p>
                     </div>
                 </div>
-                <button id="go-manseryeok-shortcut" class="shrink-0 text-[11px] text-slate-300 underline underline-offset-2 hover:text-white px-1.5 py-1">만세력</button>
+                <button id="go-manseryeok-shortcut" type="button" class="shrink-0 text-[11px] text-slate-300 underline underline-offset-2 hover:text-white px-1.5 py-1">만세력</button>
             </div>
         </header>
 
-        <!-- 2. 탭 네비게이션 (음식·식단 / 위치·공간 / 만세력) -->
+        <!-- 2. 탭 네비게이션 (걸신 / 위치·공간 / 만세력) -->
         <nav class="px-5 pt-4">
             <div class="bg-gray-200/80 p-1 rounded-2xl grid grid-cols-3 gap-1">
-                <button id="tab-food" class="tab-btn bg-white text-gray-900 shadow-sm py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
-                    <span>🍱</span> 음식·식단
+                <button id="tab-food" type="button" class="tab-btn bg-white text-gray-900 shadow-sm py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                    <span>🍱</span> 걸신
                 </button>
-                <button id="tab-location" class="tab-btn text-gray-500 hover:text-gray-800 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                <button id="tab-location" type="button" class="tab-btn text-gray-500 hover:text-gray-800 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
                     <span>🧭</span> 위치·공간
                 </button>
-                <button id="tab-manseryeok" class="tab-btn text-gray-500 hover:text-gray-800 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                <button id="tab-manseryeok" type="button" class="tab-btn text-gray-500 hover:text-gray-800 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
                     <span>📜</span> 만세력
                 </button>
             </div>
@@ -92,78 +92,116 @@
         <!-- 3. 메인 컨텐츠 영역 -->
         <main class="flex-1 px-4 py-4 space-y-4 pb-24">
 
-            <!-- [A] 음식·식단 오행 판독 섹션 (기존 맞춤형 DB 100% 유지) -->
+            <!-- ========================================================= -->
+            <!-- [A] 걸신 (토스 앱 스타일 · 이름 검색 / 이미지로 검색 탭 분리) -->
+            <!-- ========================================================= -->
             <section id="section-food" class="space-y-4">
-                <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-extrabold text-gray-900">오늘 먹을 음식이나 식단 입력</h2>
-                        <span class="text-[11px] text-gray-400">텍스트 또는 사진</span>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <input id="food-input" type="text" placeholder="예: 취나물, 고등어구이, 수정과, 고추냉이..." class="w-full bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition pr-9" />
-                            <button id="clear-food-input" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
-                        </div>
-                        <label for="food-photo-input" class="cursor-pointer bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 flex items-center justify-center text-slate-700 border border-slate-200" title="음식 사진 첨부">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        </label>
-                        <input id="food-photo-input" type="file" accept="image/*" class="hidden" />
-                    </div>
-
-                    <div id="photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
-                        <img id="photo-preview-img" src="" alt="음식 사진 미리보기" class="w-full h-44 object-cover" />
-                        <button id="remove-photo-btn" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full hover:bg-black transition">사진 삭제 ✕</button>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">취나물</button>
-                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">고등어구이·배춧국</button>
-                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">수정과·곶감호두말이</button>
-                        <button type="button" class="quick-food-chip text-[11px] bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-600 px-2.5 py-1 rounded-xl font-medium transition">고사리나물·흑미밥</button>
-                    </div>
-
-                    <button id="analyze-food-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
-                        <span>✨</span> 내 사주와 음식 오행 궁합 판독하기
-                    </button>
-                </div>
-
-                <!-- 음식 판독 결과 카드 -->
-                <div id="food-result-card" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+                <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100/80 space-y-4">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span id="food-result-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">최적의 보완 식단</span>
-                            <h3 id="food-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">분석된 음식명</h3>
+                            <h2 class="text-[20px] font-extrabold tracking-tight text-[#191F28]">걸신</h2>
+                            <p class="text-[12px] text-[#6B7684] mt-0.5">음식 이름이나 사진으로 내 사주와의 오행 궁합을 조회해요</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] shrink-0">오행 조회</span>
+                    </div>
+
+                    <!-- 검색 방식 서브 탭: 이름 검색 / 이미지로 검색 -->
+                    <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#F2F4F6]">
+                        <button id="subtab-food-name" type="button" class="py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition">
+                            이름 검색
+                        </button>
+                        <button id="subtab-food-image" type="button" class="py-2.5 rounded-xl text-[12.5px] font-semibold text-[#6B7684] hover:text-[#191F28] transition">
+                            이미지로 검색
+                        </button>
+                    </div>
+
+                    <!-- 1) 이름으로 검색 영역 -->
+                    <div id="food-panel-name" class="space-y-3.5 animate-slide-up">
+                        <label for="food-input" class="block text-[14px] font-extrabold text-[#191F28]">이름으로 검색</label>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <input id="food-input" type="text" placeholder="예 : 냉이 소고기 라면" class="w-full bg-[#F2F4F6] border border-transparent focus:border-[#3182F6] focus:bg-white rounded-2xl px-4 py-3 text-[13px] font-semibold text-[#191F28] placeholder:text-[#8B95A1] outline-none transition pr-9" />
+                                <button id="clear-food-input" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#8B95A1] hover:text-[#333D4B] text-xs p-1">✕</button>
+                            </div>
+                            <button id="analyze-food-btn" type="button" class="shrink-0 bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.98] text-white font-bold text-[13px] px-5 py-3 rounded-2xl transition shadow-sm">
+                                조회
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">냉이 소고기 라면</button>
+                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">취나물</button>
+                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">고등어구이·배춧국</button>
+                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">고사리나물·흑미밥</button>
+                        </div>
+                    </div>
+
+                    <!-- 2) 이미지로 검색 영역 -->
+                    <div id="food-panel-image" class="hidden space-y-3.5 animate-slide-up">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[14px] font-extrabold text-[#191F28]">이미지로 검색</span>
+                            <span class="text-[11px] font-medium text-[#8B95A1]">사진을 올려 오행 판독</span>
+                        </div>
+
+                        <label for="food-photo-input" class="cursor-pointer w-full bg-[#F2F4F6] hover:bg-[#E9ECF0] border border-dashed border-[#D1D6DB] rounded-[20px] py-8 px-4 flex flex-col items-center justify-center gap-2.5 transition">
+                            <div class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#191F28]">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <span id="photo-picker-label" class="text-[13.5px] font-bold text-[#191F28]">음식 사진 선택하기</span>
+                            <span class="text-[11.5px] text-[#8B95A1]">카메라 촬영 또는 앨범에서 선택</span>
+                        </label>
+                        <input id="food-photo-input" type="file" accept="image/*" class="hidden" />
+
+                        <div id="photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50">
+                            <img id="photo-preview-img" src="" alt="음식 사진 미리보기" class="w-full h-44 object-cover" />
+                            <button id="remove-photo-btn" type="button" class="absolute top-2.5 right-2.5 bg-black/65 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full hover:bg-black transition">사진 삭제 ✕</button>
+                        </div>
+
+                        <button id="analyze-photo-btn" type="button" class="w-full bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.98] text-white font-bold text-[13.5px] py-3.5 rounded-2xl transition shadow-sm">
+                            이미지로 조회
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 음식 판독 결과 카드 (토스 앱 스타일) -->
+                <div id="food-result-card" class="hidden bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100/80 space-y-4 animate-slide-up">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="food-result-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">최적의 보완 식단</span>
+                            <h3 id="food-result-title" class="text-[18px] font-extrabold text-[#191F28] mt-1.5">분석된 음식명</h3>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="text-[10px] text-gray-400 block">오행 조화 지수</span>
-                            <span id="food-harmony-score" class="text-2xl font-black text-indigo-600">92점</span>
+                            <span class="text-[11px] text-[#8B95A1] block">오행 조화 지수</span>
+                            <span id="food-harmony-score" class="text-[24px] font-black text-[#3182F6]">92점</span>
                         </div>
                     </div>
 
-                    <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex justify-between text-[11px] font-bold text-gray-600">
+                    <div class="bg-[#F2F4F6] rounded-2xl p-4 space-y-2.5">
+                        <div class="flex justify-between text-[12px] font-bold text-[#4E5968]">
                             <span>식재료 오행(五行) 기운 분포</span>
-                            <span id="food-dominant-element" class="text-indigo-600">주축: 화(火)</span>
+                            <span id="food-dominant-element" class="text-[#3182F6]">주축: 화(火)</span>
                         </div>
-                        <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="food-ratio-bar"></div>
-                        <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="food-ratio-labels"></div>
+                        <div class="w-full h-3 rounded-full overflow-hidden flex bg-[#E5E8EB]" id="food-ratio-bar"></div>
+                        <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-bold pt-0.5" id="food-ratio-labels"></div>
                     </div>
 
-                    <div class="space-y-2.5 text-xs leading-relaxed">
-                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
-                            <p class="font-bold text-indigo-900 mb-1">📜 기미론 · 만세력 맞춤 풀이</p>
-                            <p id="food-analysis-desc" class="text-gray-700"></p>
+                    <div class="space-y-2.5 text-[13px] leading-relaxed">
+                        <div class="bg-[#F9FAFB] rounded-2xl p-4">
+                            <p class="font-bold text-[#191F28] mb-1">📜 기미론 · 만세력 맞춤 풀이</p>
+                            <p id="food-analysis-desc" class="text-[#4E5968]"></p>
                         </div>
-                        <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3.5">
-                            <p class="font-bold text-amber-900 mb-1">💡 함께 곁들이면 좋은 균형 식재료</p>
-                            <p id="food-pairing-tip" class="text-gray-700"></p>
+                        <div class="bg-[#E8F3FF]/65 rounded-2xl p-4">
+                            <p class="font-bold text-[#1B64DA] mb-1">💡 함께 곁들이면 좋은 균형 식재료</p>
+                            <p id="food-pairing-tip" class="text-[#333D4B]"></p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- [B] 내 위치·공간 기운 판독 섹션 -->
+            <!-- [B] 내 위치·공간 기운 판독 섹션 (기존 100% 유지) -->
             <section id="section-location" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
@@ -174,7 +212,7 @@
                     <div class="space-y-2.5">
                         <div class="flex gap-2">
                             <input id="location-input" type="text" placeholder="예: 서울 강남구, 한강공원, 해운대, 북한산..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
-                            <button id="gps-detect-btn" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
+                            <button id="gps-detect-btn" type="button" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
                                 <span>📍</span> GPS
                             </button>
                         </div>
@@ -186,7 +224,7 @@
                         </div>
                     </div>
 
-                    <button id="analyze-location-btn" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <button id="analyze-location-btn" type="button" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
                         <span>🧭</span> 현재 공간과 내 사주 기운 조화 보기
                     </button>
                 </div>
@@ -221,7 +259,7 @@
                 </div>
             </section>
 
-            <!-- [C] 命式 MANSE · 정통 만세력 탭 (요청하신 index.html 디자인·설정 100% 복원) -->
+            <!-- [C] 命式 MANSE · 정통 만세력 탭 (백업본 100% 그대로 유지) -->
             <section id="section-manseryeok" class="hidden space-y-3.5">
 
                 <!-- C-1. 만세력 입력 카드 -->
@@ -473,7 +511,7 @@
                 note: '종자·견과·산미 생발 간혈 윤택 — 목(木) 주축'
             },
             {
-                kw: ['파인애플', '딸기', '호두', '잣', '보이차', '녹차', '오미자', '오미자차', '칡', '오가피', '사이다', '커피크림', '키위', '골드키위', '참다래', '다래', '보리', '보리밥', '보리차', '밀', '밀가루', '잠두콩', '강낭콩', '피자', '스파게티', '파스타', '마카로니'],
+                kw: ['파인애플', '딸기', '호두', '잣', '보이차', '녹차', '오미자', '오미자차', '칡', '오가피', '사이다', '커피크림', '키위', '골드키위', '참다래', '다래', '보리', '보리밥', '보리차', '밀', '밀가루', '라면', '국수', '우동', '잠두콩', '강낭콩', '피자', '스파게티', '파스타', '마카로니'],
                 ratios: { wood: 55, fire: 15, earth: 20, metal: 0, water: 10 },
                 note: '산미(신맛)·청색·곡류 생발 입간(入肝) — 목(木) 주축'
             },
@@ -545,7 +583,6 @@
 
         // 동명 도시 구분 + 국내 시·군 및 해외 주요 도시 확장 DB (IANA 타임존 포함)
         const WORLD_BIRTHPLACES = [
-            // 수도권
             { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '강화'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '수원시, 경기도, 대한민국',             aliases: ['수원', 'suwon', '오산', '화성'], lon: 127.03, stdLon: 135, tz: 'Asia/Seoul' },
@@ -556,13 +593,11 @@
             { label: '의정부시, 경기도, 대한민국',           aliases: ['의정부', 'uijeongbu', '남양주', '구리', '양주', '동두천', '포천', '연천'], lon: 127.05, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '평택시, 경기도, 대한민국',             aliases: ['평택', 'pyeongtaek', '안성'], lon: 127.11, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju', '양평', '가평'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
-            // 강원권
             { label: '춘천시, 강원특별자치도, 대한민국',     aliases: ['춘천', 'chuncheon', '홍천', '화천', '양구', '인제', '철원'], lon: 127.73, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '원주시, 강원특별자치도, 대한민국',     aliases: ['원주', 'wonju', '횡성', '영월', '평창'], lon: 127.95, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '강릉시, 강원특별자치도, 대한민국',     aliases: ['강릉', 'gangneung', '동해', '삼척', '태백', '정선'], lon: 128.88, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '속초시, 강원특별자치도, 대한민국',     aliases: ['속초', 'sokcho', '양양'], lon: 128.59, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul' },
-            // 충청권
             { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '계룡', '금산', '옥천', '영동'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '세종특별자치시, 충청권, 대한민국',     aliases: ['세종', 'sejong', '공주'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '청주시, 충청북도, 대한민국',           aliases: ['청주', 'cheongju', '진천', '증평', '괴산', '음성', '보은'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
@@ -570,14 +605,12 @@
             { label: '천안시, 충청남도, 대한민국',           aliases: ['천안', 'cheonan', '아산', 'asan'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '서산시, 충청남도, 대한민국',           aliases: ['서산', 'seosan', '당진', '태안', '홍성', '예산', '보령', '서천'], lon: 126.45, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '논산시, 충청남도, 대한민국',           aliases: ['논산', 'nonsan', '부여', '청양'], lon: 127.10, stdLon: 135, tz: 'Asia/Seoul' },
-            // 호남권
             { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '나주', '담양', '화순', '장성', '영광', '함평'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '전주시, 전북특별자치도, 대한민국',     aliases: ['전주', 'jeonju', '완주', '진안', '무주', '장수', '임실'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '익산시, 전북특별자치도, 대한민국',     aliases: ['익산', 'iksan', '군산', 'gunsan', '김제', '부안', '고창', '정읍'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '남원시, 전북특별자치도, 대한민국',     aliases: ['남원', 'namwon', '순창', '곡성', '구례'], lon: 127.39, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '목포시, 전라남도, 대한민국',           aliases: ['목포', 'mokpo', '무안', '신안', '영암', '해남', '진도', '완도', '강진', '장흥'], lon: 126.39, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '여수시, 전라남도, 대한민국',           aliases: ['여수', 'yeosu', '순천', 'suncheon', '광양', 'gwangyang', '고흥', '보성'], lon: 127.66, stdLon: 135, tz: 'Asia/Seoul' },
-            // 영남권
             { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '경산', '영천', '청도', '칠곡', '성주', '고령'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '구미시, 경상북도, 대한민국',           aliases: ['구미', 'gumi', '김천', '상주', '문경', '예천'], lon: 128.34, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '안동시, 경상북도, 대한민국',           aliases: ['안동', 'andong', '영주', '봉화', '영양', '의성', '군위', '청송'], lon: 128.73, stdLon: 135, tz: 'Asia/Seoul' },
@@ -588,10 +621,8 @@
             { label: '진주시, 경상남도, 대한민국',           aliases: ['진주', 'jinju', '사천', '하동', '산청', '함양', '거창', '합천', '의령'], lon: 128.11, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '통영시, 경상남도, 대한민국',           aliases: ['통영', 'tongyeong', '거제', 'geoje', '남해'], lon: 128.43, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul' },
-            // 제주권
             { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '서귀포시, 제주특별자치도, 대한민국',   aliases: ['서귀포', 'seogwipo'], lon: 126.56, stdLon: 135, tz: 'Asia/Seoul' },
-            // 아시아 주요 도시
             { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마', '지바', '사이타마'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
             { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', 'kyoto', '고베', 'kobe', '나고야', 'nagoya'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
             { label: '후쿠오카, 후쿠오카현, 일본',           aliases: ['후쿠오카', 'fukuoka', '삿포로', 'sapporo'], lon: 130.40, stdLon: 135, tz: 'Asia/Tokyo' },
@@ -606,7 +637,6 @@
             { label: '마닐라, 메트로마닐라, 필리핀',         aliases: ['마닐라', '필리핀', 'manila', 'philippines'], lon: 120.98, stdLon: 120, tz: 'Asia/Manila' },
             { label: '자카르타, 자카르타, 인도네시아',       aliases: ['자카르타', '인도네시아', 'jakarta', 'indonesia'], lon: 106.85, stdLon: 105, tz: 'Asia/Jakarta' },
             { label: '뉴델리, 델리, 인도',                   aliases: ['뉴델리', '델리', '인도', 'new delhi', 'delhi', 'india'], lon: 77.21, stdLon: 82.5, tz: 'Asia/Kolkata' },
-            // 미주 주요 도시
             { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc', '보스턴', '워싱턴'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
             { label: '시카고, 일리노이주, 미국',             aliases: ['시카고', 'chicago', '휴스턴', '댈러스'], lon: -87.63, stdLon: -90, tz: 'America/Chicago' },
             { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles', '샌디에이고'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
@@ -615,7 +645,6 @@
             { label: '호놀룰루, 하와이주, 미국',             aliases: ['하와이', '호놀룰루', 'hawaii', 'honolulu'], lon: -157.86, stdLon: -150, tz: 'Pacific/Honolulu' },
             { label: '토론토, 온타리오주, 캐나다',           aliases: ['토론토', 'toronto', '몬트리올', '오타와', '캐나다'], lon: -79.38, stdLon: -75, tz: 'America/Toronto' },
             { label: '밴쿠버, 브리티시컬럼비아주, 캐나다',   aliases: ['밴쿠버', 'vancouver'], lon: -123.12, stdLon: -120, tz: 'America/Vancouver' },
-            // 유럽·오세아니아 주요 도시
             { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london', 'uk'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
             { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75, tz: 'America/Toronto' },
             { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris', 'france'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
@@ -630,7 +659,6 @@
             { label: '오클랜드, 오클랜드, 뉴질랜드',         aliases: ['오클랜드', '뉴질랜드', 'auckland', 'new zealand'], lon: 174.76, stdLon: 180, tz: 'Pacific/Auckland' }
         ];
 
-        // API로 선택한 동적 도시 좌표·타임존 캐시
         const dynamicCityCoords = {};
 
         function escapeHtml(str) {
@@ -641,7 +669,6 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // 시대별·지역별 역사적 표준시(UTC 오프셋 분) 정밀 산출 (IANA TZDB + 역사적 표준시 보정)
         function getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon) {
             const y = dateCtx?.y ?? new Date().getFullYear();
             const m = dateCtx?.m ?? (new Date().getMonth() + 1);
@@ -681,13 +708,13 @@
 
             const ymd = y * 10000 + m * 100 + d;
             if (tzName === 'Europe/Paris') {
-                if (ymd >= 18910315 && ymd <= 19110310) return 9.35; // 파리 평균시 (2°20'15"E)
-                if (ymd >= 19110311 && ymd < 19400614) return 0;     // GMT (0°E)
-                return 60;                                           // CET (15°E)
+                if (ymd >= 18910315 && ymd <= 19110310) return 9.35;
+                if (ymd >= 19110311 && ymd < 19400614) return 0;
+                return 60;
             }
             if (tzName === 'Asia/Seoul') {
-                if ((ymd >= 19080401 && ymd <= 19111231) || (ymd >= 19540321 && ymd <= 19610809)) return 510; // UTC+8:30 (127.5°E)
-                return 540; // UTC+9:00 (135°E)
+                if ((ymd >= 19080401 && ymd <= 19111231) || (ymd >= 19540321 && ymd <= 19610809)) return 510;
+                return 540;
             }
 
             return (fallbackStdLon || 0) * 4;
@@ -735,7 +762,6 @@
                     return buildResult(item.label, item.lon, item.stdLon, item.tz);
                 }
             }
-            // 국내 지명(한글 또는 Korea 포함)인데 DB에 아직 없는 경우 대한민국 평균 경도(127.5°E) + 역사적 표준시 자동 적용
             if (/[가-힣]/.test(raw) || lower.includes('korea') || lower.includes('대한민국')) {
                 return buildResult(`${raw} (대한민국 기준)`, 127.50, 135, 'Asia/Seoul');
             }
@@ -909,7 +935,6 @@
 
             let hourPillar = null;
             if (hasTime) {
-                // 진태양시(평균태양시) 보정이 완료된 시각이므로 정시 기준(자시 23:00~00:59, 축시 01:00~02:59) 적용
                 const totalMins = shh * 60 + smm;
                 const hourBranchIdx = Math.floor(((totalMins + 60) % 1440) / 120);
                 const ziHourStemStart = (dayStemIdx % 5) * 2;
@@ -1219,6 +1244,7 @@
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
+            if (!box) return;
             box.textContent = msg;
             box.classList.remove('hidden');
             clearTimeout(toastTimer);
@@ -1422,7 +1448,6 @@
                 </div>
             `;
 
-            // 대운 9열 (우→좌)
             daeunRow.innerHTML = [...calc.daeunList].reverse().map(d => {
                 const picked = activeDaeun && activeDaeun.idx === d.idx;
                 const sTile = TILE_STYLES[d.stem.el];
@@ -1444,7 +1469,6 @@
                 `;
             }).join('');
 
-            // 세운 10열 (우→좌)
             if (activeDaeun) {
                 saeunSection.classList.remove('hidden');
                 document.getElementById('ms-saeun-title').textContent = `歲運 | 세운 (${activeDaeun.age}세 대운 · 10년)`;
@@ -1475,7 +1499,6 @@
                 saeunSection.classList.add('hidden');
             }
 
-            // 월운 12개월 (6열×2행)
             if (activeSaeun) {
                 wolunSection.classList.remove('hidden');
                 document.getElementById('ms-wolun-title').textContent = `月運 | ${activeSaeun.year}년 월운 (12개월)`;
@@ -1509,7 +1532,6 @@
                 document.getElementById('tab-ms-status').textContent = `보완 ${OHAENG_META[calc.weakestEl].name} 자동 산출`;
             }
 
-            // 저장된 명식 리스트
             const savedListEl = document.getElementById('tab-ms-saved-list');
             savedListEl.innerHTML = profiles.map(p => {
                 const isCur = p.id === activeProfileId;
@@ -1732,7 +1754,6 @@
             return null;
         }
 
-        // AI 텍스트 자동 판독 결과 로컬 캐시 (동일 음식 재검색 시 즉시 응답)
         const AI_FOOD_CACHE_KEY = 'ohaeng_ai_food_cache_v1';
         function getCachedAiFood(query) {
             try {
@@ -1770,7 +1791,7 @@
 - 토(土) 주축 (50~55%): 단감(감·홍시), 참외, 바나나, 멜론, 찹쌀, 멥쌀(쌀·밥·떡), 기장, 메조·차조, 탱자, 후박, 보리싹, 시금치, 당근(홍당무), 양배추, 브로콜리, 미나리, 감자, 청경채, 파프리카, 콜리플라워, 소고기, 토끼고기, 미꾸라지(추어탕), 문어, 대추(대추차), 고구마, 호박, 꿀, 설탕, 연근, 버터, 인삼차, 둥글레차, 칡차, 구기자차, 식혜, 감초차, 아이스크림, 쌀국수, 당면, 카레, 엿, 연유, 야콘
 - 금(金) 주축 (50~60%): 배추, 표고버섯, 고추냉이(와사비), 겨자, 달래, 후추, 박하, 수정과, 말고기, 무, 배, 마늘, 양파, 파, 생강, 고추·고추장, 복숭아, 머위, 피망, 신선초, 아욱, 겉절이, 현미, 현미찹쌀, 율무, 우유, 조개류·어패류, 생선회, 흰색생선(광어·우럭·도미·갈치·조기·명태·아귀·도다리), 민물고기, 쌍화차, 계피차, 칠리소스, 어묵
 - 수(水) 주축 (60~65%): 검은콩(서리태·흑태·쥐눈이콩), 검은깨, 메밀, 흑미, 대두(노란콩), 두부, 두유, 된장, 청국장, 나또, 막장, 젓갈류, 짠지(오이지·마늘지), 가지, 밤, 마, 파래, 수박, 간장, 소금, 죽염, 치즈, 옥수수수염, 돼지고기, 햄·베이컨·하몽, 장조림, 오골계, 오징어, 낙지, 해삼, 굴, 전복, 홍합, 어란(명란), 고래(고래고기), 미역, 다시마, 김, 톳, 매생이, 함초, 클로렐라
-- 목(木) 주축 (55~60%): 키위, 참깨, 들깨, 참기름, 들기름, 땅콩, 피스타치오, 캐슈넛, 파인애플, 딸기, 호두, 잣, 보이차, 녹차, 오미자, 칡, 오가피, 보리, 밀(피자·스파게티·마카로니), 완두콩, 강낭콩, 닭고기, 계란, 등푸른생선(고등어·꽁치·삼치·청어), 참치, 부추, 깻잎, 열무, 김치·신김치·동치미, 민들레, 포도·건포도, 복분자, 망고, 체리, 모과, 자두, 오렌지, 귤, 유자, 매실, 레몬, 라임, 사과, 식초, 작약, 차전자피, 치자
+- 목(木) 주축 (55~60%): 키위, 참깨, 들깨, 참기름, 들기름, 땅콩, 피스타치오, 캐슈넛, 파인애플, 딸기, 호두, 잣, 보이차, 녹차, 오미자, 칡, 오가피, 보리, 밀(피자·스파게티·마카로니·라면), 완두콩, 강낭콩, 닭고기, 계란, 등푸른생선(고등어·꽁치·삼치·청어), 참치, 부추, 깻잎, 열무, 김치·신김치·동치미, 민들레, 포도·건포도, 복분자, 망고, 체리, 모과, 자두, 오렌지, 귤, 유자, 매실, 레몬, 라임, 사과, 식초, 작약, 차전자피, 치자
 
 - 사용자 입력 텍스트: ${query || '사진 기반 자동 판별'}
 * ratios의 5개 합은 반드시 100이 되어야 합니다.`;
@@ -1972,7 +1993,6 @@
                         const apiHits = data.results
                             .filter(r => {
                                 const isKorea = r.country_code === 'KR' || r.timezone === 'Asia/Seoul';
-                                // 내장 DB에서 이미 국내 시·군이 매칭된 경우, API의 국내 소규모 마을(인구 5만 미만) 제외
                                 if (hasLocalKoreaMatch && isKorea && (!r.population || r.population < 50000)) {
                                     return false;
                                 }
@@ -2000,7 +2020,6 @@
                                 const mBase = normalizeBaseCity(m.label);
                                 const mCountry = getCountryPart(m.label);
                                 const mRegion = getRegionHint(m.label);
-                                // 서로 다른 도(예: 강원 고성 vs 경남 고성, 경기도 광주 vs 광주광역시)는 별도 도시로 유지
                                 if (mRegion && itemRegion && mRegion !== itemRegion) return false;
                                 if (mBase && mBase === itemBase && mCountry === itemCountry && Math.abs(m.lon - item.lon) < 0.25) {
                                     return true;
@@ -2023,7 +2042,7 @@
         // ==========================================
         // 6. UI 이벤트 바인딩 및 초기화
         // ==========================================
-        document.addEventListener('DOMContentLoaded', () => {
+        function initApp() {
             const tabs = {
                 food:       { btn: document.getElementById('tab-food'),       sec: document.getElementById('section-food') },
                 location:   { btn: document.getElementById('tab-location'),   sec: document.getElementById('section-location') },
@@ -2049,6 +2068,28 @@
             tabs.manseryeok.btn.addEventListener('click', () => switchTab('manseryeok'));
             document.getElementById('go-manseryeok-shortcut').addEventListener('click', () => switchTab('manseryeok'));
             document.getElementById('open-profile-btn').addEventListener('click', () => switchTab('manseryeok'));
+
+            // 걸신: '이름 검색' / '이미지로 검색' 서브 탭 전환
+            const subtabNameBtn = document.getElementById('subtab-food-name');
+            const subtabImageBtn = document.getElementById('subtab-food-image');
+            const panelName = document.getElementById('food-panel-name');
+            const panelImage = document.getElementById('food-panel-image');
+
+            function switchFoodSearchTab(mode) {
+                const isName = (mode === 'name');
+                panelName.classList.toggle('hidden', !isName);
+                panelImage.classList.toggle('hidden', isName);
+
+                subtabNameBtn.className = isName
+                    ? 'py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition'
+                    : 'py-2.5 rounded-xl text-[12.5px] font-semibold text-[#6B7684] hover:text-[#191F28] transition';
+                subtabImageBtn.className = !isName
+                    ? 'py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition'
+                    : 'py-2.5 rounded-xl text-[12.5px] font-semibold text-[#6B7684] hover:text-[#191F28] transition';
+            }
+
+            subtabNameBtn.addEventListener('click', () => switchFoodSearchTab('name'));
+            subtabImageBtn.addEventListener('click', () => switchFoodSearchTab('image'));
 
             // 만세력 토글 버튼
             document.querySelectorAll('.ms-gender-btn').forEach(btn => {
@@ -2280,7 +2321,7 @@
             foodInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    document.getElementById('analyze-food-btn').click();
+                    runFoodAnalysis('name');
                 }
             });
             clearFoodBtn.addEventListener('click', () => {
@@ -2291,9 +2332,10 @@
 
             document.querySelectorAll('.quick-food-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    foodInput.value = btn.textContent;
+                    switchFoodSearchTab('name');
+                    foodInput.value = btn.textContent.trim();
                     clearFoodBtn.classList.remove('hidden');
-                    document.getElementById('analyze-food-btn').click();
+                    runFoodAnalysis('name');
                 });
             });
 
@@ -2301,6 +2343,7 @@
             const photoInput = document.getElementById('food-photo-input');
             const previewBox = document.getElementById('photo-preview-box');
             const previewImg = document.getElementById('photo-preview-img');
+            const photoPickerLabel = document.getElementById('photo-picker-label');
 
             photoInput.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
@@ -2312,6 +2355,7 @@
                     uploadedPhotoMime = compressed.mimeType;
                     previewImg.src = uploadedPhotoBase64;
                     previewBox.classList.remove('hidden');
+                    if (photoPickerLabel) photoPickerLabel.textContent = '다른 사진으로 변경하기';
                     showToast('음식 사진이 첨부되었습니다.');
                 } catch (_) {
                     showToast('사진을 불러오는 중 오류가 발생했습니다.');
@@ -2324,75 +2368,76 @@
                 photoInput.value = '';
                 previewImg.src = '';
                 previewBox.classList.add('hidden');
+                if (photoPickerLabel) photoPickerLabel.textContent = '음식 사진 선택하기';
             });
 
-            // 음식 판독 실행 (비전 AI 서버 우선 호출 → 미연결 시 로컬 맞춤형 DB/색채 백업)
-            const analyzeFoodBtn = document.getElementById('analyze-food-btn');
-            analyzeFoodBtn.addEventListener('click', async () => {
+            // 음식 판독 실행 (이름 검색 / 이미지로 검색 분리)
+            async function runFoodAnalysis(sourceMode = 'name') {
                 const text = foodInput.value.trim();
-                if (!text && !uploadedPhotoBase64) {
-                    showToast('음식 이름을 입력하거나 사진을 첨부해 주세요.');
+                if (sourceMode === 'image' && !uploadedPhotoBase64) {
+                    showToast('먼저 음식 사진을 선택해 주세요.');
+                    return;
+                }
+                if (sourceMode === 'name' && !text) {
+                    showToast('음식 이름을 입력해 주세요.');
                     return;
                 }
 
-                const origBtnHtml = analyzeFoodBtn.innerHTML;
+                const activeBtn = sourceMode === 'image'
+                    ? document.getElementById('analyze-photo-btn')
+                    : document.getElementById('analyze-food-btn');
+                const origBtnText = activeBtn.textContent;
                 let ratios, notes, title, serverTip = null;
 
-                if (uploadedPhotoRawBase64) {
-                    analyzeFoodBtn.disabled = true;
-                    analyzeFoodBtn.innerHTML = `<span>⏳</span> 비전 AI로 음식 오행 정밀 판독 중...`;
-                    const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, text);
-                    analyzeFoodBtn.disabled = false;
-                    analyzeFoodBtn.innerHTML = origBtnHtml;
+                if (sourceMode === 'image') {
+                    activeBtn.disabled = true;
+                    activeBtn.textContent = '비전 AI 오행 판독 중...';
+                    const aiRes = await callBackendVisionAI(uploadedPhotoRawBase64, uploadedPhotoMime, '');
+                    activeBtn.disabled = false;
+                    activeBtn.textContent = origBtnText;
 
                     if (aiRes) {
                         ratios = normalizeRatios(aiRes.ratios);
-                        title = aiRes.name || text || 'AI 판독 식단';
+                        title = aiRes.name || 'AI 판독 식단';
                         notes = [aiRes.summary || aiRes.baseReason || 'Gemini 비전 AI 정밀 판독 결과'];
                         serverTip = aiRes.tip || null;
-                    }
-                }
-
-                if (!ratios) {
-                    if (text) {
-                        const res = analyzeFoodText(text);
-                        if (res.matched) {
-                            // 1단계: 로컬 확정 DB 즉시 응답
-                            ratios = res.ratios;
-                            notes = res.notes;
-                            title = text;
-                        } else {
-                            // 2단계: DB 미등록 식재료·요리는 AI 텍스트 자동 판독 (캐시 우선)
-                            const cached = getCachedAiFood(text);
-                            if (cached && cached.ratios) {
-                                ratios = normalizeRatios(cached.ratios);
-                                title = cached.name || text;
-                                notes = [`${cached.summary || 'AI 오행 자동 판독 결과'} (캐시)`];
-                                serverTip = cached.tip || null;
-                            } else {
-                                analyzeFoodBtn.disabled = true;
-                                analyzeFoodBtn.innerHTML = `<span>⏳</span> DB 미등록 음식 · AI 오행 자동 판독 중...`;
-                                const aiTextRes = await callBackendVisionAI(null, null, text);
-                                analyzeFoodBtn.disabled = false;
-                                analyzeFoodBtn.innerHTML = origBtnHtml;
-
-                                if (aiTextRes && aiTextRes.ratios) {
-                                    ratios = normalizeRatios(aiTextRes.ratios);
-                                    title = aiTextRes.name || text;
-                                    notes = [aiTextRes.summary || aiTextRes.baseReason || 'AI 기미론·오행 자동 판독 결과'];
-                                    serverTip = aiTextRes.tip || null;
-                                    setCachedAiFood(text, { name: title, ratios, summary: notes[0], tip: serverTip });
-                                } else {
-                                    ratios = res.ratios;
-                                    notes = res.notes;
-                                    title = text;
-                                }
-                            }
-                        }
                     } else {
                         ratios = analyzeImageColors(previewImg);
                         notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
                         title = '첨부한 식단 사진';
+                    }
+                } else {
+                    const res = analyzeFoodText(text);
+                    if (res.matched) {
+                        ratios = res.ratios;
+                        notes = res.notes;
+                        title = text;
+                    } else {
+                        const cached = getCachedAiFood(text);
+                        if (cached && cached.ratios) {
+                            ratios = normalizeRatios(cached.ratios);
+                            title = cached.name || text;
+                            notes = [`${cached.summary || 'AI 오행 자동 판독 결과'} (캐시)`];
+                            serverTip = cached.tip || null;
+                        } else {
+                            activeBtn.disabled = true;
+                            activeBtn.textContent = '판독 중...';
+                            const aiTextRes = await callBackendVisionAI(null, null, text);
+                            activeBtn.disabled = false;
+                            activeBtn.textContent = origBtnText;
+
+                            if (aiTextRes && aiTextRes.ratios) {
+                                ratios = normalizeRatios(aiTextRes.ratios);
+                                title = aiTextRes.name || text;
+                                notes = [aiTextRes.summary || aiTextRes.baseReason || 'AI 기미론·오행 자동 판독 결과'];
+                                serverTip = aiTextRes.tip || null;
+                                setCachedAiFood(text, { name: title, ratios, summary: notes[0], tip: serverTip });
+                            } else {
+                                ratios = res.ratios;
+                                notes = res.notes;
+                                title = text;
+                            }
+                        }
                     }
                 }
 
@@ -2410,13 +2455,13 @@
                 const badge = document.getElementById('food-result-badge');
                 if (score >= 78) {
                     badge.textContent = '✨ 부족 기운을 채워주는 최상의 궁합';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
                 } else if (score >= 58) {
                     badge.textContent = '👍 무난하고 조화로운 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6]';
                 } else {
                     badge.textContent = '⚖️ 과잉 기운 조절이 필요한 식단';
-                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                    badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
                 }
 
                 renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', ratios);
@@ -2433,7 +2478,10 @@
                 };
                 document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
                 document.getElementById('food-result-card').classList.remove('hidden');
-            });
+            }
+
+            document.getElementById('analyze-food-btn').addEventListener('click', () => runFoodAnalysis('name'));
+            document.getElementById('analyze-photo-btn').addEventListener('click', () => runFoodAnalysis('image'));
 
             // 위치 환경 칩 선택
             document.querySelectorAll('.loc-env-chip').forEach(btn => {
@@ -2471,7 +2519,7 @@
                 );
             });
 
-            // 위치 판독 실행 (서버 우선 호출 → 미연결 시 로컬 지형 판독 백업)
+            // 위치 판독 실행
             const analyzeLocBtn = document.getElementById('analyze-location-btn');
             analyzeLocBtn.addEventListener('click', async () => {
                 const rawLocText = document.getElementById('location-input').value.trim();
@@ -2532,7 +2580,13 @@
             // 초기 실행
             updateHeaderSummary();
             renderManseryeokTab(true, false);
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
