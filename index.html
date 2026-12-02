@@ -128,11 +128,20 @@
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap gap-1.5 pt-0.5">
-                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">냉이 소고기 라면</button>
-                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">취나물</button>
-                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">고등어구이·배춧국</button>
-                            <button type="button" class="quick-food-chip text-[11.5px] bg-[#F2F4F6] hover:bg-[#E8F3FF] hover:text-[#3182F6] text-[#4E5968] px-3 py-1.5 rounded-xl font-semibold transition">고사리나물·흑미밥</button>
+                        <!-- 최근 조회한 식재료 이력 -->
+                        <div class="pt-1 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11.5px] font-bold text-[#6B7684]">최근 조회 이력</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="toggle-food-history-save" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] transition">
+                                        기록 남기지 않기
+                                    </button>
+                                    <button id="clear-food-history-btn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#6B7684] hover:bg-rose-50 hover:text-rose-600 transition">
+                                        기록 전체 삭제
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="food-history-list" class="flex flex-wrap gap-1.5 min-h-[28px] items-center"></div>
                         </div>
                     </div>
 
@@ -201,7 +210,7 @@
                 </div>
             </section>
 
-            <!-- [B] 내 위치·공간 기운 판독 섹션 (기존 100% 유지) -->
+            <!-- [B] 내 위치·공간 기운 판독 섹션 -->
             <section id="section-location" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
@@ -259,7 +268,7 @@
                 </div>
             </section>
 
-            <!-- [C] 命式 MANSE · 정통 만세력 탭 (백업본 100% 그대로 유지) -->
+            <!-- [C] 命式 MANSE · 정통 만세력 탭 -->
             <section id="section-manseryeok" class="hidden space-y-3.5">
 
                 <!-- C-1. 만세력 입력 카드 -->
@@ -282,7 +291,7 @@
                                 <label class="text-[11px] font-bold text-[#4E5968]">출생지 <span class="text-[#8B95A1] font-medium">(국내·해외)</span></label>
                                 <span id="ms-city-api-status" class="text-[9.5px] font-semibold text-[#3182F6]"></span>
                             </div>
-                            <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시, 수도권, 대한민국" placeholder="서울, 광주, 고성, 파리, LA..." class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
+                            <input id="tab-ms-birthplace" type="text" autocomplete="off" value="서울특별시, 수도권, 대한민국" placeholder="서울, 청양군, 고성, 파리, LA..." class="w-full px-3 py-2.5 rounded-xl bg-[#F2F4F6] text-[13px] font-bold text-[#191F28] focus:outline-none focus:ring-2 focus:ring-[#3182F6]/40 focus:bg-white transition" />
                             <div id="ms-birthplace-ac" class="hidden absolute left-0 right-0 top-[calc(100%+4px)] z-30 bg-white rounded-xl shadow-lg border border-stone-200/90 divide-y divide-stone-100 max-h-52 overflow-y-auto"></div>
                         </div>
                     </div>
@@ -379,7 +388,7 @@
                     </div>
                 </div>
 
-                <!-- C-3. 나의 건강 균형 오행 -->
+                <!-- C-3. 나의 건강 균형 오행 + 서머타임 해당 여부 -->
                 <div class="bg-white rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-3.5">
                     <div>
                         <h3 class="text-[15px] font-extrabold text-[#191F28]">나의 건강 균형 오행 <span class="text-[11.5px] font-bold text-[#3182F6]">(자동 산출 · 직접 수정 가능)</span></h3>
@@ -390,23 +399,29 @@
                         <div>
                             <label class="block text-[11px] font-bold text-[#4E5968] mb-1">건강 보완 오행</label>
                             <select id="tab-ms-need" class="w-full px-3 py-2.5 rounded-2xl bg-[#E8F3FF]/80 text-[13px] font-extrabold text-[#3182F6] focus:outline-none">
-                                <option value="wood">목(木) · 간담·순환</option>
-                                <option value="fire">화(火) · 심혈·온기</option>
-                                <option value="earth">토(土) · 비위·소화</option>
-                                <option value="metal">금(金) · 폐·호흡기</option>
-                                <option value="water" selected>수(水) · 신장·진액</option>
+                                <option value="wood">목</option>
+                                <option value="fire">화</option>
+                                <option value="earth">토</option>
+                                <option value="metal">금</option>
+                                <option value="water" selected>수</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-[#4E5968] mb-1">과잉·주의 오행</label>
                             <select id="tab-ms-excess" class="w-full px-3 py-2.5 rounded-2xl bg-red-50/80 text-[13px] font-extrabold text-[#F04452] focus:outline-none">
-                                <option value="wood">목(木) 강함</option>
-                                <option value="fire" selected>화(火) 강함</option>
-                                <option value="earth">토(土) 강함</option>
-                                <option value="metal">금(金) 강함</option>
-                                <option value="water">수(水) 강함</option>
+                                <option value="wood">목</option>
+                                <option value="fire" selected>화</option>
+                                <option value="earth">토</option>
+                                <option value="metal">금</option>
+                                <option value="water">수</option>
                             </select>
                         </div>
+                    </div>
+
+                    <!-- 서머타임 해당 여부 -->
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F2F4F6]">
+                        <span class="text-[12px] font-bold text-[#4E5968]">서머타임</span>
+                        <span id="tab-ms-dst-status" class="text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]">비해당</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -447,7 +462,6 @@
             water: { name: '수(水)', short: '수', bg: 'bg-blue-600',    text: 'text-blue-700',    hexText: '#1D4ED8' }
         };
 
-        // 사용자님 맞춤형 오행 식재료 사전 (블로그 오행 분류표 + 相火는 火보다 낮은 45% 주축으로 차등 반영)
         const INGREDIENT_TOKENS = [
             // [정화(火) 주축: 55~60%]
             {
@@ -460,7 +474,7 @@
                 ratios: { wood: 15, fire: 55, earth: 15, metal: 10, water: 5 },
                 note: '고미·불맛·혈맥 순환 촉진 입심(入心) — 정화(火) 주축'
             },
-            // [상화(相火) 주축: 45% (일반 정화보다 약간 낮은 화 비중)]
+            // [상화(相火) 주축: 45%]
             {
                 kw: ['옥수수', '옥수수기름', '좁쌀', '녹두', '녹두전', '숙주', '숙주나물', '콩나물', '콩나물국', '오이', '우엉', '우무', '뽕잎', '토란', '죽순', '토마토', '방울토마토', '비파', '으름', '버찌', '무화과', '오디', '곶감', '아몬드', '비자', '오리고기', '오리로스', '훈제오리', '오리알', '번데기', '장어', '장어구이', '북어', '북엇국', '황태', '상어', '요구르트', '요거트', '버섯', '느타리버섯', '팽이버섯', '새송이버섯', '송이버섯', '양송이', '동충하초', '아가리쿠스', '상황버섯', '차가버섯', '노루궁뎅이버섯', '솔잎', '솔잎차', '감잎차', '코코아', '콜라', '올리브', '올리브유', '콘샐러드', '율피', '알로에', '선인장', '로얄젤리', '화분', '송화가루', '키토산', '타닌', '스쿠알렌'],
                 ratios: { wood: 15, fire: 45, earth: 20, metal: 10, water: 10 },
@@ -528,7 +542,7 @@
         ];
 
         // ==========================================
-        // 2. 命式 MANSE 정통 만세력 엔진 (역사적 표준시 · 동명 도시 · 전 세계 API)
+        // 2. 命式 MANSE 정통 만세력 엔진
         // ==========================================
         const STEMS = [
             { ko: '갑', hanja: '甲', el: 'wood',  yy: 'YANG' },
@@ -581,7 +595,6 @@
             { month: 12, day: 7,  branchIdx: 0 }
         ];
 
-        // 동명 도시 구분 + 국내 시·군 및 해외 주요 도시 확장 DB (IANA 타임존 포함)
         const WORLD_BIRTHPLACES = [
             { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '강화'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul' },
@@ -590,21 +603,25 @@
             { label: '용인시, 경기도, 대한민국',             aliases: ['용인', 'yongin', '이천', '여주'], lon: 127.18, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '고양시, 경기도, 대한민국',             aliases: ['고양', 'goyang', '일산', '파주', '김포'], lon: 126.83, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '안양시, 경기도, 대한민국',             aliases: ['안양', 'anyang', '과천', '군포', '의왕', '광명', '부천', '시흥', '안산'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '의정부시, 경기도, 대한민국',           aliases: ['의정부', 'uijeongbu', '남양주', '구리', '양주', '동두천', '포천', '연천'], lon: 127.05, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '평택시, 경기도, 대한민국',             aliases: ['평택', 'pyeongtaek', '안성'], lon: 127.11, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju', '양평', '가평'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '춘천시, 강원특별자치도, 대한민국',     aliases: ['춘천', 'chuncheon', '홍천', '화천', '양구', '인제', '철원'], lon: 127.73, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '원주시, 강원특별자치도, 대한민국',     aliases: ['원주', 'wonju', '횡성', '영월', '평창'], lon: 127.95, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '강릉시, 강원특별자치도, 대한민국',     aliases: ['강릉', 'gangneung', '동해', '삼척', '태백', '정선'], lon: 128.88, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '속초시, 강원특별자치도, 대한민국',     aliases: ['속초', 'sokcho', '양양'], lon: 128.59, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '계룡', '금산', '옥천', '영동'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '세종특별자치시, 충청권, 대한민국',     aliases: ['세종', 'sejong', '공주'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '청주시, 충청북도, 대한민국',           aliases: ['청주', 'cheongju', '진천', '증평', '괴산', '음성', '보은'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '충주시, 충청북도, 대한민국',           aliases: ['충주', 'chungju', '제천', '단양'], lon: 127.93, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '천안시, 충청남도, 대한민국',           aliases: ['천안', 'cheonan', '아산', 'asan'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '서산시, 충청남도, 대한민국',           aliases: ['서산', 'seosan', '당진', '태안', '홍성', '예산', '보령', '서천'], lon: 126.45, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '논산시, 충청남도, 대한민국',           aliases: ['논산', 'nonsan', '부여', '청양'], lon: 127.10, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '세종특별자치시, 충청권, 대한민국',     aliases: ['세종', 'sejong'], lon: 127.29, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '청주시, 충청북도, 대한민국',           aliases: ['청주', 'cheongju'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '충주시, 충청북도, 대한민국',           aliases: ['충주', 'chungju'], lon: 127.93, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '천안시, 충청남도, 대한민국',           aliases: ['천안', 'cheonan'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '아산시, 충청남도, 대한민국',           aliases: ['아산', '아산시', 'asan'], lon: 127.00, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '공주시, 충청남도, 대한민국',           aliases: ['공주', '공주시', 'gongju'], lon: 127.12, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '서산시, 충청남도, 대한민국',           aliases: ['서산', '서산시', 'seosan'], lon: 126.45, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '당진시, 충청남도, 대한민국',           aliases: ['당진', '당진시', 'dangjin'], lon: 126.63, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '보령시, 충청남도, 대한민국',           aliases: ['보령', '보령시', 'boryeong'], lon: 126.61, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '논산시, 충청남도, 대한민국',           aliases: ['논산', '논산시', 'nonsan'], lon: 127.10, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '계룡시, 충청남도, 대한민국',           aliases: ['계룡', '계룡시', 'gyeryong'], lon: 127.25, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '부여군, 충청남도, 대한민국',           aliases: ['부여', '부여군', 'buyeo'], lon: 126.91, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '청양군, 충청남도, 대한민국',           aliases: ['청양', '청양군', 'cheongyang'], lon: 126.80, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '홍성군, 충청남도, 대한민국',           aliases: ['홍성', '홍성군', 'hongseong'], lon: 126.66, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '예산군, 충청남도, 대한민국',           aliases: ['예산', '예산군', 'yesan'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '태안군, 충청남도, 대한민국',           aliases: ['태안', '태안군', 'taean'], lon: 126.30, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '서천군, 충청남도, 대한민국',           aliases: ['서천', '서천군', 'seocheon'], lon: 126.69, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '금산군, 충청남도, 대한민국',           aliases: ['금산', '금산군', 'geumsan'], lon: 127.49, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '나주', '담양', '화순', '장성', '영광', '함평'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '전주시, 전북특별자치도, 대한민국',     aliases: ['전주', 'jeonju', '완주', '진안', '무주', '장수', '임실'], lon: 127.15, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '익산시, 전북특별자치도, 대한민국',     aliases: ['익산', 'iksan', '군산', 'gunsan', '김제', '부안', '고창', '정읍'], lon: 126.95, stdLon: 135, tz: 'Asia/Seoul' },
@@ -614,7 +631,8 @@
             { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '경산', '영천', '청도', '칠곡', '성주', '고령'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '구미시, 경상북도, 대한민국',           aliases: ['구미', 'gumi', '김천', '상주', '문경', '예천'], lon: 128.34, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '안동시, 경상북도, 대한민국',           aliases: ['안동', 'andong', '영주', '봉화', '영양', '의성', '군위', '청송'], lon: 128.73, stdLon: 135, tz: 'Asia/Seoul' },
-            { label: '포항시, 경상북도, 대한민국',           aliases: ['포항', 'pohang', '경주', 'gyeongju', '영덕', '울진', '울릉'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '포항시, 경상북도, 대한민국',           aliases: ['포항', 'pohang', '영덕', '울진', '울릉'], lon: 129.36, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '경주시, 경상북도, 대한민국',           aliases: ['경주', 'gyeongju'], lon: 129.22, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '울산광역시, 영남권, 대한민국',         aliases: ['울산', 'ulsan'], lon: 129.31, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '양산', 'yangsan'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
             { label: '창원시, 경상남도, 대한민국',           aliases: ['창원', 'changwon', '마산', '진해', '김해', 'gimhae', '밀양', '함안', '창녕'], lon: 128.68, stdLon: 135, tz: 'Asia/Seoul' },
@@ -720,6 +738,56 @@
             return (fallbackStdLon || 0) * 4;
         }
 
+        // 대한민국 역대 서머타임 실시 구간 보조 판별
+        function isKoreaHistoricalDst(dateCtx) {
+            if (!dateCtx) return false;
+            const y = dateCtx.y;
+            const m = dateCtx.m;
+            const d = dateCtx.d;
+            const hh = dateCtx.hh ?? 12;
+            const ymd = y * 10000 + m * 100 + d;
+            const ranges = [
+                [19480601, 19480912],
+                [19490403, 19490910],
+                [19500401, 19500909],
+                [19510506, 19510908],
+                [19550505, 19550908],
+                [19560520, 19560929],
+                [19570505, 19570921],
+                [19580504, 19580920],
+                [19590503, 19590919],
+                [19600501, 19600917]
+            ];
+            if (ranges.some(([s, e]) => ymd >= s && ymd <= e)) return true;
+            if (ymd === 19870510) return hh >= 2;
+            if (ymd > 19870510 && ymd < 19871011) return true;
+            if (ymd === 19871011) return hh < 3;
+            if (ymd === 19880508) return hh >= 2;
+            if (ymd > 19880508 && ymd < 19881009) return true;
+            if (ymd === 19881009) return hh < 3;
+            return false;
+        }
+
+        // 출생지·생년월일시 기준 서머타임(DST) 해당 여부 산출
+        function detectDaylightSavingTime(tzName, dateCtx, fallbackStdLon, currentOffsetMins) {
+            if (!dateCtx) return false;
+            if (tzName === 'Asia/Seoul') {
+                return isKoreaHistoricalDst(dateCtx);
+            }
+            if (tzName) {
+                try {
+                    const y = dateCtx.y;
+                    const offJan = getHistoricalUtcOffsetMinutes(tzName, { y, m: 1, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+                    const offJul = getHistoricalUtcOffsetMinutes(tzName, { y, m: 7, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+                    const stdOffset = Math.min(offJan, offJul);
+                    if (currentOffsetMins - stdOffset >= 30) {
+                        return true;
+                    }
+                } catch (_) {}
+            }
+            return false;
+        }
+
         function formatUtcOffsetLabel(offsetMins) {
             const sign = offsetMins >= 0 ? '+' : '-';
             const absTotalSec = Math.round(Math.abs(offsetMins) * 60);
@@ -731,12 +799,51 @@
             return s > 0 ? `UTC${sign}${hh}:${mm}:${String(s).padStart(2, '0')}` : `UTC${sign}${hh}:${mm}`;
         }
 
+        // 출생지 타임존 및 날짜 기준 서머타임(일광절약시간제) 해당 여부 판정
+        function isDaylightSavingTime(tzName, dateCtx, fallbackStdLon) {
+            if (!dateCtx) return false;
+            const { y, m, d, hh } = dateCtx;
+            const ymd = y * 10000 + m * 100 + d;
+
+            // 대한민국 공식 서머타임 실시 이력 (1948~1951, 1955~1960, 1987~1988)
+            if (tzName === 'Asia/Seoul') {
+                const krDstRanges = [
+                    [19480601, 19480912],
+                    [19490403, 19490910],
+                    [19500401, 19500909],
+                    [19510506, 19510908],
+                    [19550505, 19550908],
+                    [19560520, 19560929],
+                    [19570505, 19570921],
+                    [19580504, 19580920],
+                    [19590503, 19590919],
+                    [19600501, 19600917],
+                    [19870510, 19871010],
+                    [19880508, 19881008]
+                ];
+                for (const [start, end] of krDstRanges) {
+                    if (ymd >= start && ymd <= end) return true;
+                }
+                if (ymd === 19871011 && hh < 3) return true;
+                if (ymd === 19881009 && hh < 3) return true;
+                return false;
+            }
+
+            if (!tzName) return false;
+            const curOff = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
+            const janOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 1, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+            const julOff = getHistoricalUtcOffsetMinutes(tzName, { y, m: 7, d: 15, hh: 12, mm: 0 }, fallbackStdLon);
+            const stdOff = Math.min(janOff, julOff);
+            return (curOff - stdOff) >= 30;
+        }
+
         function resolveBirthplaceInfo(placeStr, dateCtx = null) {
             const raw = String(placeStr || '').trim();
             const buildResult = (display, lon, fallbackStdLon, tzName) => {
                 const utcOffsetMins = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
                 const histStdLon = utcOffsetMins / 4;
                 const offsetMins = Math.round((lon - histStdLon) * 4);
+                const isDst = isDaylightSavingTime(tzName, dateCtx, fallbackStdLon);
                 return {
                     display,
                     lon,
@@ -745,6 +852,7 @@
                     utcLabel: formatUtcOffsetLabel(utcOffsetMins),
                     tz: tzName || '',
                     offsetMins,
+                    isDst,
                     matched: true
                 };
             };
@@ -757,15 +865,22 @@
                 return buildResult(raw, c.lon, c.stdLon, c.tz);
             }
             const lower = raw.toLowerCase();
+            // 1) 전체 지명 정확 일치 우선
             for (const item of WORLD_BIRTHPLACES) {
-                if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
+                if (item.label.toLowerCase() === lower) {
+                    return buildResult(item.label, item.lon, item.stdLon, item.tz);
+                }
+            }
+            // 2) 시·군·별칭 매칭
+            for (const item of WORLD_BIRTHPLACES) {
+                if (item.aliases.some(a => lower === a.toLowerCase() || lower.includes(a.toLowerCase()))) {
                     return buildResult(item.label, item.lon, item.stdLon, item.tz);
                 }
             }
             if (/[가-힣]/.test(raw) || lower.includes('korea') || lower.includes('대한민국')) {
                 return buildResult(`${raw} (대한민국 기준)`, 127.50, 135, 'Asia/Seoul');
             }
-            return { display: raw, lon: null, stdLon: null, utcOffsetMins: 0, utcLabel: '', tz: '', offsetMins: 0, matched: false };
+            return { display: raw, lon: null, stdLon: null, utcOffsetMins: 0, utcLabel: '', tz: '', offsetMins: 0, isDst: false, matched: false };
         }
 
         function calcDaeunStartAge(sy, sm, sd, shh, smm, isForward) {
@@ -831,17 +946,32 @@
             return TWELVE_STAGES_NAMES[offset];
         }
 
-        function getPillarSinsal(dayStemIdx, dayBranchIdx, yearBranchIdx, targetBranchIdx) {
+        // 지정 15종 신살 전용 판정 (역마·천의·도화·월공·문창·천을·천덕·월덕·양인·공망·화개·백호·암록·천라지망·귀문)
+        function getPillarSinsal(calc, targetStemIdx, targetBranchIdx, allBranches) {
+            const { dayStemIdx, dayBranchIdx, monthBranchIdx, yearBranchIdx } = calc;
             const list = [];
-            const dohwaMap = { 2:3, 6:3, 10:3, 5:6, 9:6, 1:6, 8:9, 0:9, 4:9, 11:0, 3:0, 7:0 };
-            if (dohwaMap[dayBranchIdx] === targetBranchIdx || dohwaMap[yearBranchIdx] === targetBranchIdx) list.push('도화');
+            const addUnique = (name) => { if (!list.includes(name)) list.push(name); };
 
+            // 1. 역마 (년지·일지 기준)
             const yeokmaMap = { 2:8, 6:8, 10:8, 5:11, 9:11, 1:11, 8:2, 0:2, 4:2, 11:5, 3:5, 7:5 };
-            if (yeokmaMap[dayBranchIdx] === targetBranchIdx || yeokmaMap[yearBranchIdx] === targetBranchIdx) list.push('역마');
+            if (yeokmaMap[dayBranchIdx] === targetBranchIdx || yeokmaMap[yearBranchIdx] === targetBranchIdx) addUnique('역마');
 
-            const hwagaeMap = { 2:10, 6:10, 10:10, 5:1, 9:1, 1:1, 8:4, 0:4, 4:4, 11:7, 3:7, 7:7 };
-            if (hwagaeMap[dayBranchIdx] === targetBranchIdx || hwagaeMap[yearBranchIdx] === targetBranchIdx) list.push('화개');
+            // 2. 천의 (월지 바로 전 지지)
+            if ((monthBranchIdx + 11) % 12 === targetBranchIdx) addUnique('천의');
 
+            // 3. 도화 (년지·일지 기준)
+            const dohwaMap = { 2:3, 6:3, 10:3, 5:6, 9:6, 1:6, 8:9, 0:9, 4:9, 11:0, 3:0, 7:0 };
+            if (dohwaMap[dayBranchIdx] === targetBranchIdx || dohwaMap[yearBranchIdx] === targetBranchIdx) addUnique('도화');
+
+            // 4. 월공 (월지 삼합국 기준 천간)
+            const wolgongMap = { 2:8, 6:8, 10:8, 8:2, 0:2, 4:2, 11:6, 3:6, 7:6, 5:0, 9:0, 1:0 };
+            if (wolgongMap[monthBranchIdx] === targetStemIdx) addUnique('월공');
+
+            // 5. 문창 (일간 기준 지지)
+            const munchangMap = { 0:5, 1:6, 2:8, 3:9, 4:8, 5:9, 6:11, 7:0, 8:2, 9:3 };
+            if (munchangMap[dayStemIdx] === targetBranchIdx) addUnique('문창');
+
+            // 6. 천을 (일간 기준 지지)
             const cheoneulMap = {
                 0:[1,7], 4:[1,7], 6:[1,7],
                 1:[0,8], 5:[0,8],
@@ -849,12 +979,57 @@
                 7:[6,2],
                 8:[3,5], 9:[3,5]
             };
-            if ((cheoneulMap[dayStemIdx] || []).includes(targetBranchIdx)) list.push('천을');
+            if ((cheoneulMap[dayStemIdx] || []).includes(targetBranchIdx)) addUnique('천을');
 
+            // 7. 천덕 (월지 기준 천간 또는 지지)
+            const cheondeokMap = {
+                2:{s:3}, 3:{b:8}, 4:{s:8}, 5:{s:7}, 6:{b:11}, 7:{s:0},
+                8:{s:9}, 9:{b:2}, 10:{s:2}, 11:{s:1}, 0:{b:5}, 1:{s:6}
+            };
+            const cd = cheondeokMap[monthBranchIdx];
+            if (cd && ((cd.s !== undefined && cd.s === targetStemIdx) || (cd.b !== undefined && cd.b === targetBranchIdx))) {
+                addUnique('천덕');
+            }
+
+            // 8. 월덕 (월지 삼합국 기준 천간)
+            const woldeokMap = { 2:2, 6:2, 10:2, 8:8, 0:8, 4:8, 11:0, 3:0, 7:0, 5:6, 9:6, 1:6 };
+            if (woldeokMap[monthBranchIdx] === targetStemIdx) addUnique('월덕');
+
+            // 9. 양인 (양간 기준 지지)
             const yanginMap = { 0:3, 2:6, 4:6, 6:9, 8:0 };
-            if (yanginMap[dayStemIdx] === targetBranchIdx) list.push('양인');
+            if (yanginMap[dayStemIdx] === targetBranchIdx) addUnique('양인');
 
-            return list.slice(0, 3);
+            // 10. 공망 (일주 순중공망 지지)
+            const sunStart = (dayBranchIdx - dayStemIdx + 12) % 12;
+            const gm1 = (sunStart + 10) % 12;
+            const gm2 = (sunStart + 11) % 12;
+            if (targetBranchIdx === gm1 || targetBranchIdx === gm2) addUnique('공망');
+
+            // 11. 화개 (년지·일지 기준)
+            const hwagaeMap = { 2:10, 6:10, 10:10, 5:1, 9:1, 1:1, 8:4, 0:4, 4:4, 11:7, 3:7, 7:7 };
+            if (hwagaeMap[dayBranchIdx] === targetBranchIdx || hwagaeMap[yearBranchIdx] === targetBranchIdx) addUnique('화개');
+
+            // 12. 백호 (갑진·을미·병술·정축·무진·임술·계축)
+            const baekhoPairs = [[0,4], [1,7], [2,10], [3,1], [4,4], [8,10], [9,1]];
+            if (baekhoPairs.some(([s, b]) => s === targetStemIdx && b === targetBranchIdx)) addUnique('백호');
+
+            // 13. 암록 (일간 건록지의 육합 지지)
+            const amrokMap = { 0:11, 1:10, 2:8, 3:7, 4:8, 5:7, 6:5, 7:4, 8:2, 9:1 };
+            if (amrokMap[dayStemIdx] === targetBranchIdx) addUnique('암록');
+
+            // 14. 천라지망 (술·해 동시 존재 또는 진·사 동시 존재)
+            if ((targetBranchIdx === 10 && allBranches.includes(11)) ||
+                (targetBranchIdx === 11 && allBranches.includes(10)) ||
+                (targetBranchIdx === 4 && allBranches.includes(5)) ||
+                (targetBranchIdx === 5 && allBranches.includes(4))) {
+                addUnique('천라지망');
+            }
+
+            // 15. 귀문 (자미·축오·인유·묘신·진해·사술)
+            const gwimunPartner = { 0:7, 7:0, 1:6, 6:1, 2:9, 9:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 };
+            if (allBranches.includes(gwimunPartner[targetBranchIdx])) addUnique('귀문');
+
+            return list;
         }
 
         function parseRawDateTime12(rawStr, unknownTime) {
@@ -1007,6 +1182,7 @@
                 sajuYear,
                 dayStemIdx,
                 dayBranchIdx,
+                monthBranchIdx,
                 yearBranchIdx,
                 dayMaster: STEMS[dayStemIdx],
                 pillars,
@@ -1019,6 +1195,7 @@
                 counts,
                 weakestEl,
                 strongestEl,
+                isDst: Boolean(bpInfo.isDst),
                 solarTimeStr: hasTime ? `${String(shh).padStart(2, '0')}:${String(smm).padStart(2, '0')}` : '시주 미상'
             };
         }
@@ -1092,11 +1269,12 @@
                 { branches: [8, 9, 10],  color: '#64748B', name: '신유술 방합(금국)' },
                 { branches: [11, 0, 1],  color: '#3B3B3B', name: '해자축 방합(수국)' }
             ];
+            // 1. 삼합은 자·오·묘·유 왕지(wangji)가 반드시 포함되어야 성립
             const samhapGroups = [
-                { branches: [2, 6, 10],  color: '#B9121B', name: '인오술 삼합(화국)' },
-                { branches: [5, 9, 1],   color: '#64748B', name: '사유축 삼합(금국)' },
-                { branches: [8, 0, 4],   color: '#3B3B3B', name: '신자진 삼합(수국)' },
-                { branches: [11, 3, 7],  color: '#145309', name: '해묘미 삼합(목국)' }
+                { branches: [2, 6, 10],  wangji: 6, color: '#B9121B', name: '인오술 삼합(화국)' },
+                { branches: [5, 9, 1],   wangji: 9, color: '#64748B', name: '사유축 삼합(금국)' },
+                { branches: [8, 0, 4],   wangji: 0, color: '#3B3B3B', name: '신자진 삼합(수국)' },
+                { branches: [11, 3, 7],  wangji: 3, color: '#145309', name: '해묘미 삼합(목국)' }
             ];
             const yukhapPairs = [
                 { pair: [0, 1],  color: '#3B3B3B', name: '자축합수(水)' },
@@ -1108,8 +1286,8 @@
             ];
             const branchChungPairs = [[0,6], [1,7], [2,8], [3,9], [4,10], [5,11]];
             const samhyungGroups = [
-                { branches: [2, 5, 8],  name: '인사신 삼형' },
-                { branches: [1, 10, 7], name: '축술미 삼형' }
+                { branches: [2, 5, 8],  cancelBy: [2, 5, 8, 11], name: '인사신 삼형' },
+                { branches: [1, 10, 7], cancelBy: [4, 10, 1, 7], name: '축술미 삼형' }
             ];
 
             const doubleTriangleSvg = `<svg class="w-[9px] h-[9px] inline-block align-baseline" viewBox="0 0 24 24" fill="none" stroke="#3B3B3B" stroke-width="2.3" stroke-linejoin="miter"><polygon points="12,2.5 22,20.5 2,20.5"/><polygon points="12,9.2 17.6,18.4 6.4,18.4"/></svg>`;
@@ -1152,8 +1330,10 @@
                         }
                     });
 
+                    // 삼합: 반드시 자·오·묘·유 왕지가 포함된 경우에만 표시
                     samhapGroups.forEach(sg => {
                         if (!sg.branches.includes(bIdx)) return;
+                        if (!branchIdxList.includes(sg.wangji)) return;
                         const matchedCount = sg.branches.filter(sb => branchIdxList.includes(sb)).length;
                         const hasOther = branchIdxList.some((other, j) => j !== idx && other !== null && sg.branches.includes(other) && other !== bIdx);
                         if (matchedCount >= 2 && hasOther) {
@@ -1182,10 +1362,12 @@
                         branchMarks.push({ html: `<span style="color:${starColor};" title="지지충 (상대 ${BRANCHES[otherBranchIdx].hanja} · ${OHAENG_META[partnerEl].name})">★</span>` });
                     });
 
+                    // 삼형: 인사신해(인사신 소멸), 진술축미(축술미 소멸) 조건 반영
                     samhyungGroups.forEach(hg => {
                         if (!hg.branches.includes(bIdx)) return;
                         const allThreePresent = hg.branches.every(hb => branchIdxList.includes(hb));
-                        if (allThreePresent) {
+                        const isCancelled = hg.cancelBy.every(cb => branchIdxList.includes(cb));
+                        if (allThreePresent && !isCancelled) {
                             branchMarks.push({ html: `<span title="${hg.name}">${doubleTriangleSvg}</span>` });
                         }
                     });
@@ -1338,13 +1520,25 @@
             const wolunRow = document.getElementById('ms-wolun-row');
             const stageLabel = document.getElementById('ms-active-stage-label');
             const dirBadge = document.getElementById('ms-daeun-dir-badge');
+            const dstStatusEl = document.getElementById('tab-ms-dst-status');
 
             if (!calc) {
                 chartWrap.innerHTML = `<p class="p-4 text-center text-[12px] text-[#8B95A1]">생년월일시 8자리 또는 12자리 숫자(예: 199005151030)를 입력하고 [만세력 보기]를 눌러주세요.</p>`;
                 daeunRow.innerHTML = '';
                 saeunSection.classList.add('hidden');
                 wolunSection.classList.add('hidden');
+                if (dstStatusEl) {
+                    dstStatusEl.textContent = '비해당';
+                    dstStatusEl.className = 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]';
+                }
                 return;
+            }
+
+            if (dstStatusEl) {
+                dstStatusEl.textContent = calc.isDst ? '해당' : '비해당';
+                dstStatusEl.className = calc.isDst
+                    ? 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+                    : 'text-[12px] font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#4E5968]';
             }
 
             if (dirBadge) {
@@ -1384,6 +1578,7 @@
             }
 
             const colInteractions = analyzeColumnsInteractions(columns);
+            const allDisplayedBranches = columns.map(c => (c.data ? c.data.branchIdx : null)).filter(v => v !== null);
 
             chartWrap.innerHTML = `
                 <div class="grid gap-[2px] bg-stone-200/70" style="grid-template-columns: repeat(${columns.length}, minmax(48px, 1fr));">
@@ -1414,7 +1609,7 @@
                         const sWeight = d.stem.yy === 'YANG' ? 'font-black' : 'font-light';
                         const bWeight = d.branch.yy === 'YANG' ? 'font-black' : 'font-light';
                         const stage12 = getTwelveStage(calc.dayStemIdx, d.branchIdx);
-                        const sinsals = getPillarSinsal(calc.dayStemIdx, calc.dayBranchIdx, calc.yearBranchIdx, d.branchIdx);
+                        const sinsals = getPillarSinsal(calc, d.stemIdx, d.branchIdx, allDisplayedBranches);
 
                         return `
                             <div class="bg-[#F6F6F6] flex flex-col text-center ${sepClass}">
@@ -1560,7 +1755,7 @@
         }
 
         // ==========================================
-        // 4. 음식 오행 분석 엔진 (키워드 충돌 완벽 차단)
+        // 4. 음식 오행 분석 엔진
         // ==========================================
         function isKeywordValidMatch(cleanText, kw) {
             if (!cleanText.includes(kw)) return false;
@@ -1887,7 +2082,7 @@
         }
 
         // ==========================================
-        // 5. 출생지 자동완성 (내장 동명 도시 DB + 전 세계 실시간 API)
+        // 5. 출생지 자동완성
         // ==========================================
         let citySearchSeq = 0;
 
@@ -2049,6 +2244,11 @@
                 manseryeok: { btn: document.getElementById('tab-manseryeok'), sec: document.getElementById('section-manseryeok') }
             };
 
+            function hideFoodResultCard() {
+                const card = document.getElementById('food-result-card');
+                if (card) card.classList.add('hidden');
+            }
+
             function switchTab(targetKey) {
                 Object.keys(tabs).forEach(k => {
                     const isTarget = (k === targetKey);
@@ -2058,6 +2258,9 @@
                     tabs[k].btn.classList.toggle('text-gray-500', !isTarget);
                     tabs[k].sec.classList.toggle('hidden', !isTarget);
                 });
+                // 다른 메뉴로 이동 시 앞서 조회한 음식 결과 카드 숨김
+                hideFoodResultCard();
+
                 if (targetKey === 'manseryeok') {
                     renderManseryeokTab(true, false);
                 }
@@ -2079,6 +2282,10 @@
                 const isName = (mode === 'name');
                 panelName.classList.toggle('hidden', !isName);
                 panelImage.classList.toggle('hidden', isName);
+
+                // 이름 검색 ↔ 이미지로 검색 전환 시 이전 조회 결과 숨김
+                const foodResultCard = document.getElementById('food-result-card');
+                if (foodResultCard) foodResultCard.classList.add('hidden');
 
                 subtabNameBtn.className = isName
                     ? 'py-2.5 rounded-xl text-[12.5px] font-extrabold bg-white text-[#191F28] shadow-sm transition'
@@ -2312,9 +2519,104 @@
                 }
             });
 
-            // 음식 입력창 제어
+            // 음식 입력창 제어 및 최근 조회 식재료 이력 관리
+            const FOOD_HISTORY_KEY = 'ohaeng_food_history_v1';
+            const FOOD_HISTORY_OFF_KEY = 'ohaeng_food_history_off_v1';
+            let foodSearchHistory = (() => {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(FOOD_HISTORY_KEY) || '[]');
+                    return Array.isArray(arr) ? arr : [];
+                } catch (_) {
+                    return [];
+                }
+            })();
+            let foodHistoryDisabled = (() => {
+                try {
+                    return localStorage.getItem(FOOD_HISTORY_OFF_KEY) === 'true';
+                } catch (_) {
+                    return false;
+                }
+            })();
+
             const foodInput = document.getElementById('food-input');
             const clearFoodBtn = document.getElementById('clear-food-input');
+            const foodHistoryListEl = document.getElementById('food-history-list');
+            const toggleHistorySaveBtn = document.getElementById('toggle-food-history-save');
+            const clearHistoryBtn = document.getElementById('clear-food-history-btn');
+
+            function saveFoodHistoryState() {
+                try {
+                    localStorage.setItem(FOOD_HISTORY_KEY, JSON.stringify(foodSearchHistory));
+                    localStorage.setItem(FOOD_HISTORY_OFF_KEY, String(foodHistoryDisabled));
+                } catch (_) {}
+            }
+
+            function renderFoodHistory() {
+                if (toggleHistorySaveBtn) {
+                    toggleHistorySaveBtn.textContent = foodHistoryDisabled ? '기록 남기지 않기 ✓' : '기록 남기지 않기';
+                    toggleHistorySaveBtn.className = foodHistoryDisabled
+                        ? 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#191F28] text-white transition'
+                        : 'text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F2F4F6] text-[#4E5968] hover:bg-[#E5E8EB] transition';
+                }
+                if (!foodHistoryListEl) return;
+                if (foodSearchHistory.length === 0) {
+                    foodHistoryListEl.innerHTML = `<span class="text-[11.5px] text-[#8B95A1]">${foodHistoryDisabled ? '기록 남기지 않기가 켜져 있어요' : '조회한 식재료 이력이 여기에 표시돼요'}</span>`;
+                    return;
+                }
+                foodHistoryListEl.innerHTML = foodSearchHistory.map((item, idx) => `
+                    <div class="inline-flex items-center bg-[#F2F4F6] hover:bg-[#E8F3FF] rounded-xl transition overflow-hidden">
+                        <button type="button" data-pick-food-hist="${escapeHtml(item)}" class="pick-food-hist-btn text-[11.5px] text-[#4E5968] hover:text-[#3182F6] pl-3 pr-1.5 py-1.5 font-semibold transition">${escapeHtml(item)}</button>
+                        <button type="button" data-del-food-hist="${idx}" class="del-food-hist-btn text-[10px] text-[#8B95A1] hover:text-rose-600 pr-2.5 pl-1 py-1.5 transition" title="이력 삭제">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            function recordFoodHistory(foodName) {
+                const trimmed = String(foodName || '').trim();
+                if (!trimmed || foodHistoryDisabled || trimmed === '첨부한 식단 사진') return;
+                foodSearchHistory = [trimmed, ...foodSearchHistory.filter(x => x !== trimmed)].slice(0, 15);
+                saveFoodHistoryState();
+                renderFoodHistory();
+            }
+
+            toggleHistorySaveBtn.addEventListener('click', () => {
+                foodHistoryDisabled = !foodHistoryDisabled;
+                saveFoodHistoryState();
+                renderFoodHistory();
+                showToast(foodHistoryDisabled ? '앞으로 검색 기록을 남기지 않습니다.' : '검색 기록 저장을 다시 켰습니다.');
+            });
+
+            clearHistoryBtn.addEventListener('click', () => {
+                if (foodSearchHistory.length === 0) {
+                    showToast('삭제할 조회 기록이 없습니다.');
+                    return;
+                }
+                foodSearchHistory = [];
+                saveFoodHistoryState();
+                renderFoodHistory();
+                showToast('조회 기록을 모두 삭제했습니다.');
+            });
+
+            foodHistoryListEl.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('.del-food-hist-btn');
+                if (delBtn) {
+                    const idx = Number(delBtn.dataset.delFoodHist);
+                    if (Number.isInteger(idx) && idx >= 0 && idx < foodSearchHistory.length) {
+                        foodSearchHistory.splice(idx, 1);
+                        saveFoodHistoryState();
+                        renderFoodHistory();
+                    }
+                    return;
+                }
+                const pickBtn = e.target.closest('.pick-food-hist-btn');
+                if (pickBtn) {
+                    const val = pickBtn.dataset.pickFoodHist || '';
+                    foodInput.value = val;
+                    clearFoodBtn.classList.toggle('hidden', !val);
+                    runFoodAnalysis('name');
+                }
+            });
+
             foodInput.addEventListener('input', () => {
                 clearFoodBtn.classList.toggle('hidden', !foodInput.value.trim());
             });
@@ -2330,14 +2632,7 @@
                 foodInput.focus();
             });
 
-            document.querySelectorAll('.quick-food-chip').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    switchFoodSearchTab('name');
-                    foodInput.value = btn.textContent.trim();
-                    clearFoodBtn.classList.remove('hidden');
-                    runFoodAnalysis('name');
-                });
-            });
+            renderFoodHistory();
 
             // 사진 첨부 & 압축 미리보기
             const photoInput = document.getElementById('food-photo-input');
@@ -2371,7 +2666,7 @@
                 if (photoPickerLabel) photoPickerLabel.textContent = '음식 사진 선택하기';
             });
 
-            // 음식 판독 실행 (이름 검색 / 이미지로 검색 분리)
+            // 음식 판독 실행
             async function runFoodAnalysis(sourceMode = 'name') {
                 const text = foodInput.value.trim();
                 if (sourceMode === 'image' && !uploadedPhotoBase64) {
@@ -2478,6 +2773,7 @@
                 };
                 document.getElementById('food-pairing-tip').textContent = serverTip || pairHints[prof.needEl || 'water'];
                 document.getElementById('food-result-card').classList.remove('hidden');
+                recordFoodHistory(sourceMode === 'name' ? text : title);
             }
 
             document.getElementById('analyze-food-btn').addEventListener('click', () => runFoodAnalysis('name'));
@@ -2578,6 +2874,7 @@
             });
 
             // 초기 실행
+            renderFoodHistory();
             updateHeaderSummary();
             renderManseryeokTab(true, false);
         }
