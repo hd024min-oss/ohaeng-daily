@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>오행 데일리 · 만세력 통합 음식·위치 판독기</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>오행 데일리 · 정밀 진태양시 만세력 & 음식·위치 판독기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,7 +13,7 @@
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
             background-color: #EAECEF;
-            color: #191F28;
+            color: #111827;
             -webkit-tap-highlight-color: transparent;
         }
         .font-hanja {
@@ -411,7 +411,7 @@
         </main>
 
         <!-- 토스트 알림 메시지 박스 -->
-        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity whitespace-nowrap"></div>
+        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity whitespace-nowrap"></div>
     </div>
 
     <script>
@@ -420,14 +420,14 @@
         // ==========================================
         const OHAENG_META = {
             wood:  { key: 'wood',  name: '목(木)', short: '목', color: '#10B981', bg: 'bg-emerald-500', text: 'text-emerald-600', hexText: '#047857' },
-            fire:  { key: 'fire',  name: '화(火)', short: '화', color: '#EF4444', bg: 'bg-rose-500',    text: 'text-rose-600',    hexText: '#B91C1C' },
-            earth: { key: 'earth', name: '토(土)', short: '토', color: '#D97706', bg: 'bg-amber-500',   text: 'text-amber-600',   hexText: '#B45309' },
+            fire:  { key: 'fire',  name: '화(火)', short: '화', color: '#F43F5E', bg: 'bg-rose-500',    text: 'text-rose-600',    hexText: '#B91C1C' },
+            earth: { key: 'earth', name: '토(土)', short: '토', color: '#F59E0B', bg: 'bg-amber-500',   text: 'text-amber-600',   hexText: '#B45309' },
             metal: { key: 'metal', name: '금(金)', short: '금', color: '#64748B', bg: 'bg-slate-500',   text: 'text-slate-600',   hexText: '#1E293B' },
-            water: { key: 'water', name: '수(水)', short: '수', color: '#2563EB', bg: 'bg-blue-500',    text: 'text-blue-600',    hexText: '#1D4ED8' }
+            water: { key: 'water', name: '수(水)', short: '수', color: '#3B82F6', bg: 'bg-blue-500',    text: 'text-blue-600',    hexText: '#1D4ED8' }
         };
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
 
-        // 사용자님 맞춤형 오행 식재료 사전 (전수 보존)
+        // 사용자님 맞춤형 오행 식재료 사전 (복합어 우선순위 반영)
         const INGREDIENT_TOKENS = [
             // [화(火) 주축 — 맞춤형 지정 약재·산나물·곡물·종자]
             {
@@ -511,7 +511,7 @@
         ];
 
         // ==========================================
-        // 2. 命式 MANSE 정통 만세력 엔진 (index.html 구조 + 동명 도시/전 세계 API)
+        // 2. 命式 MANSE 정통 만세력 엔진 (역사적 표준시 · 동명 도시 · 전 세계 API)
         // ==========================================
         const STEMS = [
             { ko: '갑', hanja: '甲', el: 'wood',  yy: 'YANG' },
@@ -564,34 +564,35 @@
             { month: 12, day: 7,  branchIdx: 0 }
         ];
 
-        // 동명 도시 구분 + 국내/해외 주요 도시 DB
+        // 동명 도시 구분 + 국내/해외 주요 도시 DB (IANA 타임존 포함)
         const WORLD_BIRTHPLACES = [
-            { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul', '경기', '수원', '성남', '용인', '분당', '판교'], lon: 126.98, stdLon: 135 },
-            { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '부천', '김포'], lon: 126.70, stdLon: 135 },
-            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '세종', '청주', '천안'], lon: 127.38, stdLon: 135 },
-            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '전남', '호남'], lon: 126.85, stdLon: 135 },
-            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju'], lon: 127.26, stdLon: 135 },
-            { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135 },
-            { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135 },
-            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '구미', '안동', '강릉'], lon: 128.60, stdLon: 135 },
-            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '울산', '창원', '김해', '포항'], lon: 129.07, stdLon: 135 },
-            { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju', '서귀포'], lon: 126.53, stdLon: 135 },
-            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마'], lon: 139.69, stdLon: 135 },
-            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', '고베'], lon: 135.50, stdLon: 135 },
-            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing'], lon: 116.40, stdLon: 120 },
-            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai'], lon: 121.47, stdLon: 120 },
-            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc'], lon: -74.00, stdLon: -75 },
-            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles'], lon: -118.24, stdLon: -120 },
-            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco'], lon: -122.42, stdLon: -120 },
-            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london'], lon: -0.12, stdLon: 0 },
-            { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75 },
-            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris'], lon: 2.35, stdLon: 15 },
-            { label: '파리, 텍사스주, 미국',                 aliases: ['파리', 'paris', '텍사스'], lon: -95.55, stdLon: -90 },
-            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney'], lon: 151.21, stdLon: 150 },
-            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60 }
+            { label: '서울특별시, 수도권, 대한민국',         aliases: ['서울', 'seoul', '경기', '수원', '성남', '용인', '분당', '판교'], lon: 126.98, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '인천광역시, 수도권, 대한민국',         aliases: ['인천', 'incheon', '부천', '김포'], lon: 126.70, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '대전광역시, 충청권, 대한민국',         aliases: ['대전', 'daejeon', '세종', '청주', '천안'], lon: 127.38, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '광주광역시, 호남권, 대한민국',         aliases: ['광주', 'gwangju', '전남', '호남'], lon: 126.85, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '광주시, 경기도, 대한민국',             aliases: ['광주', '경기광주', 'gwangju'], lon: 127.26, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '고성군, 강원특별자치도, 대한민국',     aliases: ['고성', '강원고성', 'goseong'], lon: 128.47, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '고성군, 경상남도, 대한민국',           aliases: ['고성', '경남고성', 'goseong'], lon: 128.32, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '대구광역시, 영남권, 대한민국',         aliases: ['대구', 'daegu', '구미', '안동', '강릉'], lon: 128.60, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '부산광역시, 영남권, 대한민국',         aliases: ['부산', 'busan', '울산', '창원', '김해', '포항'], lon: 129.07, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '제주시, 제주특별자치도, 대한민국',     aliases: ['제주', 'jeju', '서귀포'], lon: 126.53, stdLon: 135, tz: 'Asia/Seoul' },
+            { label: '도쿄, 도쿄도, 일본',                   aliases: ['도쿄', '동경', 'tokyo', '요코하마'], lon: 139.69, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '오사카, 오사카부, 일본',               aliases: ['오사카', 'osaka', '교토', '고베'], lon: 135.50, stdLon: 135, tz: 'Asia/Tokyo' },
+            { label: '베이징, 베이징시, 중국',               aliases: ['베이징', '북경', 'beijing'], lon: 116.40, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '상하이, 상하이시, 중국',               aliases: ['상하이', '상해', 'shanghai'], lon: 121.47, stdLon: 120, tz: 'Asia/Shanghai' },
+            { label: '뉴욕, 뉴욕주, 미국',                   aliases: ['뉴욕', 'new york', 'nyc'], lon: -74.00, stdLon: -75, tz: 'America/New_York' },
+            { label: '로스앤젤레스, 캘리포니아주, 미국',     aliases: ['로스앤젤레스', 'la', 'los angeles'], lon: -118.24, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '샌프란시스코, 캘리포니아주, 미국',     aliases: ['샌프란시스코', 'san francisco'], lon: -122.42, stdLon: -120, tz: 'America/Los_Angeles' },
+            { label: '런던, 잉글랜드, 영국',                 aliases: ['런던', '영국', 'london'], lon: -0.12, stdLon: 0, tz: 'Europe/London' },
+            { label: '런던, 온타리오주, 캐나다',             aliases: ['런던', 'london', '캐나다'], lon: -81.25, stdLon: -75, tz: 'America/Toronto' },
+            { label: '파리, 일드프랑스, 프랑스',             aliases: ['파리', '프랑스', 'paris'], lon: 2.35, stdLon: 15, tz: 'Europe/Paris' },
+            { label: '그랑빌, 노르망디, 프랑스',             aliases: ['granville', '그랑빌', 'granville, france'], lon: -1.60, stdLon: 15, tz: 'Europe/Paris' },
+            { label: '파리, 텍사스주, 미국',                 aliases: ['파리', 'paris', '텍사스'], lon: -95.55, stdLon: -90, tz: 'America/Chicago' },
+            { label: '시드니, 뉴사우스웨일스주, 호주',       aliases: ['시드니', '호주', 'sydney'], lon: 151.21, stdLon: 150, tz: 'Australia/Sydney' },
+            { label: '시드니, 노바스코샤주, 캐나다',         aliases: ['시드니', 'sydney', '캐나다'], lon: -60.19, stdLon: -60, tz: 'America/Halifax' }
         ];
 
-        // API로 선택한 동적 도시 좌표 캐시
+        // API로 선택한 동적 도시 좌표·타임존 캐시
         const dynamicCityCoords = {};
 
         function escapeHtml(str) {
@@ -602,29 +603,101 @@
                 .replace(/"/g, '&quot;');
         }
 
-        function resolveBirthplaceInfo(placeStr) {
+        // 시대별·지역별 역사적 표준시(UTC 오프셋 분) 정밀 산출 (IANA TZDB + 역사적 표준시 보정)
+        function getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon) {
+            const y = dateCtx?.y ?? new Date().getFullYear();
+            const m = dateCtx?.m ?? (new Date().getMonth() + 1);
+            const d = dateCtx?.d ?? new Date().getDate();
+            const hh = dateCtx?.hh ?? 12;
+            const mm = dateCtx?.mm ?? 0;
+
+            if (tzName) {
+                try {
+                    const fmt = new Intl.DateTimeFormat('en-US', {
+                        timeZone: tzName,
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit', second: '2-digit',
+                        hourCycle: 'h23'
+                    });
+                    const getPartsUtcMs = (utcMs) => {
+                        const parts = fmt.formatToParts(new Date(utcMs));
+                        const p = {};
+                        parts.forEach(pt => { if (pt.type !== 'literal') p[pt.type] = Number(pt.value); });
+                        return Date.UTC(p.year, p.month - 1, p.day, p.hour === 24 ? 0 : p.hour, p.minute, p.second);
+                    };
+
+                    const targetLocalAsUtc = Date.UTC(y, m - 1, d, hh, mm, 0);
+                    let approxUtc = targetLocalAsUtc - ((fallbackStdLon || 0) * 4) * 60000;
+                    for (let iter = 0; iter < 2; iter++) {
+                        const shownLocalAsUtc = getPartsUtcMs(approxUtc);
+                        const diffMs = targetLocalAsUtc - shownLocalAsUtc;
+                        approxUtc += diffMs;
+                    }
+                    const finalLocalAsUtc = getPartsUtcMs(approxUtc);
+                    const offsetMins = (finalLocalAsUtc - approxUtc) / 60000;
+                    if (Number.isFinite(offsetMins) && Math.abs(offsetMins) <= 900) {
+                        return offsetMins;
+                    }
+                } catch (_) {}
+            }
+
+            const ymd = y * 10000 + m * 100 + d;
+            if (tzName === 'Europe/Paris') {
+                if (ymd >= 18910315 && ymd <= 19110310) return 9.35; // 파리 평균시 (2°20'15"E)
+                if (ymd >= 19110311 && ymd < 19400614) return 0;     // GMT (0°E)
+                return 60;                                           // CET (15°E)
+            }
+            if (tzName === 'Asia/Seoul') {
+                if ((ymd >= 19080401 && ymd <= 19111231) || (ymd >= 19540321 && ymd <= 19610809)) return 510; // UTC+8:30 (127.5°E)
+                return 540; // UTC+9:00 (135°E)
+            }
+
+            return (fallbackStdLon || 0) * 4;
+        }
+
+        function formatUtcOffsetLabel(offsetMins) {
+            const sign = offsetMins >= 0 ? '+' : '-';
+            const absTotalSec = Math.round(Math.abs(offsetMins) * 60);
+            const h = Math.floor(absTotalSec / 3600);
+            const m = Math.floor((absTotalSec % 3600) / 60);
+            const s = absTotalSec % 60;
+            const hh = String(h).padStart(2, '0');
+            const mm = String(m).padStart(2, '0');
+            return s > 0 ? `UTC${sign}${hh}:${mm}:${String(s).padStart(2, '0')}` : `UTC${sign}${hh}:${mm}`;
+        }
+
+        function resolveBirthplaceInfo(placeStr, dateCtx = null) {
             const raw = String(placeStr || '').trim();
-            const calcOffset = (lon, stdLon) => Math.round((lon - stdLon) * 4);
+            const buildResult = (display, lon, fallbackStdLon, tzName) => {
+                const utcOffsetMins = getHistoricalUtcOffsetMinutes(tzName, dateCtx, fallbackStdLon);
+                const histStdLon = utcOffsetMins / 4;
+                const offsetMins = Math.round((lon - histStdLon) * 4);
+                return {
+                    display,
+                    lon,
+                    stdLon: histStdLon,
+                    utcOffsetMins,
+                    utcLabel: formatUtcOffsetLabel(utcOffsetMins),
+                    tz: tzName || '',
+                    offsetMins,
+                    matched: true
+                };
+            };
+
             if (!raw) {
-                return { display: '서울특별시, 수도권, 대한민국', lon: 126.98, stdLon: 135, offsetMins: calcOffset(126.98, 135), matched: true };
+                return buildResult('서울특별시, 수도권, 대한민국', 126.98, 135, 'Asia/Seoul');
             }
             if (dynamicCityCoords[raw]) {
                 const c = dynamicCityCoords[raw];
-                return { display: raw, lon: c.lon, stdLon: c.stdLon, offsetMins: calcOffset(c.lon, c.stdLon), matched: true };
+                return buildResult(raw, c.lon, c.stdLon, c.tz);
             }
             const lower = raw.toLowerCase();
             for (const item of WORLD_BIRTHPLACES) {
                 if (item.label.toLowerCase() === lower || item.aliases.some(a => lower.includes(a))) {
-                    return {
-                        display: item.label,
-                        lon: item.lon,
-                        stdLon: item.stdLon,
-                        offsetMins: calcOffset(item.lon, item.stdLon),
-                        matched: true
-                    };
+                    return buildResult(item.label, item.lon, item.stdLon, item.tz);
                 }
             }
-            return { display: raw, lon: null, stdLon: null, offsetMins: 0, matched: false };
+            return { display: raw, lon: null, stdLon: null, utcOffsetMins: 0, utcLabel: '', tz: '', offsetMins: 0, matched: false };
         }
 
         function calcDaeunStartAge(sy, sm, sd, shh, smm, isForward) {
@@ -739,7 +812,7 @@
             const gender = opts.gender || 'M';
             const calType = opts.calType || 'solar';
             const leapType = opts.leapType || 'normal';
-            const bpInfo = resolveBirthplaceInfo(opts.birthplace);
+            const bpInfo = resolveBirthplaceInfo(opts.birthplace, parsed);
             const solarOffsetMins = bpInfo.offsetMins;
 
             let { y, m, d, hh, mm, hasTime } = parsed;
@@ -794,8 +867,9 @@
 
             let hourPillar = null;
             if (hasTime) {
+                // 진태양시(평균태양시) 보정이 완료된 시각이므로 정시 기준(자시 23:00~00:59, 축시 01:00~02:59) 적용
                 const totalMins = shh * 60 + smm;
-                const hourBranchIdx = Math.floor(((totalMins + 30) % 1440) / 120);
+                const hourBranchIdx = Math.floor(((totalMins + 60) % 1440) / 120);
                 const ziHourStemStart = (dayStemIdx % 5) * 2;
                 const hourStemIdx = (ziHourStemStart + hourBranchIdx) % 10;
                 hourPillar = buildPillarObj('hour', '시주', hourStemIdx, hourBranchIdx, false);
@@ -1180,14 +1254,16 @@
             const rawDt = document.getElementById('tab-ms-raw-dt').value.trim();
             const unknownTime = document.getElementById('tab-ms-unknown-time').checked;
             const birthplace = document.getElementById('tab-ms-birthplace').value.trim();
-            const bpInfo = resolveBirthplaceInfo(birthplace);
+            const parsedDtForBp = parseRawDateTime12(rawDt, unknownTime);
+            const bpInfo = resolveBirthplaceInfo(birthplace, parsedDtForBp);
             const bpBadgeEl = document.getElementById('ms-solar-offset-badge');
             if (bpBadgeEl) {
                 const sign = bpInfo.offsetMins > 0 ? '+' : '';
                 if (bpInfo.matched) {
-                    const lonTxt = bpInfo.lon >= 0 ? `${bpInfo.lon.toFixed(1)}°E` : `${Math.abs(bpInfo.lon).toFixed(1)}°W`;
-                    const stdTxt = bpInfo.stdLon >= 0 ? `${bpInfo.stdLon}°E` : `${Math.abs(bpInfo.stdLon)}°W`;
-                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (표준 ${stdTxt}) → 진태양시 ${sign}${bpInfo.offsetMins}분`;
+                    const lonTxt = bpInfo.lon >= 0 ? `${bpInfo.lon.toFixed(2)}°E` : `${Math.abs(bpInfo.lon).toFixed(2)}°W`;
+                    const stdTxt = bpInfo.stdLon >= 0 ? `${bpInfo.stdLon.toFixed(2)}°E` : `${Math.abs(bpInfo.stdLon).toFixed(2)}°W`;
+                    const yrTag = parsedDtForBp ? `${parsedDtForBp.y}년 당시 ` : '';
+                    bpBadgeEl.textContent = `${bpInfo.display} · ${lonTxt} (${yrTag}표준 ${stdTxt}, ${bpInfo.utcLabel}) → 태양시 ${sign}${bpInfo.offsetMins}분`;
                 } else {
                     bpBadgeEl.textContent = `${bpInfo.display} · 현지 표준시 기준 적용`;
                 }
@@ -1652,12 +1728,18 @@
                 bpAcBox.classList.add('hidden');
                 return;
             }
+            const rawDt = document.getElementById('tab-ms-raw-dt')?.value?.trim() || '';
+            const unknownTime = document.getElementById('tab-ms-unknown-time')?.checked || false;
+            const parsedDt = parseRawDateTime12(rawDt, unknownTime);
+
             bpAcBox.innerHTML = items.map(item => {
-                const off = Math.round((item.lon - item.stdLon) * 4);
+                const utcOff = getHistoricalUtcOffsetMinutes(item.tz, parsedDt, item.stdLon);
+                const histStdLon = utcOff / 4;
+                const off = Math.round((item.lon - histStdLon) * 4);
                 const sign = off > 0 ? '+' : '';
-                const stdTxt = item.stdLon >= 0 ? `${item.stdLon}°E` : `${Math.abs(item.stdLon)}°W`;
+                const stdTxt = histStdLon >= 0 ? `${histStdLon.toFixed(1)}°E` : `${Math.abs(histStdLon).toFixed(1)}°W`;
                 return `
-                    <button type="button" data-pick-bp="${escapeHtml(item.label)}" data-lon="${item.lon}" data-stdlon="${item.stdLon}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-[#F2F4F6] flex items-center justify-between gap-2 transition">
+                    <button type="button" data-pick-bp="${escapeHtml(item.label)}" data-lon="${item.lon}" data-stdlon="${item.stdLon}" data-tz="${escapeHtml(item.tz || '')}" class="pick-bp-btn w-full px-3 py-2 text-left hover:bg-[#F2F4F6] flex items-center justify-between gap-2 transition">
                         <span class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(item.label)}</span>
                         <span class="text-[10px] font-semibold text-[#3182F6] shrink-0">표준 ${stdTxt} (${sign}${off}분)</span>
                     </button>
@@ -1694,7 +1776,7 @@
                         const apiHits = data.results.map(r => {
                             const label = [r.name, r.admin1 || r.admin2 || '', r.country || r.country_code || ''].filter(Boolean).join(', ');
                             const stdLon = r.country_code === 'KR' ? 135 : Math.round(r.longitude / 15) * 15;
-                            return { label, lon: r.longitude, stdLon };
+                            return { label, lon: r.longitude, stdLon, tz: r.timezone || '' };
                         });
                         const merged = [...localHits];
                         apiHits.forEach(item => {
@@ -1910,8 +1992,9 @@
                     const label = pickBpBtn.dataset.pickBp;
                     const lon = Number(pickBpBtn.dataset.lon);
                     const stdLon = Number(pickBpBtn.dataset.stdlon);
+                    const tz = pickBpBtn.dataset.tz || '';
                     if (!Number.isNaN(lon) && !Number.isNaN(stdLon)) {
-                        dynamicCityCoords[label] = { lon, stdLon };
+                        dynamicCityCoords[label] = { lon, stdLon, tz };
                     }
                     bpInputEl.value = label;
                     document.getElementById('ms-birthplace-ac').classList.add('hidden');
