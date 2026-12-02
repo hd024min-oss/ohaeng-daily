@@ -413,6 +413,39 @@
         const INGREDIENT_TOKENS = [
             // [정화(火) 주축: 55~60%]
             {
+                kw: ['고사리', '고사리나물', '복령', '영지', '영지버섯', '영지차', '맥문동', '참당귀', '인삼', '홍삼', '생지황', '취나물', '두릅', '냉이', '해바라기씨', '도토리', '도토리묵', '술', '소주', '맥주', '막걸리', '와인', '포도주', '팥', '팥죽', '커피', '아메리카노', '에스프레소', '홍차', '양고기', '양꼬치', '염소', '석류'],
+                ratios: { wood: 15, fire: 60, earth: 15, metal: 5, water: 5 },
+                note: '고미(쓴맛)·적색·온열 발산 입심(入心) — 정화(火) 주축'
+            },
+            {
+                kw: ['수수', '조', '자몽', '살구', '살구씨', '하귤', '붕깡', '당유자', '은행', '쑥갓', '상추', '양상추', '셀러리', '케일', '결명자', '결명자차', '도라지', '더덕', '풋고추', '근대', '쑥', '쑥차', '씀바귀', '고추나물', '고들빼기', '유채나물', '익모초', '비트', '곱창', '대창', '막창', '염통', '순대', '칠면조', '참새', '작설차', '초콜릿', '우롱차', '양갱', '짜장', '짜장면', '면실유', '메뚜기', '불개미', '숯'],
+                ratios: { wood: 15, fire: 55, earth: 15, metal: 10, water: 5 },
+                note: '고미·불맛·혈맥 순환 촉진 입심(入心) — 정화(火) 주축'
+            },
+            // [상화(相火) 주축: 45% (일반 정화보다 약간 낮은 화 비중)]
+            {
+                kw: ['옥수수', '옥수수기름', '좁쌀', '녹두', '녹두전', '숙주', '숙주나물', '콩나물', '콩나물국', '오이', '우엉', '우무', '뽕잎', '토란', '죽순', '토마토', '방울토마토', '비파', '으름', '버찌', '무화과', '오디', '곶감', '아몬드', '비자', '오리고기', '오리로스', '훈제오리', '오리알', '번데기', '장어', '장어구이', '북어', '북엇국', '황태', '상어', '요구르트', '요거트', '버섯', '느타리버섯', '팽이버섯', '새송이버섯', '송이버섯', '양송이', '동충하초', '아가리쿠스', '상황버섯', '차가버섯', '노루궁뎅이버섯', '솔잎', '솔잎차', '감잎차', '코코아', '콜라', '올리브', '올리브유', '콘샐러드', '율피', '알로에', '선인장', '로얄젤리', '화분', '송화가루', '키토산', '타닌', '스쿠알렌'],
+                ratios: { wood: 15, fire: 45, earth: 20, metal: 10, water: 10 },
+                note: '담백·떫은맛 심포·삼초 순환 — 상화(相火·화 보조) 주축'
+            },
+            // [토(土) 주축: 50~55%]
+            {
+                kw: ['단감', '감', '홍시', '참외', '바나나', '멜론', '찹쌀', '멥쌀', '쌀', '쌀밥', '백미', '떡', '기장', '황기장', '피쌀', '메조', '차조', '탱자', '후박', '보리싹', '새싹보리', '시금치', '시금치나물', '당근', '홍당무', '양배추', '브로콜리', '미나리', '감자', '돌나물', '청경채', '파프리카', '호박잎', '수세미', '콜리플라워', '고구마줄기', '연'],
+                ratios: { wood: 15, fire: 10, earth: 55, metal: 10, water: 10 },
+                note: '감미(단맛)·황색·둥근 형태 입비(入脾) — 토(土) 주축'
+            },
+            {
+                kw: ['소고기', '쇠고기', '한우', '불고기', '갈비', '스테이크', '육회', '토끼고기', '미꾸라지', '추어탕', '문어', '대추', '대추차', '고구마', '호박', '단호박', '애호박', '꿀', '꿀시럽', '설탕', '연근', '버터', '인삼차', '둥글레차', '칡차', '구기자차', '식혜', '두충차', '감초차', '국화차', '컴프리차', '자스민차', '아이스크림', '쌀국수', '월남쌈', '당면', '카레', '엿', '연유', '마시멜로우', '야콘'],
+                ratios: { wood: 10, fire: 15, earth: 55, metal: 10, water: 10 },
+                note: '비위 보익·감미 온중 — 토(土) 주축'
+            },
+            // [금(金) 주축: 50~60%]
+            {
+                kw: ['배추', '배춧국', '백김치', '겉절이', '표고버섯', '고추냉이', '와사비', '겨자', '겨자싹', '달래', '후추', '박하', '박하차', '박하사탕', '수정과', '말고기', '무', '무국', '깍두기', '무싹', '배', '마늘', '양파', '파', '대파', '쪽파', '생강', '생강차', '고추', '고춧가루', '고추장', '복숭아', '머위', '머위나물', '피망', '원추리', '이질풀', '신선초', '아욱', '양하', '염교', '쌍화차', '계피', '계피차', '칠리소스'],
+                ratios: { wood: 5, fire: 15, earth: 15, metal: 60, water: 5 },
+                note: '신미(매운맛)·백색·발산 수렴 입폐(入肺) — 금(金) 주축'
+            },
+            {
                 kw: ['현미', '현미찹쌀', '배아미', '율무', '율무차', '우유', '조개', '조개류', '바지락', '백합', '백합조개', '어패류', '생선회', '회', '흰색생선', '광어', '우럭', '도미', '갈치', '조기', '굴비', '명태', '아귀', '아구', '도다리', '민물고기', '어묵'],
                 ratios: { wood: 5, fire: 5, earth: 20, metal: 55, water: 15 },
                 note: '백색·비린내·수렴 성질 입폐(入肺) — 금(金) 주축'
@@ -1553,6 +1586,7 @@
 
             if (matchCount === 0) {
                 return {
+                    matched: false,
                     ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
                     notes: ['일반 복합 식단 (중앙 토기 중심 오행 균형)']
                 };
@@ -1561,11 +1595,12 @@
             const total = Object.values(sum).reduce((a, b) => a + b, 0);
             if (total <= 0) {
                 return {
+                    matched: false,
                     ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
                     notes: ['일반 복합 식단 (중앙 토기 중심 오행 균형)']
                 };
             }
-            return { ratios: normalizeRatios(sum), notes: matchedNotes };
+            return { matched: true, ratios: normalizeRatios(sum), notes: matchedNotes };
         }
 
         function analyzeImageColors(imgEl) {
@@ -1695,6 +1730,31 @@
                 return res;
             }
             return null;
+        }
+
+        // AI 텍스트 자동 판독 결과 로컬 캐시 (동일 음식 재검색 시 즉시 응답)
+        const AI_FOOD_CACHE_KEY = 'ohaeng_ai_food_cache_v1';
+        function getCachedAiFood(query) {
+            try {
+                const cache = JSON.parse(localStorage.getItem(AI_FOOD_CACHE_KEY) || '{}');
+                return cache[query.trim().toLowerCase()] || null;
+            } catch (_) {
+                return null;
+            }
+        }
+        function setCachedAiFood(query, data) {
+            try {
+                const cache = JSON.parse(localStorage.getItem(AI_FOOD_CACHE_KEY) || '{}');
+                const keys = Object.keys(cache);
+                if (keys.length > 150) delete cache[keys[0]];
+                cache[query.trim().toLowerCase()] = {
+                    name: data.name,
+                    ratios: data.ratios,
+                    summary: data.summary || '',
+                    tip: data.tip || null
+                };
+                localStorage.setItem(AI_FOOD_CACHE_KEY, JSON.stringify(cache));
+            } catch (_) {}
         }
 
         async function callDirectGeminiVisionAI(imageBase64, mimeType, query) {
@@ -2296,9 +2356,39 @@
                 if (!ratios) {
                     if (text) {
                         const res = analyzeFoodText(text);
-                        ratios = res.ratios;
-                        notes = res.notes;
-                        title = text;
+                        if (res.matched) {
+                            // 1단계: 로컬 확정 DB 즉시 응답
+                            ratios = res.ratios;
+                            notes = res.notes;
+                            title = text;
+                        } else {
+                            // 2단계: DB 미등록 식재료·요리는 AI 텍스트 자동 판독 (캐시 우선)
+                            const cached = getCachedAiFood(text);
+                            if (cached && cached.ratios) {
+                                ratios = normalizeRatios(cached.ratios);
+                                title = cached.name || text;
+                                notes = [`${cached.summary || 'AI 오행 자동 판독 결과'} (캐시)`];
+                                serverTip = cached.tip || null;
+                            } else {
+                                analyzeFoodBtn.disabled = true;
+                                analyzeFoodBtn.innerHTML = `<span>⏳</span> DB 미등록 음식 · AI 오행 자동 판독 중...`;
+                                const aiTextRes = await callBackendVisionAI(null, null, text);
+                                analyzeFoodBtn.disabled = false;
+                                analyzeFoodBtn.innerHTML = origBtnHtml;
+
+                                if (aiTextRes && aiTextRes.ratios) {
+                                    ratios = normalizeRatios(aiTextRes.ratios);
+                                    title = aiTextRes.name || text;
+                                    notes = [aiTextRes.summary || aiTextRes.baseReason || 'AI 기미론·오행 자동 판독 결과'];
+                                    serverTip = aiTextRes.tip || null;
+                                    setCachedAiFood(text, { name: title, ratios, summary: notes[0], tip: serverTip });
+                                } else {
+                                    ratios = res.ratios;
+                                    notes = res.notes;
+                                    title = text;
+                                }
+                            }
+                        }
                     } else {
                         ratios = analyzeImageColors(previewImg);
                         notes = ['첨부된 식단 사진의 오색(五色) 색채 및 식재료 기운 분포 판독'];
