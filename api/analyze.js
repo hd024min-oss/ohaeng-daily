@@ -176,11 +176,11 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['짬뽕'],
     ratios: { wood: 40, fire: 15, earth: 5, metal: 25, water: 15 },
-    note: '주재료 밀가루 면(목) 중심 + 매운 양념·파·양파(금·화) + 해물·국물(수) 조화',
+    note: '주재료 밀가루 면(목) 중심 + 매운 양념·파·양파 육수(금·화) + 해산물(수) 조화',
     breakdown: [
       { role: '주재료(군)', item: '밀가루 면', element: 'wood', note: '곡류 생발(목)' },
-      { role: '국물·양념(신)', item: '고춧가루·파·양파 육수', element: 'metal', note: '신미 발산(금·화)' },
-      { role: '부재료(좌사)', item: '해물·국물', element: 'water', note: '수분·해산물(수)' }
+      { role: '국물·양념(신)', item: '고춧가루·파·양파 매운 육수', element: 'metal', note: '신미 발산·열기(금·화)' },
+      { role: '부재료(좌사)', item: '해산물(오징어·홍합 등)', element: 'water', note: '수생 식재료(수)' }
     ]
   },
   {
@@ -196,10 +196,10 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['칼국수', '수제비', '잔치국수'],
     ratios: { wood: 50, fire: 5, earth: 10, metal: 15, water: 20 },
-    note: '주재료 밀가루 면(목) 중심 + 멸치·조개 육수(수·금) + 호박 고명(토)',
+    note: '주재료 밀가루 면(목) 중심 + 멸치·조개·함미 육수(수·금) + 애호박 고명(토)',
     breakdown: [
       { role: '주재료(군)', item: '밀가루 면·반죽', element: 'wood', note: '밀 주축(목)' },
-      { role: '국물·양념(신)', item: '멸치·조개 육수', element: 'water', note: '수·금 육수 조화' },
+      { role: '국물·양념(신)', item: '멸치·바지락·간장 육수', element: 'water', note: '해산물·함미(수·금)' },
       { role: '부재료(좌사)', item: '애호박·대파 고명', element: 'earth', note: '토·금 보조' }
     ]
   },
@@ -236,19 +236,19 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['김치찌개'],
     ratios: { wood: 35, fire: 10, earth: 5, metal: 15, water: 35 },
-    note: '주재료 신김치(목) + 돼지고기·두부·국물(수) + 매운 양념(금·화)',
+    note: '주재료 신김치(목) + 돼지고기·두부(수) + 매운 양념(금·화)',
     breakdown: [
       { role: '주재료(군)', item: '신김치', element: 'wood', note: '발효 산미(목)' },
-      { role: '주재료(군)', item: '돼지고기·두부·국물', element: 'water', note: '신장 진액(수)' },
-      { role: '국물·양념(신)', item: '고춧가루·대파', element: 'metal', note: '매운 발산(금)' }
+      { role: '주재료(군)', item: '돼지고기·두부', element: 'water', note: '돼지·대두 진액(수)' },
+      { role: '국물·양념(신)', item: '고춧가루·대파 양념', element: 'metal', note: '매운 발산(금)' }
     ]
   },
   {
     kw: ['된장찌개'],
     ratios: { wood: 5, fire: 10, earth: 25, metal: 15, water: 45 },
-    note: '주재료 된장·두부·국물(수) + 애호박·감자(토) + 대파·마늘(금)',
+    note: '주재료 된장·두부(수) + 애호박·감자(토) + 대파·마늘(금)',
     breakdown: [
-      { role: '주재료(군)', item: '된장·두부·국물', element: 'water', note: '콩발효·함미(수)' },
+      { role: '주재료(군)', item: '된장·두부', element: 'water', note: '대두 발효·함미(수)' },
       { role: '부재료(좌사)', item: '애호박·감자', element: 'earth', note: '비위 감미(토)' },
       { role: '국물·양념(신)', item: '대파·마늘·고추', element: 'metal', note: '신미 보조(금)' }
     ]
@@ -256,30 +256,30 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['순두부찌개'],
     ratios: { wood: 15, fire: 15, earth: 5, metal: 20, water: 45 },
-    note: '주재료 순두부·해물·국물(수) + 고추기름·파(금·화) + 계란(목)',
+    note: '주재료 순두부·바지락(수) + 고추기름·파(금·화) + 계란(목)',
     breakdown: [
-      { role: '주재료(군)', item: '순두부·바지락·국물', element: 'water', note: '진액 보충(수)' },
-      { role: '국물·양념(신)', item: '고추기름·대파', element: 'metal', note: '신미·열기(금·화)' },
+      { role: '주재료(군)', item: '순두부·바지락', element: 'water', note: '대두·해산물(수)' },
+      { role: '국물·양념(신)', item: '고추기름·대파 양념', element: 'metal', note: '신미·열기(금·화)' },
       { role: '부재료(좌사)', item: '계란', element: 'wood', note: '간혈 보익(목)' }
     ]
   },
   {
     kw: ['부대찌개'],
     ratios: { wood: 25, fire: 10, earth: 10, metal: 15, water: 40 },
-    note: '주재료 햄·소시지·두부(수) + 라면사리·김치(목) + 양념(금·화)',
+    note: '주재료 햄·소시지(돼지)·두부(수) + 라면사리·김치(목) + 매운 양념(금·화)',
     breakdown: [
-      { role: '주재료(군)', item: '햄·소시지·두부·국물', element: 'water', note: '돼지·콩(수)' },
-      { role: '주재료(군)', item: '라면사리·김치', element: 'wood', note: '밀·발효(목)' },
-      { role: '국물·양념(신)', item: '고춧가루·마늘', element: 'metal', note: '매운 양념(금)' }
+      { role: '주재료(군)', item: '햄·소시지·두부', element: 'water', note: '돼지고기·대두(수)' },
+      { role: '주재료(군)', item: '라면사리·김치', element: 'wood', note: '밀·발효 산미(목)' },
+      { role: '국물·양념(신)', item: '고춧가루·마늘 양념', element: 'metal', note: '매운 발산(금)' }
     ]
   },
   {
     kw: ['설렁탕', '곰탕', '갈비탕'],
-    ratios: { wood: 0, fire: 10, earth: 50, metal: 15, water: 25 },
-    note: '주재료 소고기·사골(토) 중심 + 국물·소금(수) + 대파·무·후추(금)',
+    ratios: { wood: 0, fire: 10, earth: 55, metal: 15, water: 20 },
+    note: '주재료 소고기·사골 육수(토) 중심 + 소금 간(수) + 대파·무·후추(금)',
     breakdown: [
-      { role: '주재료(군)', item: '소고기·사골', element: 'earth', note: '비위 온중(토)' },
-      { role: '국물·양념(신)', item: '사골 국물·소금', element: 'water', note: '수분·함미(수)' },
+      { role: '주재료(군)', item: '소고기·사골 육수', element: 'earth', note: '비위 온중·감미(토)' },
+      { role: '국물·양념(신)', item: '소금 간(함미)', element: 'water', note: '짠맛 조화(수)' },
       { role: '부재료(좌사)', item: '대파·무·후추', element: 'metal', note: '신미 수렴(금)' }
     ]
   },
@@ -296,9 +296,9 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['순대국', '순댓국'],
     ratios: { wood: 10, fire: 35, earth: 0, metal: 15, water: 40 },
-    note: '주재료 돼지국물·내장(수) + 순대(화) + 파·다대기·들깨(금·목)',
+    note: '주재료 돼지뼈 육수·고기(수) + 순대(화) + 대파·다대기·들깨(금·목)',
     breakdown: [
-      { role: '주재료(군)', item: '돼지 사골 육수·고기', element: 'water', note: '수 기운 주축' },
+      { role: '주재료(군)', item: '돼지뼈 육수·돼지고기', element: 'water', note: '돼지·새우젓 함미(수)' },
       { role: '주재료(군)', item: '순대', element: 'fire', note: '혈맥 순환(화)' },
       { role: '부재료(좌사)', item: '대파·들깨가루', element: 'metal', note: '금·목 조화' }
     ]
@@ -306,9 +306,9 @@ const COMPOUND_DISH_DB = [
   {
     kw: ['감자탕', '뼈해장국'],
     ratios: { wood: 15, fire: 5, earth: 25, metal: 10, water: 45 },
-    note: '주재료 돼지등뼈·된장 국물(수) + 감자·우거지(토) + 들깨·깻잎(목)',
+    note: '주재료 돼지등뼈·된장 양념(수) + 감자·우거지(토) + 들깨·깻잎(목)',
     breakdown: [
-      { role: '주재료(군)', item: '돼지등뼈·된장 국물', element: 'water', note: '진액 보충(수)' },
+      { role: '주재료(군)', item: '돼지등뼈·된장 양념', element: 'water', note: '돼지·콩발효(수)' },
       { role: '부재료(좌사)', item: '감자·시래기', element: 'earth', note: '비위 보강(토)' },
       { role: '부재료(좌사)', item: '들깨·깻잎', element: 'wood', note: '간기 소통(목)' }
     ]
@@ -432,6 +432,36 @@ const COMPOUND_DISH_DB = [
       { role: '국물·양념(신)', item: '고추기름·열기·버섯', element: 'fire', note: '열기(화)' },
       { role: '부재료(좌사)', item: '당면·청경채·소고기', element: 'earth', note: '토 보강' }
     ]
+  },
+  {
+    kw: ['토마토파스타', '토마토스파게티', '아라비아따'],
+    ratios: { wood: 45, fire: 35, earth: 10, metal: 5, water: 5 },
+    note: '주재료 듀럼밀 면(목) + 토마토·올리브유 소스(화) + 마늘·허브(금)',
+    breakdown: [
+      { role: '주재료(군)', item: '듀럼밀 파스타면', element: 'wood', note: '밀 곡류(목)' },
+      { role: '국물·양념(신)', item: '토마토·올리브유 소스', element: 'fire', note: '적색·상화(화)' },
+      { role: '부재료(좌사)', item: '마늘·양파', element: 'metal', note: '신미 보조(금)' }
+    ]
+  },
+  {
+    kw: ['크림파스타', '까르보나라', '알프레도'],
+    ratios: { wood: 40, fire: 5, earth: 15, metal: 25, water: 15 },
+    note: '주재료 듀럼밀 면(목) + 우유·생크림(금) + 버터·치즈·베이컨(토·수)',
+    breakdown: [
+      { role: '주재료(군)', item: '듀럼밀 파스타면', element: 'wood', note: '밀 곡류(목)' },
+      { role: '국물·양념(신)', item: '우유·생크림 소스', element: 'metal', note: '백색 유제품(금)' },
+      { role: '부재료(좌사)', item: '치즈·베이컨·버터', element: 'water', note: '수·토 보강' }
+    ]
+  },
+  {
+    kw: ['알리오올리오', '오일파스타', '봉골레'],
+    ratios: { wood: 45, fire: 20, earth: 5, metal: 20, water: 10 },
+    note: '주재료 듀럼밀 면(목) + 올리브유(화) + 마늘·페페론치노·조개(금)',
+    breakdown: [
+      { role: '주재료(군)', item: '듀럼밀 파스타면', element: 'wood', note: '밀 곡류(목)' },
+      { role: '국물·양념(신)', item: '마늘·고추·바지락', element: 'metal', note: '신미·패류(금)' },
+      { role: '국물·양념(신)', item: '올리브유', element: 'fire', note: '상화 순환(화)' }
+    ]
   }
 ];
 
@@ -459,11 +489,11 @@ const COOKING_MODIFIERS = [
   },
   {
     id: 'broth_steamed',
-    label: '국·탕·찌개·찜·수육 조리',
+    label: '삶기·찜·탕 조리 (조열 완화)',
     regex: /(수육|보쌈|백숙|샤브샤브|전골|국$|탕$|찌개|찜$|조림|죽$)/i,
-    delta: { wood: 0, fire: -4, earth: 2, metal: -6, water: 10 },
-    element: 'water',
-    note: '수분 매개를 통한 온윤·진액 보충'
+    delta: { wood: 0, fire: -6, earth: 4, metal: -2, water: 4 },
+    element: 'earth',
+    note: '직화 대비 건조한 화기를 누그러뜨리고 부드럽게 익힘 (국물 오행은 우려낸 재료·맛 기준)'
   },
   {
     id: 'raw_cold',
@@ -491,8 +521,8 @@ const TEMP_MODIFIERS = {
 
 // 사용자가 결과 카드에서 '🔧 보정' 칩을 눌렀을 때 즉시 적용되는 보정값
 const USER_ADJUSTMENT_CHIPS = {
-  more_broth:    { label: '국물·수분 많음', delta: { wood: -2, fire: -4, earth: 0, metal: -4, water: 12 }, element: 'water' },
-  spicier:       { label: '매운맛 강함',    delta: { wood: -4, fire: 6, earth: -4, metal: 12, water: -6 }, element: 'metal' },
+  more_broth:    { label: '짠맛·진한 육수(함미)', delta: { wood: -2, fire: -4, earth: 0, metal: -4, water: 10 }, element: 'water' },
+  spicier:       { label: '매운맛 강함',          delta: { wood: -4, fire: 6, earth: -4, metal: 12, water: -6 }, element: 'metal' },
   grilled_fried: { label: '구이·튀김 열기', delta: { wood: -4, fire: 14, earth: 0, metal: -2, water: -8 }, element: 'fire' },
   cold_served:   { label: '차갑게 섭취',    delta: { wood: 0, fire: -10, earth: -2, metal: 4, water: 8 }, element: 'water' },
   sour_ferment:  { label: '신맛·발효 강함', delta: { wood: 12, fire: -4, earth: -6, metal: -2, water: 2 }, element: 'wood' },
@@ -998,102 +1028,100 @@ async function fetchVWorldSpatial(lat, lng) {
 
   const pointFilter = encodeURIComponent(`POINT(${lng} ${lat})`);
   const [zoneRes, riverRes] = await Promise.all([
-    fetchJsonSafe(`https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_UQ111&key=${vworldKey}&format=json&size=10&geomFilter=${pointFilter}&buffer=350&crs=EPSG:4326`),
-    fetchJsonSafe(`https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_WKMSTRM&key=${vworldKey}&format=json&size=5&geomFilter=${pointFilter}&buffer=1000&crs=EPSG:4326`)
-  ]);
-
-  const zoneFeatures = zoneRes?.response?.result?.featureCollection?.features || [];
-  const riverFeatures = riverRes?.response?.result?.featureCollection?.features || [];
-
-  const zoneNames = [...new Set(zoneFeatures.map(f => f?.properties?.uname).filter(Boolean))];
-  const riverNames = [...new Set(riverFeatures.map(f => f?.properties?.riv_nm || f?.properties?.name).filter(Boolean))];
-
-  const counts = { residential: 0, commercial: 0, industrial: 0, green: 0 };
-  zoneNames.forEach(z => {
-    if (/주거/.test(z)) counts.residential++;
-    else if (/상업/.test(z)) counts.commercial++;
-    else if (/공업/.test(z)) counts.industrial++;
-    else if (/녹지|공원|보전|산림/.test(z)) counts.green++;
-  });
-
-  return {
-    zoneNames: zoneNames.slice(0, 4),
-    riverNames: riverNames.slice(0, 3),
-    hasWaterNearby: riverNames.length > 0,
-    counts
-  };
-}
-
-// 5-5. 실측 물리 데이터 → 정량 공간 오행 벡터 변환 (지형·용도 75% + 천기 25%)
+// 5-5. 실측 물리 데이터 → 정량 공간 오행 벡터 변환 (지형·방위 80% + 천기 20%, 대비 강화)
 function computeSpatialOhaeng({ placeName, envType, elevation, weather, vworld }) {
   const facts = [];
   const dataSources = [];
 
-  // [1] 지형·용도 기본 벡터 (75%)
+  // [1] 지형·용도 기본 벡터 (평탄화 방지를 위해 기본 깔림을 낮추고 환경 대비 강화)
   const envDefaults = {
-    city:   { wood: 12, fire: 32, earth: 22, metal: 24, water: 10 },
-    nature: { wood: 46, fire: 12, earth: 24, metal: 6,  water: 12 },
-    water:  { wood: 14, fire: 6,  earth: 16, metal: 14, water: 50 }
+    city:   { wood: 6,  fire: 34, earth: 16, metal: 30, water: 6 },
+    nature: { wood: 52, fire: 8,  earth: 22, metal: 4,  water: 10 },
+    water:  { wood: 10, fire: 4,  earth: 12, metal: 10, water: 58 }
   };
   const geoVec = { ...(envDefaults[envType] || envDefaults.city) };
 
   // V-World 실측 용도지역 & 수계 반영
   if (vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby)) {
     dataSources.push('국토부 V-World 공간정보');
-    // V-World 데이터가 있으면 임의 envType 의존도를 낮추고 실측 용도지역 중심으로 재구성
-    geoVec.wood = 12; geoVec.fire = 15; geoVec.earth = 22; geoVec.metal = 15; geoVec.water = 12;
+    // V-World 실측값이 있으면 기본 깔림을 최소화하고 실제 토지 용도 중심으로 산출
+    geoVec.wood = 6; geoVec.fire = 8; geoVec.earth = 10; geoVec.metal = 8; geoVec.water = 6;
 
-    geoVec.earth += vworld.counts.residential * 14;
-    geoVec.fire  += vworld.counts.commercial * 16;
-    geoVec.metal += vworld.counts.commercial * 8 + vworld.counts.industrial * 18;
-    geoVec.wood  += vworld.counts.green * 20;
+    geoVec.earth += vworld.counts.residential * 22;
+    geoVec.fire  += vworld.counts.commercial * 26;
+    geoVec.metal += vworld.counts.commercial * 10 + vworld.counts.industrial * 28;
+    geoVec.wood  += vworld.counts.green * 30;
 
     if (vworld.zoneNames.length > 0) {
       facts.push(`용도지역(V-World): ${vworld.zoneNames.join(', ')}`);
     }
     if (vworld.hasWaterNearby) {
-      geoVec.water += 28;
+      geoVec.water += 42;
       facts.push(`반경 1km 수계(V-World): ${vworld.riverNames.join(', ')} 인접 (득수 지형)`);
     }
   } else {
-    // V-World 키 미설정 시 지명 키워드 보조 반영
-    if (/산|숲|공원|수목원|남산|북한산/.test(placeName)) { geoVec.wood += 18; geoVec.fire -= 8; }
-    if (/강|바다|해운대|호수|천|해변|한강|석촌|여의도|광안리/.test(placeName)) { geoVec.water += 24; geoVec.fire -= 8; }
-    if (/강남|역삼|테헤란|종로|명동|여의도|판교|잠실/.test(placeName)) { geoVec.metal += 12; geoVec.fire += 10; }
+    // V-World 키 미설정 시 지명·지형 키워드 보조 반영
+    if (/산|숲|공원|수목원|남산|북한산|우면|관악|청계/.test(placeName)) { geoVec.wood += 26; geoVec.fire = Math.max(4, geoVec.fire - 10); }
+    if (/강|바다|해운대|호수|천|해변|한강|석촌|광안리|포구|나루/.test(placeName)) { geoVec.water += 36; geoVec.fire = Math.max(4, geoVec.fire - 10); }
+    if (/강남|역삼|테헤란|종로|명동|여의도|판교|을지로|삼성동/.test(placeName)) { geoVec.metal += 18; geoVec.fire += 14; }
   }
 
-  // Open-Meteo 8방위 실측 고도 반영
+  // Open-Meteo 8방위 실측 고도 반영 (형기론 오성산체 + 이기론 오방위 지세)
   if (elevation) {
     dataSources.push('Open-Meteo 8방위 실측 고도');
     facts.push(`실측 고도: 해발 ${elevation.centerElev}m (${elevation.terrainType}, 기복 σ=${elevation.stdDev}m)`);
 
+    // 1) 오성산체 지형 기복 반영
     if (elevation.terrainType === '산악·고지대 지형') {
-      geoVec.wood += 16;
-      geoVec.earth += 10;
+      geoVec.wood += 26;
+      geoVec.fire += elevation.stdDev >= 55 ? 14 : 6; // 급경사·험준 지세(화성산체)
+      geoVec.earth += 8;
     } else if (elevation.terrainType === '구릉·완경사 지형') {
-      geoVec.earth += 14;
-      geoVec.wood += 8;
+      geoVec.earth += 22;
+      geoVec.wood += 16;
     } else {
-      geoVec.earth += 10; // 평탄한 대지 안정감
+      // 평탄 저지대: 안정된 대지(토) + 수계 저지대 특성
+      geoVec.earth += 16;
+      if (elevation.centerElev <= 22) {
+        geoVec.water += 14;
+      }
+    }
+
+    // 2) 오방위(동=목, 남=화, 서=금, 북=수·배산) 실측 고도차 반영
+    const d = elevation.dirDeltas || {};
+    const dirNotes = [];
+    if ((d.E || 0) >= 18 || (d.NE || 0) >= 22) {
+      geoVec.wood += 14;
+      dirNotes.push(`동측 고지(+${Math.max(d.E || 0, d.NE || 0)}m · 목기)`);
+    }
+    if ((d.S || 0) >= 20) {
+      geoVec.fire += 12;
+      dirNotes.push(`남측 고지(+${d.S}m · 화기)`);
+    }
+    if ((d.W || 0) >= 18 || (d.NW || 0) >= 22) {
+      geoVec.metal += 12;
+      dirNotes.push(`서측 고지(+${Math.max(d.W || 0, d.NW || 0)}m · 금기)`);
     }
 
     if (elevation.isBaesan) {
-      geoVec.earth += 10;
-      geoVec.wood += 6;
-      facts.push(`형기 판별: 북측 1.5km 고도 +${elevation.northAvgDelta}m (실측 배산 지형)`);
-    } else if (elevation.highestDelta >= 25) {
+      geoVec.earth += 18;
+      geoVec.wood += 10;
+      facts.push(`형기 판별: 북측 1.5km 고도 +${elevation.northAvgDelta}m (실측 배산 지형 · 토목 안정)`);
+    } else if (dirNotes.length > 0) {
+      facts.push(`오방위 지세: ${dirNotes.join(', ')}`);
+    } else if (elevation.highestDelta >= 22) {
       const dirKor = { N: '북', NE: '북동', E: '동', SE: '남동', S: '남', SW: '남서', W: '서', NW: '북서' }[elevation.highestDir];
       facts.push(`주변 지세: ${dirKor}쪽 1.5km 지점이 +${elevation.highestDelta}m로 가장 높음`);
     }
   }
 
-  // [2] 실시간 기상 + 절기 천기(天氣) 벡터 (25%)
+  // [2] 실시간 기상 + 절기 천기(天氣) 벡터 (20%)
   const month = new Date().getMonth() + 1;
   const seasonVec =
-    month >= 3 && month <= 5  ? { wood: 40, fire: 20, earth: 20, metal: 10, water: 10, label: '봄(목기 생발)' } :
-    month >= 6 && month <= 8  ? { wood: 15, fire: 45, earth: 20, metal: 10, water: 10, label: '여름(화기 왕성)' } :
-    month >= 9 && month <= 11 ? { wood: 10, fire: 15, earth: 20, metal: 40, water: 15, label: '가을(금기 수렴)' } :
-                                { wood: 10, fire: 10, earth: 15, metal: 25, water: 40, label: '겨울(수기 응집)' };
+    month >= 3 && month <= 5  ? { wood: 44, fire: 18, earth: 18, metal: 10, water: 10, label: '봄(목기 생발)' } :
+    month >= 6 && month <= 8  ? { wood: 14, fire: 48, earth: 18, metal: 10, water: 10, label: '여름(화기 왕성)' } :
+    month >= 9 && month <= 11 ? { wood: 10, fire: 14, earth: 18, metal: 44, water: 14, label: '가을(금기 수렴)' } :
+                                { wood: 10, fire: 8,  earth: 14, metal: 24, water: 44, label: '겨울(수기 응집)' };
 
   const weatherVec = { wood: seasonVec.wood, fire: seasonVec.fire, earth: seasonVec.earth, metal: seasonVec.metal, water: seasonVec.water };
 
@@ -1101,14 +1129,14 @@ function computeSpatialOhaeng({ placeName, envType, elevation, weather, vworld }
     dataSources.push('Open-Meteo 실시간 기상');
     facts.push(`실시간 천기: ${weather.temp}°C · 습도 ${weather.humidity}% · 풍속 ${weather.windSpeed}m/s (${weather.skyLabel}, ${seasonVec.label})`);
 
-    if (weather.precipitation > 0) weatherVec.water += 24;
-    if (weather.humidity >= 75) { weatherVec.water += 12; weatherVec.earth += 8; }
-    else if (weather.humidity <= 40) { weatherVec.metal += 14; weatherVec.fire += 6; }
+    if (weather.precipitation > 0) weatherVec.water += 26;
+    if (weather.humidity >= 75) { weatherVec.water += 12; weatherVec.earth += 10; }
+    else if (weather.humidity <= 40) { weatherVec.metal += 16; weatherVec.fire += 6; }
 
-    if (weather.temp >= 27) weatherVec.fire += 22;
-    else if (weather.temp <= 4) { weatherVec.water += 16; weatherVec.metal += 8; }
+    if (weather.temp >= 27) weatherVec.fire += 24;
+    else if (weather.temp <= 4) { weatherVec.water += 18; weatherVec.metal += 8; }
 
-    if (weather.windSpeed >= 5.5) weatherVec.wood += 16;
+    if (weather.windSpeed >= 5.5) weatherVec.wood += 18;
   } else {
     facts.push(`절기 기준: ${seasonVec.label}`);
   }
@@ -1116,13 +1144,15 @@ function computeSpatialOhaeng({ placeName, envType, elevation, weather, vworld }
   const normGeo = normalizeRatios(geoVec);
   const normWeather = normalizeRatios(weatherVec);
 
-  const combined = {};
+  // 지기(80%) + 천기(20%) 합산 후 대비(Contrast) 강화로 지역별 개성 부각
+  const sharpened = {};
   ELEMENT_KEYS.forEach(k => {
-    combined[k] = Math.round(normGeo[k] * 0.75 + normWeather[k] * 0.25);
+    const raw = normGeo[k] * 0.8 + normWeather[k] * 0.2;
+    sharpened[k] = Math.pow(Math.max(1, raw), 1.32);
   });
 
   return {
-    ratios: normalizeRatios(combined),
+    ratios: normalizeRatios(sharpened),
     facts,
     dataSources: dataSources.length > 0 ? dataSources : ['지형 환경 프로파일'],
     hasVWorld: Boolean(vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby))

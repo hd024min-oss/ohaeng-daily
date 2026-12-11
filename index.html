@@ -232,7 +232,7 @@
                         <div id="feedback-adjust-panel" class="hidden bg-[#F9FAFB] rounded-2xl p-3.5 space-y-2.5 border border-gray-200/70 animate-slide-up">
                             <p class="text-[11px] font-semibold text-[#6B7684]">실제 체감하신 특성을 고르면 즉시 재계산하고 정확도 개선에 반영해요.</p>
                             <div class="flex flex-wrap gap-1.5" id="adjust-chip-group">
-                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="more_broth">🍲 국물·수분 많음</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="more_broth">🍲 짠맛·진한 육수(함미)</button>
                                 <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="spicier">🌶️ 매운맛 강함</button>
                                 <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="grilled_fried">🔥 구이·튀김 열기</button>
                                 <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="cold_served">🧊 차갑게 섭취</button>
@@ -266,6 +266,12 @@
                             <button id="gps-detect-btn" type="button" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
                                 <span>📍</span> GPS
                             </button>
+                        </div>
+
+                        <!-- GPS 정밀도 및 오차 경고 배너 -->
+                        <div id="gps-accuracy-alert" class="hidden rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug border flex items-center justify-between gap-2">
+                            <span id="gps-accuracy-msg" class="font-semibold"></span>
+                            <button id="gps-manual-focus-btn" type="button" class="hidden shrink-0 text-[10.5px] font-extrabold underline underline-offset-2">직접 입력</button>
                         </div>
 
                         <div class="grid grid-cols-3 gap-1.5">
@@ -314,7 +320,7 @@
                     <!-- 2) 오행 환산 분포 -->
                     <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
                         <div class="flex justify-between text-[11px] font-bold text-gray-600">
-                            <span>공간 오행(五行) 환산 분포 (지형 75% · 천기 25%)</span>
+                            <span>공간 오행(五行) 환산 분포 (지형·방위 80% · 천기 20%)</span>
                             <span id="loc-dominant-element" class="text-emerald-600">주축: 수(水)</span>
                         </div>
                         <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="loc-ratio-bar"></div>
@@ -1028,9 +1034,39 @@
             });
 
             const locInput = document.getElementById('location-input');
+            const gpsAlertBox = document.getElementById('gps-accuracy-alert');
+            const gpsAlertMsg = document.getElementById('gps-accuracy-msg');
+            const gpsManualBtn = document.getElementById('gps-manual-focus-btn');
+
+            function hideGpsAlert() {
+                gpsAlertBox.classList.add('hidden');
+                gpsManualBtn.classList.add('hidden');
+            }
+
+            function showGpsAlert(level, message, showManualBtn = false) {
+                gpsAlertMsg.textContent = message;
+                gpsManualBtn.classList.toggle('hidden', !showManualBtn);
+                if (level === 'ok') {
+                    gpsAlertBox.className = 'rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug border bg-emerald-50 border-emerald-200 text-emerald-800 flex items-center justify-between gap-2';
+                } else if (level === 'warn') {
+                    gpsAlertBox.className = 'rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug border bg-amber-50 border-amber-200 text-amber-800 flex items-center justify-between gap-2';
+                } else {
+                    gpsAlertBox.className = 'rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug border bg-rose-50 border-rose-200 text-rose-800 flex items-center justify-between gap-2';
+                }
+            }
+
             locInput.addEventListener('input', () => {
                 // 사용자가 직접 지역명을 고쳐 쓰면 기존 GPS 좌표 초기화
                 lastGpsCoords = null;
+                hideGpsAlert();
+            });
+
+            gpsManualBtn.addEventListener('click', () => {
+                lastGpsCoords = null;
+                locInput.value = '';
+                hideGpsAlert();
+                locInput.focus();
+                showToast('동네 이름(예: 송파구 가락동)을 입력해 주세요.');
             });
 
             document.getElementById('gps-detect-btn').addEventListener('click', () => {
@@ -1038,17 +1074,43 @@
                     showToast('이 브라우저에서는 GPS를 지원하지 않습니다.');
                     return;
                 }
-                showToast('현재 위치 좌표를 확인 중입니다...');
+                showToast('고정밀 GPS 좌표를 수신 중입니다...');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        lastGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                        locInput.value = `현재 GPS 위치 (${lastGpsCoords.lat.toFixed(3)}, ${lastGpsCoords.lng.toFixed(3)})`;
+                        const acc = Math.round(pos.coords.accuracy || 0);
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+
+                        if (acc >= 1500) {
+                            // PC IP/기지국 기반 광역 추정(1.5km 이상 오차) -> 잘못된 동네 고정 방지
+                            lastGpsCoords = null;
+                            locInput.value = '';
+                            const km = (acc / 1000).toFixed(1);
+                            showGpsAlert('error', `⚠️ 기기 위치 오차가 큽니다(약 ${km}km · PC/네트워크 추정). 정확한 판독을 위해 현재 동네명을 직접 입력해 주세요.`, true);
+                            showToast('위치 오차가 커서 동네명 직접 입력을 권장합니다.');
+                            return;
+                        }
+
+                        lastGpsCoords = { lat, lng };
+                        locInput.value = `현재 GPS 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+
+                        if (acc >= 500) {
+                            showGpsAlert('warn', `⚠️ GPS 오차 반경 약 ${acc}m (실내·Wi-Fi 추정). 실제 동네와 다르면 직접 입력해 주세요.`, true);
+                        } else {
+                            showGpsAlert('ok', `📡 고정밀 GPS 수신 완료 (오차 반경 약 ${acc}m)`, false);
+                        }
                         showToast('GPS 좌표가 입력되었습니다.');
                     },
                     () => {
                         lastGpsCoords = null;
-                        locInput.value = '서울특별시 송파구 잠실동';
-                        showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
+                        locInput.value = '';
+                        showGpsAlert('warn', '위치 권한이 제한되어 있습니다. 분석할 동네명(예: 송파구 가락동)을 직접 입력해 주세요.', true);
+                        showToast('위치 권한이 제한되어 직접 입력 모드로 전환했습니다.');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
                     }
                 );
             });
