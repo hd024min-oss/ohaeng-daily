@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행 데일리 · 음식 & 위치 오행 판독기</title>
+    <title>오행 데일리 · 음식 & 위치 오행 판독기 v2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <style>
@@ -38,7 +38,7 @@
                     </div>
                     <h1 class="text-lg font-extrabold tracking-tight text-gray-900 mt-0.5">
                         오행 데일리
-                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">음식 · 공간</span>
+                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">v2 정밀판독</span>
                     </h1>
                 </div>
                 <button id="open-profile-btn" type="button" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-bold text-gray-700">
@@ -47,7 +47,7 @@
                 </button>
             </div>
 
-            <!-- 내 보완·주의 오행 요약 바 (외부 만세력 연동 대비) -->
+            <!-- 내 보완·주의 오행 요약 바 -->
             <div class="mt-3.5 bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between shadow-inner">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div id="user-need-badge" class="w-10 h-10 shrink-0 rounded-xl bg-blue-500/20 border border-blue-400/40 flex flex-col items-center justify-center">
@@ -59,14 +59,14 @@
                             <span class="text-xs text-slate-300">기준 오행</span>
                             <span id="user-yongsin-tag" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">수(水) 보완 · 화(火) 주의</span>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1 truncate">내 사주 기준에 맞춰 음식·공간 궁합을 판독해요</p>
+                        <p class="text-[11px] text-slate-400 mt-1 truncate">상생·상극 원리로 음식·실측 공간 궁합을 판독해요</p>
                     </div>
                 </div>
                 <button id="open-ohaeng-modal-btn" type="button" class="shrink-0 text-[11px] text-slate-200 underline underline-offset-2 hover:text-white px-1.5 py-1">변경</button>
             </div>
         </header>
 
-        <!-- 2. 탭 네비게이션 (걸신 / 위치·공간) -->
+        <!-- 2. 탭 네비게이션 -->
         <nav class="px-5 pt-4">
             <div class="bg-gray-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1">
                 <button id="tab-food" type="button" class="tab-btn bg-white text-gray-900 shadow-sm py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
@@ -87,9 +87,9 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <h2 class="text-[20px] font-extrabold tracking-tight text-[#191F28]">걸신</h2>
-                            <p class="text-[12px] text-[#6B7684] mt-0.5">음식 이름이나 사진으로 내 오행과의 궁합을 조회해요</p>
+                            <p class="text-[12px] text-[#6B7684] mt-0.5">음식·조리법·온도까지 반영해 오행 궁합을 조회해요</p>
                         </div>
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] shrink-0">오행 조회</span>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#3182F6] shrink-0">기미론 SSOT</span>
                     </div>
 
                     <!-- 검색 방식 서브 탭 -->
@@ -107,12 +107,22 @@
                         <label for="food-input" class="block text-[14px] font-extrabold text-[#191F28]">이름으로 검색</label>
                         <div class="flex gap-2">
                             <div class="relative flex-1">
-                                <input id="food-input" type="text" placeholder="예 : 냉이 소고기 라면" class="w-full bg-[#F2F4F6] border border-transparent focus:border-[#3182F6] focus:bg-white rounded-2xl px-4 py-3 text-[13px] font-semibold text-[#191F28] placeholder:text-[#8B95A1] outline-none transition pr-9" />
+                                <input id="food-input" type="text" placeholder="예: 삼겹살 구이, 냉이 된장찌개" class="w-full bg-[#F2F4F6] border border-transparent focus:border-[#3182F6] focus:bg-white rounded-2xl px-4 py-3 text-[13px] font-semibold text-[#191F28] placeholder:text-[#8B95A1] outline-none transition pr-9" />
                                 <button id="clear-food-input" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#8B95A1] hover:text-[#333D4B] text-xs p-1">✕</button>
                             </div>
                             <button id="analyze-food-btn" type="button" class="shrink-0 bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.98] text-white font-bold text-[13px] px-5 py-3 rounded-2xl transition shadow-sm">
                                 조회
                             </button>
+                        </div>
+
+                        <!-- 섭취 온도 칩 -->
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <span class="text-[11.5px] font-bold text-[#6B7684] shrink-0">섭취 온도</span>
+                            <div class="grid grid-cols-3 gap-1.5 flex-1">
+                                <button type="button" class="temp-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-1.5 rounded-xl transition" data-temp="hot">🔥 뜨거움</button>
+                                <button type="button" class="temp-chip border border-[#3182F6] bg-[#E8F3FF] text-[#1B64DA] text-[11px] font-bold py-1.5 rounded-xl transition" data-temp="warm">🌤️ 보통</button>
+                                <button type="button" class="temp-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-1.5 rounded-xl transition" data-temp="cold">🧊 차가움</button>
+                            </div>
                         </div>
 
                         <!-- 최근 조회 이력 -->
@@ -136,7 +146,7 @@
                     <div id="food-panel-image" class="hidden space-y-3.5 animate-slide-up">
                         <div class="flex items-center justify-between">
                             <span class="text-[14px] font-extrabold text-[#191F28]">이미지로 검색</span>
-                            <span class="text-[11px] font-medium text-[#8B95A1]">사진을 올려 오행 판독</span>
+                            <span class="text-[11px] font-medium text-[#8B95A1]">재료 분해 후 오행 판독</span>
                         </div>
 
                         <label for="food-photo-input" class="cursor-pointer w-full bg-[#F2F4F6] hover:bg-[#E9ECF0] border border-dashed border-[#D1D6DB] rounded-[20px] py-8 px-4 flex flex-col items-center justify-center gap-2.5 transition">
@@ -175,6 +185,10 @@
                         </div>
                     </div>
 
+                    <!-- 상생·상극 원리 배지 -->
+                    <div id="food-harmony-tags" class="flex flex-wrap gap-1.5"></div>
+
+                    <!-- 오행 비율 바 -->
                     <div class="bg-[#F2F4F6] rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-[12px] font-bold text-[#4E5968]">
                             <span>식재료 오행(五行) 기운 분포</span>
@@ -182,6 +196,15 @@
                         </div>
                         <div class="w-full h-3 rounded-full overflow-hidden flex bg-[#E5E8EB]" id="food-ratio-bar"></div>
                         <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-bold pt-0.5" id="food-ratio-labels"></div>
+                    </div>
+
+                    <!-- 군신좌사 재료 분해 카드 -->
+                    <div id="food-breakdown-box" class="hidden bg-[#F9FAFB] rounded-2xl p-4 space-y-2.5 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[12px] font-extrabold text-[#191F28]">🔍 군신좌사(君臣佐使) 산출 근거</p>
+                            <span class="text-[10px] font-semibold text-[#8B95A1]">투명 계산 내역</span>
+                        </div>
+                        <div id="food-breakdown-list" class="space-y-1.5"></div>
                     </div>
 
                     <div class="space-y-2.5 text-[13px] leading-relaxed">
@@ -194,20 +217,52 @@
                             <p id="food-pairing-tip" class="text-[#333D4B]"></p>
                         </div>
                     </div>
+
+                    <!-- 자가 진화 1초 피드백 & 즉시 보정 UI -->
+                    <div class="border-t border-gray-100 pt-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11.5px] font-bold text-[#4E5968]">이 판독이 실제 드신 음식과 비슷한가요?</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="feedback-up-btn" type="button" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition">👍 정확해요</button>
+                                <button id="feedback-adjust-toggle-btn" type="button" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-[#F2F4F6] text-[#4E5968] hover:bg-gray-200 active:scale-95 transition">🔧 보정하기</button>
+                            </div>
+                        </div>
+
+                        <!-- 보정 칩 패널 -->
+                        <div id="feedback-adjust-panel" class="hidden bg-[#F9FAFB] rounded-2xl p-3.5 space-y-2.5 border border-gray-200/70 animate-slide-up">
+                            <p class="text-[11px] font-semibold text-[#6B7684]">실제 체감하신 특성을 고르면 즉시 재계산하고 정확도 개선에 반영해요.</p>
+                            <div class="flex flex-wrap gap-1.5" id="adjust-chip-group">
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="more_broth">🍲 국물·수분 많음</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="spicier">🌶️ 매운맛 강함</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="grilled_fried">🔥 구이·튀김 열기</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="cold_served">🧊 차갑게 섭취</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="sour_ferment">🍋 신맛·발효 강함</button>
+                                <button type="button" class="adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition" data-adj="sweeter">🍯 단맛·고소함</button>
+                            </div>
+                            <button id="apply-adjust-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-bold transition">
+                                보정 적용해 다시 계산하기
+                            </button>
+                        </div>
+
+                        <p id="food-standard-label" class="text-[10.5px] text-[#8B95A1] text-center pt-0.5">기준: 황제내경 육장육부·오행식 기미론(SSOT)</p>
+                    </div>
                 </div>
             </section>
 
-            <!-- [B] 내 위치·공간 기운 판독 섹션 -->
+            <!-- [B] 내 위치·공간 기운 판독 섹션 v2 -->
             <section id="section-location" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-extrabold text-gray-900">현재 위치 & 공간 오행 판독</h2>
-                        <span class="text-[11px] text-indigo-600 font-semibold">방위 · 지형 · 공간 기운</span>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-gray-900">실측 지형 · 풍수 공간 오행</h2>
+                            <p class="text-[11px] text-gray-500 mt-0.5">8방위 고도(배산임수) · 실시간 기상 · 국토부 지리 결합</p>
+                        </div>
+                        <span class="text-[10.5px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">GIS 실측</span>
                     </div>
 
                     <div class="space-y-2.5">
                         <div class="flex gap-2">
-                            <input id="location-input" type="text" placeholder="예: 서울 강남구, 한강공원, 해운대, 북한산..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
+                            <input id="location-input" type="text" placeholder="예: 서울 송파구 잠실동, 해운대, 북한산..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
                             <button id="gps-detect-btn" type="button" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
                                 <span>📍</span> GPS
                             </button>
@@ -221,16 +276,16 @@
                     </div>
 
                     <button id="analyze-location-btn" type="button" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                        <span>🧭</span> 현재 공간과 내 오행 기운 조화 보기
+                        <span>🧭</span> 실측 지형·날씨로 공간 오행 분석하기
                     </button>
                 </div>
 
-                <!-- 위치 판독 결과 카드 -->
+                <!-- 위치 판독 결과 카드 v2 -->
                 <div id="location-result-card" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4 animate-slide-up">
-                    <div class="flex items-start justify-between">
+                    <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">방위 · 지형 분석</span>
-                            <h3 id="loc-result-title" class="text-base font-extrabold text-gray-900 mt-1.5">위치 분석 결과</h3>
+                            <div id="loc-sources-badges" class="flex flex-wrap gap-1 mb-1.5"></div>
+                            <h3 id="loc-result-title" class="text-base font-extrabold text-gray-900">위치 분석 결과</h3>
                         </div>
                         <div class="text-right shrink-0">
                             <span class="text-[10px] text-gray-400 block">공간 조화도</span>
@@ -238,25 +293,52 @@
                         </div>
                     </div>
 
+                    <!-- 상생·상극 배지 -->
+                    <div id="loc-harmony-tags" class="flex flex-wrap gap-1.5"></div>
+
+                    <!-- 1) 객관적 실측 팩트(Fact) 영역 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[12px] font-extrabold text-slate-900">📡 실측 지리 · 기상 팩트 (Fact)</p>
+                            <span id="loc-baesan-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🏔️ 배산 지형 확인</span>
+                        </div>
+                        <ul id="loc-facts-list" class="space-y-1 text-[11.5px] text-slate-700 leading-snug"></ul>
+
+                        <!-- 4방위 상대 고도 미니 바 -->
+                        <div id="loc-elevation-compass" class="hidden pt-2 border-t border-slate-200/70">
+                            <p class="text-[10.5px] font-bold text-slate-500 mb-1.5">중심 대비 반경 1.5km 방위별 고도차 (형기 지세)</p>
+                            <div class="grid grid-cols-4 gap-1.5 text-center" id="loc-compass-cells"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2) 오행 환산 분포 -->
                     <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
                         <div class="flex justify-between text-[11px] font-bold text-gray-600">
-                            <span>공간의 오행(五行) 에너지 분포</span>
+                            <span>공간 오행(五行) 환산 분포 (지형 75% · 천기 25%)</span>
                             <span id="loc-dominant-element" class="text-emerald-600">주축: 수(水)</span>
                         </div>
                         <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="loc-ratio-bar"></div>
                         <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="loc-ratio-labels"></div>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs leading-relaxed space-y-2">
-                        <p class="font-bold text-slate-900">🧭 풍수 · 방위 기운 해석</p>
+                    <!-- 3) 풍수·방위 해석(Interpretation) 영역 -->
+                    <div class="bg-indigo-50/55 border border-indigo-100 rounded-2xl p-3.5 text-xs leading-relaxed space-y-2">
+                        <p class="font-bold text-slate-900">🧭 풍수 · 방위 오행 해석 (Interpretation)</p>
                         <p id="loc-analysis-desc" class="text-gray-700"></p>
                         <p id="loc-action-tip" class="text-indigo-700 font-semibold pt-1"></p>
+                    </div>
+
+                    <!-- 4) 공간 × 음식 교차 추천 -->
+                    <div id="loc-cross-food-box" class="bg-white border border-gray-200/80 rounded-2xl p-3.5 space-y-2">
+                        <p class="text-[12px] font-extrabold text-gray-900">🍱 지금 이 공간에서 추천하는 균형 식단</p>
+                        <p class="text-[11px] text-gray-500">메뉴를 누르면 걸신 탭에서 바로 오행 궁합을 확인해요</p>
+                        <div id="loc-cross-food-list" class="flex flex-wrap gap-1.5 pt-0.5"></div>
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- 내 오행 기준 설정 모달 (외부 만세력 연동 대비) -->
+        <!-- 내 오행 기준 설정 모달 -->
         <div id="ohaeng-modal" class="hidden fixed inset-0 z-40 bg-black/45 flex items-end sm:items-center justify-center p-4">
             <div class="w-full max-w-[400px] bg-white rounded-[28px] p-5 space-y-4 shadow-2xl animate-slide-up">
                 <div class="flex items-center justify-between">
@@ -309,15 +391,15 @@
 
     <script>
         // ==========================================
-        // 1. UI 표시용 최소 메타데이터 (핵심 로직 없음)
+        // 1. UI 표시용 최소 메타데이터 (핵심 로직은 서버 전용)
         // ==========================================
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
         const OHAENG_UI = {
-            wood:  { name: '목(木)', short: '목', hanja: '木', bg: 'bg-emerald-500', text: 'text-emerald-700' },
-            fire:  { name: '화(火)', short: '화', hanja: '火', bg: 'bg-rose-500',    text: 'text-rose-700' },
-            earth: { name: '토(土)', short: '토', hanja: '土', bg: 'bg-amber-400',   text: 'text-amber-700' },
-            metal: { name: '금(金)', short: '금', hanja: '金', bg: 'bg-slate-400',   text: 'text-slate-700' },
-            water: { name: '수(水)', short: '수', hanja: '水', bg: 'bg-blue-600',    text: 'text-blue-700' }
+            wood:  { name: '목(木)', short: '목', hanja: '木', bg: 'bg-emerald-500', text: 'text-emerald-700', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            fire:  { name: '화(火)', short: '화', hanja: '火', bg: 'bg-rose-500',    text: 'text-rose-700',    pill: 'bg-rose-50 text-rose-700 border-rose-200' },
+            earth: { name: '토(土)', short: '토', hanja: '土', bg: 'bg-amber-400',   text: 'text-amber-700',   pill: 'bg-amber-50 text-amber-800 border-amber-200' },
+            metal: { name: '금(金)', short: '금', hanja: '金', bg: 'bg-slate-400',   text: 'text-slate-700',   pill: 'bg-slate-100 text-slate-700 border-slate-200' },
+            water: { name: '수(水)', short: '수', hanja: '水', bg: 'bg-blue-600',    text: 'text-blue-700',    pill: 'bg-blue-50 text-blue-700 border-blue-200' }
         };
 
         const PROFILE_KEY = 'ohaeng_daily_user_v1';
@@ -341,7 +423,6 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // 사용자 오행 프로필 로드 (추후 외부 만세력 앱에서 ?need=water&excess=fire&name=홍길동 으로 바로 연동 가능)
         function loadUserProfile() {
             let profile = { name: '나 (본인)', needEl: 'water', excessEl: 'fire' };
             try {
@@ -375,6 +456,11 @@
 
         let uploadedPhotoRawBase64 = null;
         let uploadedPhotoMime = 'image/jpeg';
+        let selectedServingTemp = 'warm';
+        let selectedAdjustments = new Set();
+        let lastFoodResult = null;
+        let lastFoodQueryPayload = null;
+
         let lastGpsCoords = null;
         let selectedEnvType = 'city';
         let toastTimer = null;
@@ -409,6 +495,17 @@
             ).join('');
             labelEl.innerHTML = ELEMENT_KEYS.map(k =>
                 `<div class="${OHAENG_UI[k].text}">${OHAENG_UI[k].short} ${ratios[k] || 0}%</div>`
+            ).join('');
+        }
+
+        function renderHarmonyTags(containerId, tags) {
+            const el = document.getElementById(containerId);
+            if (!Array.isArray(tags) || tags.length === 0) {
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = tags.map(t =>
+                `<span class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F2F4F6] text-[#333D4B]">${escapeHtml(t)}</span>`
             ).join('');
         }
 
@@ -481,7 +578,7 @@
         }
 
         // ==========================================
-        // 2. 서버 API 통신 (모든 핵심 계산은 서버에서 수행)
+        // 2. 서버 API 통신
         // ==========================================
         async function requestAnalyzeAPI(payload) {
             const res = await fetch('/api/analyze', {
@@ -501,7 +598,17 @@
             return data;
         }
 
+        function resetAdjustmentUI() {
+            selectedAdjustments.clear();
+            document.querySelectorAll('.adjust-chip').forEach(btn => {
+                btn.className = 'adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition';
+            });
+            document.getElementById('feedback-adjust-panel').classList.add('hidden');
+        }
+
         function renderFoodResultCard(data) {
+            lastFoodResult = data;
+
             document.getElementById('food-result-title').textContent = data.name;
             document.getElementById('food-harmony-score').textContent = `${data.harmonyScore}점`;
             document.getElementById('food-dominant-element').textContent = data.dominantLabel;
@@ -516,10 +623,107 @@
                 badge.className = 'inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
             }
 
+            renderHarmonyTags('food-harmony-tags', data.harmonyTags);
             renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', data.ratios);
+
+            // 군신좌사 분해 카드 렌더링
+            const bdBox = document.getElementById('food-breakdown-box');
+            const bdList = document.getElementById('food-breakdown-list');
+            if (Array.isArray(data.breakdown) && data.breakdown.length > 0) {
+                bdList.innerHTML = data.breakdown.map(row => {
+                    const ui = OHAENG_UI[row.element] || OHAENG_UI.earth;
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-gray-100">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold text-[#6B7684] bg-[#F2F4F6] px-1.5 py-0.5 rounded">${escapeHtml(row.role)}</span>
+                                    <span class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(row.item)}</span>
+                                </div>
+                                <p class="text-[10.5px] text-[#6B7684] truncate mt-0.5">${escapeHtml(row.note)}</p>
+                            </div>
+                            <span class="shrink-0 text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg border ${ui.pill}">${ui.name}</span>
+                        </div>
+                    `;
+                }).join('');
+                bdBox.classList.remove('hidden');
+            } else {
+                bdBox.classList.add('hidden');
+            }
+
             document.getElementById('food-analysis-desc').textContent = data.analysisDesc;
             document.getElementById('food-pairing-tip').textContent = data.pairingTip;
+            if (data.standardLabel) {
+                document.getElementById('food-standard-label').textContent = `기준: ${data.standardLabel}`;
+            }
+
             document.getElementById('food-result-card').classList.remove('hidden');
+        }
+
+        function renderLocationResultCard(data) {
+            document.getElementById('loc-result-title').textContent = data.place;
+            document.getElementById('loc-harmony-score').textContent = `${data.harmonyScore}점`;
+            document.getElementById('loc-dominant-element').textContent = data.dominantLabel;
+
+            // 데이터 출처 배지
+            const srcBox = document.getElementById('loc-sources-badges');
+            const sources = Array.isArray(data.dataSources) ? data.dataSources : ['방위 · 지형 분석'];
+            srcBox.innerHTML = sources.map(s =>
+                `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(s)}</span>`
+            ).join('');
+
+            renderHarmonyTags('loc-harmony-tags', data.harmonyTags);
+
+            // 객관적 실측 팩트 리스트
+            const factsList = document.getElementById('loc-facts-list');
+            const facts = Array.isArray(data.facts) && data.facts.length > 0
+                ? data.facts
+                : ['기본 지형 프로파일 기준으로 산출되었습니다.'];
+            factsList.innerHTML = facts.map(f =>
+                `<li class="flex items-start gap-1.5"><span class="text-slate-400">•</span><span>${escapeHtml(f)}</span></li>`
+            ).join('');
+
+            // 4방위 고도차 미니 그리드
+            const compassBox = document.getElementById('loc-elevation-compass');
+            const baesanPill = document.getElementById('loc-baesan-pill');
+            if (data.elevationGrid?.dirDeltas) {
+                baesanPill.classList.toggle('hidden', !data.elevationGrid.isBaesan);
+                const d = data.elevationGrid.dirDeltas;
+                const dirs = [
+                    { label: '북(N)', val: d.N },
+                    { label: '동(E)', val: d.E },
+                    { label: '남(S)', val: d.S },
+                    { label: '서(W)', val: d.W }
+                ];
+                document.getElementById('loc-compass-cells').innerHTML = dirs.map(item => {
+                    const sign = item.val > 0 ? '+' : '';
+                    const tone = item.val >= 20 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                               : item.val <= -15 ? 'text-blue-700 bg-blue-50 border-blue-200'
+                               : 'text-slate-700 bg-white border-slate-200';
+                    return `
+                        <div class="rounded-xl border px-1.5 py-1.5 ${tone}">
+                            <div class="text-[10px] font-semibold opacity-75">${item.label}</div>
+                            <div class="text-[11.5px] font-extrabold">${sign}${item.val}m</div>
+                        </div>
+                    `;
+                }).join('');
+                compassBox.classList.remove('hidden');
+            } else {
+                baesanPill.classList.add('hidden');
+                compassBox.classList.add('hidden');
+            }
+
+            renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', data.ratios);
+            document.getElementById('loc-analysis-desc').textContent = data.analysisDesc;
+            document.getElementById('loc-action-tip').textContent = data.actionTip;
+
+            // 공간 × 음식 교차 추천 버튼
+            const crossList = document.getElementById('loc-cross-food-list');
+            const menus = Array.isArray(data.recommendedFoods) ? data.recommendedFoods : [];
+            crossList.innerHTML = menus.map(m =>
+                `<button type="button" data-cross-food="${escapeHtml(m)}" class="cross-food-btn text-[11.5px] font-bold px-3 py-1.5 rounded-xl bg-[#E8F3FF] text-[#1B64DA] hover:bg-[#D4E8FF] active:scale-95 transition">🍽️ ${escapeHtml(m)} 조회 →</button>`
+            ).join('');
+
+            document.getElementById('location-result-card').classList.remove('hidden');
         }
 
         // ==========================================
@@ -533,10 +737,11 @@
 
             function hideFoodResult() {
                 document.getElementById('food-result-card').classList.add('hidden');
+                resetAdjustmentUI();
             }
 
-            function switchTab(targetKey) {
-                hideFoodResult();
+            function switchTab(targetKey, keepFoodResult = false) {
+                if (!keepFoodResult) hideFoodResult();
                 Object.keys(tabs).forEach(k => {
                     const isTarget = (k === targetKey);
                     tabs[k].btn.classList.toggle('bg-white', isTarget);
@@ -550,7 +755,7 @@
             tabs.food.btn.addEventListener('click', () => switchTab('food'));
             tabs.location.btn.addEventListener('click', () => switchTab('location'));
 
-            // 오행 설정 모달 열기/닫기/저장
+            // 오행 설정 모달
             const modalEl = document.getElementById('ohaeng-modal');
             function openOhaengModal() {
                 document.getElementById('modal-user-name').value = userProfile.name;
@@ -577,7 +782,7 @@
                 showToast('기준 오행 설정이 저장되었습니다.');
             });
 
-            // 걸신 서브 탭 (이름 검색 / 이미지로 검색)
+            // 걸신 서브 탭
             const subtabNameBtn = document.getElementById('subtab-food-name');
             const subtabImageBtn = document.getElementById('subtab-food-image');
             const panelName = document.getElementById('food-panel-name');
@@ -597,6 +802,17 @@
             }
             subtabNameBtn.addEventListener('click', () => switchFoodSearchTab('name'));
             subtabImageBtn.addEventListener('click', () => switchFoodSearchTab('image'));
+
+            // 섭취 온도 칩 선택
+            document.querySelectorAll('.temp-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.temp-chip').forEach(b => {
+                        b.className = 'temp-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-1.5 rounded-xl transition';
+                    });
+                    btn.className = 'temp-chip border border-[#3182F6] bg-[#E8F3FF] text-[#1B64DA] text-[11px] font-bold py-1.5 rounded-xl transition';
+                    selectedServingTemp = btn.dataset.temp;
+                });
+            });
 
             // 이력 관리
             document.getElementById('toggle-food-history-save').addEventListener('click', () => {
@@ -618,22 +834,34 @@
             const clearFoodBtn = document.getElementById('clear-food-input');
             const analyzeFoodBtn = document.getElementById('analyze-food-btn');
 
-            async function runFoodNameAnalysis() {
+            async function runFoodNameAnalysis(adjustments = []) {
                 const text = foodInput.value.trim();
                 if (!text) {
                     showToast('음식 이름을 입력해 주세요.');
                     return;
                 }
-                addFoodHistoryItem(text);
+                if (adjustments.length === 0) {
+                    addFoodHistoryItem(text);
+                    resetAdjustmentUI();
+                }
 
                 const origText = analyzeFoodBtn.textContent;
                 analyzeFoodBtn.disabled = true;
                 analyzeFoodBtn.textContent = '조회중';
                 try {
-                    const data = await requestAnalyzeAPI({ type: 'food', query: text });
+                    const payload = {
+                        type: 'food',
+                        query: text,
+                        servingTemp: selectedServingTemp,
+                        adjustments
+                    };
+                    lastFoodQueryPayload = payload;
+                    const data = await requestAnalyzeAPI(payload);
                     renderFoodResultCard(data);
+                    return data;
                 } catch (err) {
                     showToast(err.message || '조회 중 오류가 발생했습니다.');
+                    return null;
                 } finally {
                     analyzeFoodBtn.disabled = false;
                     analyzeFoodBtn.textContent = origText;
@@ -649,7 +877,7 @@
                 clearFoodBtn.classList.add('hidden');
                 foodInput.focus();
             });
-            analyzeFoodBtn.addEventListener('click', runFoodNameAnalysis);
+            analyzeFoodBtn.addEventListener('click', () => runFoodNameAnalysis());
 
             // 음식 이미지 검색
             const photoInput = document.getElementById('food-photo-input');
@@ -688,15 +916,19 @@
                     showToast('먼저 음식 사진을 선택해 주세요.');
                     return;
                 }
+                resetAdjustmentUI();
                 const origText = analyzePhotoBtn.textContent;
                 analyzePhotoBtn.disabled = true;
-                analyzePhotoBtn.textContent = '이미지로 오행 판독 중...';
+                analyzePhotoBtn.textContent = '재료 분해 및 오행 판독 중...';
                 try {
-                    const data = await requestAnalyzeAPI({
+                    const payload = {
                         type: 'food',
                         imageBase64: uploadedPhotoRawBase64,
-                        mimeType: uploadedPhotoMime
-                    });
+                        mimeType: uploadedPhotoMime,
+                        servingTemp: selectedServingTemp
+                    };
+                    lastFoodQueryPayload = payload;
+                    const data = await requestAnalyzeAPI(payload);
                     if (data.name) addFoodHistoryItem(data.name);
                     renderFoodResultCard(data);
                 } catch (err) {
@@ -704,6 +936,81 @@
                 } finally {
                     analyzePhotoBtn.disabled = false;
                     analyzePhotoBtn.textContent = origText;
+                }
+            });
+
+            // 자가 진화 피드백 UI 이벤트
+            document.getElementById('feedback-up-btn').addEventListener('click', async () => {
+                if (!lastFoodResult) return;
+                try {
+                    await requestAnalyzeAPI({
+                        type: 'feedback',
+                        query: lastFoodResult.name,
+                        rating: 'up',
+                        originalRatios: lastFoodResult.ratios,
+                        servingTemp: selectedServingTemp
+                    });
+                    showToast('👍 정확도 피드백이 반영되었습니다!');
+                } catch (_) {
+                    showToast('피드백 전송에 실패했습니다.');
+                }
+            });
+
+            document.getElementById('feedback-adjust-toggle-btn').addEventListener('click', () => {
+                document.getElementById('feedback-adjust-panel').classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('.adjust-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const adj = btn.dataset.adj;
+                    if (selectedAdjustments.has(adj)) {
+                        selectedAdjustments.delete(adj);
+                        btn.className = 'adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 transition';
+                    } else {
+                        selectedAdjustments.add(adj);
+                        btn.className = 'adjust-chip px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#E8F3FF] border border-[#3182F6] text-[#1B64DA] transition';
+                    }
+                });
+            });
+
+            document.getElementById('apply-adjust-btn').addEventListener('click', async () => {
+                if (selectedAdjustments.size === 0) {
+                    showToast('보정할 특성을 1개 이상 선택해 주세요.');
+                    return;
+                }
+                const prevResult = lastFoodResult;
+                const adjList = Array.from(selectedAdjustments);
+                const applyBtn = document.getElementById('apply-adjust-btn');
+                applyBtn.disabled = true;
+                applyBtn.textContent = '보정 반영 중...';
+
+                try {
+                    const updatedData = await requestAnalyzeAPI({
+                        type: 'food',
+                        query: prevResult?.name || foodInput.value.trim(),
+                        servingTemp: selectedServingTemp,
+                        adjustments: adjList
+                    });
+                    renderFoodResultCard(updatedData);
+
+                    // 익명 보정 피드백 비동기 기록
+                    requestAnalyzeAPI({
+                        type: 'feedback',
+                        query: prevResult?.name || updatedData.name,
+                        rating: 'adjust',
+                        adjustments: adjList,
+                        originalRatios: prevResult?.ratios || null,
+                        adjustedRatios: updatedData.ratios,
+                        servingTemp: selectedServingTemp
+                    }).catch(() => {});
+
+                    document.getElementById('feedback-adjust-panel').classList.add('hidden');
+                    showToast('🔧 보정이 적용되고 학습 대기열에 기록되었습니다.');
+                } catch (err) {
+                    showToast(err.message || '보정 계산 중 오류가 발생했습니다.');
+                } finally {
+                    applyBtn.disabled = false;
+                    applyBtn.textContent = '보정 적용해 다시 계산하기';
                 }
             });
 
@@ -720,6 +1027,12 @@
                 });
             });
 
+            const locInput = document.getElementById('location-input');
+            locInput.addEventListener('input', () => {
+                // 사용자가 직접 지역명을 고쳐 쓰면 기존 GPS 좌표 초기화
+                lastGpsCoords = null;
+            });
+
             document.getElementById('gps-detect-btn').addEventListener('click', () => {
                 if (!navigator.geolocation) {
                     showToast('이 브라우저에서는 GPS를 지원하지 않습니다.');
@@ -729,12 +1042,12 @@
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
                         lastGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                        document.getElementById('location-input').value = `현재 GPS 위치 (${lastGpsCoords.lat.toFixed(3)}, ${lastGpsCoords.lng.toFixed(3)})`;
-                        showToast('GPS 위치가 입력되었습니다.');
+                        locInput.value = `현재 GPS 위치 (${lastGpsCoords.lat.toFixed(3)}, ${lastGpsCoords.lng.toFixed(3)})`;
+                        showToast('GPS 좌표가 입력되었습니다.');
                     },
                     () => {
                         lastGpsCoords = null;
-                        document.getElementById('location-input').value = '서울특별시 중심권';
+                        locInput.value = '서울특별시 송파구 잠실동';
                         showToast('위치 권한이 제한되어 기본 지역으로 설정했습니다.');
                     }
                 );
@@ -742,10 +1055,10 @@
 
             const analyzeLocBtn = document.getElementById('analyze-location-btn');
             analyzeLocBtn.addEventListener('click', async () => {
-                const rawLocText = document.getElementById('location-input').value.trim();
+                const rawLocText = locInput.value.trim();
                 const origBtnHtml = analyzeLocBtn.innerHTML;
                 analyzeLocBtn.disabled = true;
-                analyzeLocBtn.innerHTML = `<span>⏳</span> 공간·풍수 오행 분석 중...`;
+                analyzeLocBtn.innerHTML = `<span>⏳</span> 8방위 고도·기상·지리 실측 중...`;
 
                 try {
                     const data = await requestAnalyzeAPI({
@@ -755,14 +1068,7 @@
                         lng: lastGpsCoords?.lng ?? null,
                         envType: selectedEnvType
                     });
-
-                    document.getElementById('loc-result-title').textContent = data.place;
-                    document.getElementById('loc-harmony-score').textContent = `${data.harmonyScore}점`;
-                    document.getElementById('loc-dominant-element').textContent = data.dominantLabel;
-                    renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', data.ratios);
-                    document.getElementById('loc-analysis-desc').textContent = data.analysisDesc;
-                    document.getElementById('loc-action-tip').textContent = data.actionTip;
-                    document.getElementById('location-result-card').classList.remove('hidden');
+                    renderLocationResultCard(data);
                 } catch (err) {
                     showToast(err.message || '위치 분석 중 오류가 발생했습니다.');
                 } finally {
@@ -771,7 +1077,7 @@
                 }
             });
 
-            // 동적 클릭 위임 (검색 이력 칩)
+            // 동적 클릭 위임 (검색 이력 칩 & 공간→음식 교차 추천 칩)
             document.addEventListener('click', (e) => {
                 const histChip = e.target.closest('.history-chip-btn');
                 if (histChip) {
@@ -789,6 +1095,17 @@
                         safeSet(FOOD_HISTORY_KEY, JSON.stringify(foodHistory));
                         renderFoodHistoryUI();
                     }
+                    return;
+                }
+                const crossBtn = e.target.closest('.cross-food-btn');
+                if (crossBtn) {
+                    const menu = crossBtn.dataset.crossFood;
+                    switchTab('food');
+                    switchFoodSearchTab('name');
+                    foodInput.value = menu;
+                    clearFoodBtn.classList.remove('hidden');
+                    runFoodNameAnalysis();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             });
 
