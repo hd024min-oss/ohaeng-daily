@@ -1028,6 +1028,32 @@ async function fetchVWorldSpatial(lat, lng) {
 
   const pointFilter = encodeURIComponent(`POINT(${lng} ${lat})`);
   const [zoneRes, riverRes] = await Promise.all([
+    fetchJsonSafe(`https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_UQ111&key=${vworldKey}&format=json&size=10&geomFilter=${pointFilter}&buffer=350&crs=EPSG:4326`),
+    fetchJsonSafe(`https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_WKMSTRM&key=${vworldKey}&format=json&size=5&geomFilter=${pointFilter}&buffer=1000&crs=EPSG:4326`)
+  ]);
+
+  const zoneFeatures = zoneRes?.response?.result?.featureCollection?.features || [];
+  const riverFeatures = riverRes?.response?.result?.featureCollection?.features || [];
+
+  const zoneNames = [...new Set(zoneFeatures.map(f => f?.properties?.uname).filter(Boolean))];
+  const riverNames = [...new Set(riverFeatures.map(f => f?.properties?.riv_nm || f?.properties?.name).filter(Boolean))];
+
+  const counts = { residential: 0, commercial: 0, industrial: 0, green: 0 };
+  zoneNames.forEach(z => {
+    if (/주거/.test(z)) counts.residential++;
+    else if (/상업/.test(z)) counts.commercial++;
+    else if (/공업/.test(z)) counts.industrial++;
+    else if (/녹지|공원|보전|산림/.test(z)) counts.green++;
+  });
+
+  return {
+    zoneNames: zoneNames.slice(0, 4),
+    riverNames: riverNames.slice(0, 3),
+    hasWaterNearby: riverNames.length > 0,
+    counts
+  };
+}
+
 // 5-5. 실측 물리 데이터 → 정량 공간 오행 벡터 변환 (지형·방위 80% + 천기 20%, 대비 강화)
 function computeSpatialOhaeng({ placeName, envType, elevation, weather, vworld }) {
   const facts = [];

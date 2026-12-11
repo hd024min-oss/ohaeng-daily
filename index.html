@@ -587,6 +587,9 @@
         // 2. 서버 API 통신
         // ==========================================
         async function requestAnalyzeAPI(payload) {
+            if (window.location.protocol === 'file:') {
+                throw new Error('로컬 파일로 직접 열면 /api/analyze 서버가 동작하지 않습니다. Vercel 배포 주소나 vercel dev로 열어주세요.');
+            }
             const res = await fetch('/api/analyze', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -599,7 +602,7 @@
             });
             const data = await res.json().catch(() => null);
             if (!res.ok || !data) {
-                throw new Error(data?.error || '서버 응답을 불러오지 못했습니다.');
+                throw new Error(data?.error || `서버 응답 오류 (HTTP ${res.status})`);
             }
             return data;
         }
