@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>오행 데일리 · 음식 & 위치 오행 판독기 v2</title>
+    <title>오행 데일리 · 음식 & 위치 오행 판독기 v3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <style>
@@ -38,7 +38,7 @@
                     </div>
                     <h1 class="text-lg font-extrabold tracking-tight text-gray-900 mt-0.5">
                         오행 데일리
-                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">v2 정밀판독</span>
+                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full ml-1">v3 풍수·기미론</span>
                     </h1>
                 </div>
                 <button id="open-profile-btn" type="button" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 active:scale-95 transition px-3 py-2 rounded-2xl text-xs font-bold text-gray-700">
@@ -59,7 +59,7 @@
                             <span class="text-xs text-slate-300">기준 오행</span>
                             <span id="user-yongsin-tag" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">수(水) 보완 · 화(火) 주의</span>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1 truncate">상생·상극 원리로 음식·실측 공간 궁합을 판독해요</p>
+                        <p class="text-[11px] text-slate-400 mt-1 truncate">상생·상극 원리로 음식·풍수 공간 궁합을 판독해요</p>
                     </div>
                 </div>
                 <button id="open-ohaeng-modal-btn" type="button" class="shrink-0 text-[11px] text-slate-200 underline underline-offset-2 hover:text-white px-1.5 py-1">변경</button>
@@ -185,10 +185,8 @@
                         </div>
                     </div>
 
-                    <!-- 상생·상극 원리 배지 -->
                     <div id="food-harmony-tags" class="flex flex-wrap gap-1.5"></div>
 
-                    <!-- 오행 비율 바 -->
                     <div class="bg-[#F2F4F6] rounded-2xl p-4 space-y-2.5">
                         <div class="flex justify-between text-[12px] font-bold text-[#4E5968]">
                             <span>식재료 오행(五行) 기운 분포</span>
@@ -198,7 +196,6 @@
                         <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-bold pt-0.5" id="food-ratio-labels"></div>
                     </div>
 
-                    <!-- 군신좌사 재료 분해 카드 -->
                     <div id="food-breakdown-box" class="hidden bg-[#F9FAFB] rounded-2xl p-4 space-y-2.5 border border-gray-100">
                         <div class="flex items-center justify-between">
                             <p class="text-[12px] font-extrabold text-[#191F28]">🔍 군신좌사(君臣佐使) 산출 근거</p>
@@ -228,7 +225,6 @@
                             </div>
                         </div>
 
-                        <!-- 보정 칩 패널 -->
                         <div id="feedback-adjust-panel" class="hidden bg-[#F9FAFB] rounded-2xl p-3.5 space-y-2.5 border border-gray-200/70 animate-slide-up">
                             <p class="text-[11px] font-semibold text-[#6B7684]">실제 체감하신 특성을 고르면 즉시 재계산하고 정확도 개선에 반영해요.</p>
                             <div class="flex flex-wrap gap-1.5" id="adjust-chip-group">
@@ -249,20 +245,20 @@
                 </div>
             </section>
 
-            <!-- [B] 내 위치·공간 기운 판독 섹션 v2 -->
+            <!-- [B] 내 위치·공간 풍수 오행 판독 섹션 v3 -->
             <section id="section-location" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-extrabold text-gray-900">실측 지형 · 풍수 공간 오행</h2>
-                            <p class="text-[11px] text-gray-500 mt-0.5">8방위 고도(배산임수) · 실시간 기상 · 국토부 지리 결합</p>
+                            <h2 class="text-sm font-extrabold text-gray-900">풍수 3축 · 실측 공간 오행</h2>
+                            <p class="text-[11px] text-gray-500 mt-0.5">거시 방위 · 오성산체 · 인문 물상 + 실측 고도·천기</p>
                         </div>
-                        <span class="text-[10.5px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">GIS 실측</span>
+                        <span class="text-[10.5px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full font-bold">풍수 v3</span>
                     </div>
 
                     <div class="space-y-2.5">
                         <div class="flex gap-2">
-                            <input id="location-input" type="text" placeholder="예: 서울 송파구 잠실동, 해운대, 북한산..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
+                            <input id="location-input" type="text" placeholder="예: 남산, 관악산, 대치동, 여의도, 송파구 가락동..." class="flex-1 bg-gray-50 border border-gray-200 focus:border-indigo-500 focus:bg-white rounded-2xl px-4 py-3 text-xs font-medium outline-none transition" />
                             <button id="gps-detect-btn" type="button" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition rounded-2xl px-3.5 text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1" title="현재 GPS 위치 감지">
                                 <span>📍</span> GPS
                             </button>
@@ -274,24 +270,32 @@
                             <button id="gps-manual-focus-btn" type="button" class="hidden shrink-0 text-[10.5px] font-extrabold underline underline-offset-2">직접 입력</button>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" class="loc-env-chip border border-indigo-500 bg-indigo-50 text-indigo-700 text-[11px] font-bold py-2 rounded-xl transition" data-env="city">🏙️ 도심·빌딩</button>
-                            <button type="button" class="loc-env-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-2 rounded-xl transition" data-env="nature">🌲 산·공원·숲</button>
-                            <button type="button" class="loc-env-chip border border-gray-200 bg-white text-gray-600 text-[11px] font-semibold py-2 rounded-xl transition" data-env="water">🌊 강·바다·호수</button>
+                        <!-- 대표 풍수 지형 빠른 비교 예시 칩 (기존 왜곡 환경칩 제거) -->
+                        <div class="space-y-1.5 pt-0.5">
+                            <span class="text-[11px] font-bold text-gray-400">대표 풍수 지형 바로 비교</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="남산">🔥 남산</button>
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="관악산">⛰️ 관악산</button>
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="대치동">📚 대치동</button>
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="여의도">🏙️ 여의도</button>
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="석촌호수">🌊 석촌호수</button>
+                                <button type="button" class="quick-loc-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 transition" data-loc="송파구 가락동">🏡 가락동</button>
+                            </div>
                         </div>
                     </div>
 
                     <button id="analyze-location-btn" type="button" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                        <span>🧭</span> 실측 지형·날씨로 공간 오행 분석하기
+                        <span>🧭</span> 풍수 3축 · 실측 공간 오행 분석하기
                     </button>
                 </div>
 
-                <!-- 위치 판독 결과 카드 v2 -->
+                <!-- 위치 판독 결과 카드 v3 -->
                 <div id="location-result-card" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4 animate-slide-up">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div id="loc-sources-badges" class="flex flex-wrap gap-1 mb-1.5"></div>
                             <h3 id="loc-result-title" class="text-base font-extrabold text-gray-900">위치 분석 결과</h3>
+                            <p id="loc-admin-sub" class="hidden text-[11px] text-gray-400 mt-0.5"></p>
                         </div>
                         <div class="text-right shrink-0">
                             <span class="text-[10px] text-gray-400 block">공간 조화도</span>
@@ -302,39 +306,47 @@
                     <!-- 상생·상극 배지 -->
                     <div id="loc-harmony-tags" class="flex flex-wrap gap-1.5"></div>
 
-                    <!-- 1) 객관적 실측 팩트(Fact) 영역 -->
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <p class="text-[12px] font-extrabold text-slate-900">📡 실측 지리 · 기상 팩트 (Fact)</p>
-                            <span id="loc-baesan-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🏔️ 배산 지형 확인</span>
-                        </div>
-                        <ul id="loc-facts-list" class="space-y-1 text-[11.5px] text-slate-700 leading-snug"></ul>
-
-                        <!-- 4방위 상대 고도 미니 바 -->
-                        <div id="loc-elevation-compass" class="hidden pt-2 border-t border-slate-200/70">
-                            <p class="text-[10.5px] font-bold text-slate-500 mb-1.5">중심 대비 반경 1.5km 방위별 고도차 (형기 지세)</p>
-                            <div class="grid grid-cols-4 gap-1.5 text-center" id="loc-compass-cells"></div>
-                        </div>
-                    </div>
-
-                    <!-- 2) 오행 환산 분포 -->
+                    <!-- 1) 오행 분포 바 -->
                     <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2">
                         <div class="flex justify-between text-[11px] font-bold text-gray-600">
-                            <span>공간 오행(五行) 환산 분포 (지형·방위 80% · 천기 20%)</span>
-                            <span id="loc-dominant-element" class="text-emerald-600">주축: 수(水)</span>
+                            <span>공간 오행 분포 (풍수 본질 85% · 천기 15%)</span>
+                            <span id="loc-dominant-element" class="text-emerald-600">주축: 화(火)</span>
                         </div>
                         <div class="w-full h-3 rounded-full overflow-hidden flex bg-gray-200" id="loc-ratio-bar"></div>
                         <div class="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold pt-1" id="loc-ratio-labels"></div>
                     </div>
 
-                    <!-- 3) 풍수·방위 해석(Interpretation) 영역 -->
+                    <!-- 2) 풍수 3축 판독 근거 카드 (거시 방위 · 오성산체 · 인문 물상) -->
+                    <div id="loc-fengshui-factors-box" class="hidden bg-[#F9FAFB] rounded-2xl p-4 space-y-2.5 border border-gray-100">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[12px] font-extrabold text-[#191F28]">🧭 풍수 3축 판독 근거 (방위·산형·물상)</p>
+                            <span class="text-[10px] font-semibold text-[#8B95A1]">핵심 산출축</span>
+                        </div>
+                        <div id="loc-fengshui-factors-list" class="space-y-1.5"></div>
+                    </div>
+
+                    <!-- 3) 객관적 실측 보조 팩트(Fact) 영역 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[12px] font-extrabold text-slate-900">📡 실측 지리 · 기상 보조 팩트</p>
+                            <span id="loc-baesan-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🏔️ 배산 지형 확인</span>
+                        </div>
+                        <ul id="loc-facts-list" class="space-y-1 text-[11.5px] text-slate-700 leading-snug"></ul>
+
+                        <div id="loc-elevation-compass" class="hidden pt-2 border-t border-slate-200/70">
+                            <p class="text-[10.5px] font-bold text-slate-500 mb-1.5">중심 대비 반경 1.5km 방위별 실측 고도차</p>
+                            <div class="grid grid-cols-4 gap-1.5 text-center" id="loc-compass-cells"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4) 풍수 해석 & 개운 팁 -->
                     <div class="bg-indigo-50/55 border border-indigo-100 rounded-2xl p-3.5 text-xs leading-relaxed space-y-2">
-                        <p class="font-bold text-slate-900">🧭 풍수 · 방위 오행 해석 (Interpretation)</p>
+                        <p class="font-bold text-slate-900">📜 풍수 · 공간 오행 종합 해석</p>
                         <p id="loc-analysis-desc" class="text-gray-700"></p>
                         <p id="loc-action-tip" class="text-indigo-700 font-semibold pt-1"></p>
                     </div>
 
-                    <!-- 4) 공간 × 음식 교차 추천 -->
+                    <!-- 5) 공간 × 음식 교차 추천 -->
                     <div id="loc-cross-food-box" class="bg-white border border-gray-200/80 rounded-2xl p-3.5 space-y-2">
                         <p class="text-[12px] font-extrabold text-gray-900">🍱 지금 이 공간에서 추천하는 균형 식단</p>
                         <p class="text-[11px] text-gray-500">메뉴를 누르면 걸신 탭에서 바로 오행 궁합을 확인해요</p>
@@ -396,9 +408,6 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. UI 표시용 최소 메타데이터 (핵심 로직은 서버 전용)
-        // ==========================================
         const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
         const OHAENG_UI = {
             wood:  { name: '목(木)', short: '목', hanja: '木', bg: 'bg-emerald-500', text: 'text-emerald-700', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -465,10 +474,7 @@
         let selectedServingTemp = 'warm';
         let selectedAdjustments = new Set();
         let lastFoodResult = null;
-        let lastFoodQueryPayload = null;
-
         let lastGpsCoords = null;
-        let selectedEnvType = 'city';
         let toastTimer = null;
 
         function showToast(msg) {
@@ -583,9 +589,6 @@
             });
         }
 
-        // ==========================================
-        // 2. 서버 API 통신
-        // ==========================================
         async function requestAnalyzeAPI(payload) {
             if (window.location.protocol === 'file:') {
                 throw new Error('로컬 파일로 직접 열면 /api/analyze 서버가 동작하지 않습니다. Vercel 배포 주소나 vercel dev로 열어주세요.');
@@ -635,7 +638,6 @@
             renderHarmonyTags('food-harmony-tags', data.harmonyTags);
             renderOhaengBarAndLabels('food-ratio-bar', 'food-ratio-labels', data.ratios);
 
-            // 군신좌사 분해 카드 렌더링
             const bdBox = document.getElementById('food-breakdown-box');
             const bdList = document.getElementById('food-breakdown-list');
             if (Array.isArray(data.breakdown) && data.breakdown.length > 0) {
@@ -670,23 +672,55 @@
 
         function renderLocationResultCard(data) {
             document.getElementById('loc-result-title').textContent = data.place;
+            const adminSub = document.getElementById('loc-admin-sub');
+            if (data.adminAddress && !data.place.includes(data.adminAddress)) {
+                adminSub.textContent = `행정구역: ${data.adminAddress}`;
+                adminSub.classList.remove('hidden');
+            } else {
+                adminSub.classList.add('hidden');
+            }
+
             document.getElementById('loc-harmony-score').textContent = `${data.harmonyScore}점`;
             document.getElementById('loc-dominant-element').textContent = data.dominantLabel;
 
-            // 데이터 출처 배지
             const srcBox = document.getElementById('loc-sources-badges');
-            const sources = Array.isArray(data.dataSources) ? data.dataSources : ['방위 · 지형 분석'];
+            const sources = Array.isArray(data.dataSources) ? data.dataSources : ['풍수 3축 분석'];
             srcBox.innerHTML = sources.map(s =>
-                `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(s)}</span>`
+                `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(s)}</span>`
             ).join('');
 
             renderHarmonyTags('loc-harmony-tags', data.harmonyTags);
+            renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', data.ratios);
 
-            // 객관적 실측 팩트 리스트
+            // 풍수 3축 판독 근거 카드 렌더링
+            const fsBox = document.getElementById('loc-fengshui-factors-box');
+            const fsList = document.getElementById('loc-fengshui-factors-list');
+            if (Array.isArray(data.fengshuiFactors) && data.fengshuiFactors.length > 0) {
+                fsList.innerHTML = data.fengshuiFactors.map(row => {
+                    const ui = OHAENG_UI[row.element] || OHAENG_UI.earth;
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-gray-100">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold text-[#6B7684] bg-[#F2F4F6] px-1.5 py-0.5 rounded">${escapeHtml(row.axis)}</span>
+                                    <span class="text-[12px] font-bold text-[#191F28] truncate">${escapeHtml(row.title)}</span>
+                                </div>
+                                <p class="text-[10.5px] text-[#6B7684] mt-0.5 leading-snug">${escapeHtml(row.note)}</p>
+                            </div>
+                            <span class="shrink-0 text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg border ${ui.pill}">${ui.name}</span>
+                        </div>
+                    `;
+                }).join('');
+                fsBox.classList.remove('hidden');
+            } else {
+                fsBox.classList.add('hidden');
+            }
+
+            // 객관적 실측 보조 팩트 리스트
             const factsList = document.getElementById('loc-facts-list');
             const facts = Array.isArray(data.facts) && data.facts.length > 0
                 ? data.facts
-                : ['기본 지형 프로파일 기준으로 산출되었습니다.'];
+                : ['지명 및 권역 풍수 기준표 중심으로 산출되었습니다.'];
             factsList.innerHTML = facts.map(f =>
                 `<li class="flex items-start gap-1.5"><span class="text-slate-400">•</span><span>${escapeHtml(f)}</span></li>`
             ).join('');
@@ -721,11 +755,9 @@
                 compassBox.classList.add('hidden');
             }
 
-            renderOhaengBarAndLabels('loc-ratio-bar', 'loc-ratio-labels', data.ratios);
             document.getElementById('loc-analysis-desc').textContent = data.analysisDesc;
             document.getElementById('loc-action-tip').textContent = data.actionTip;
 
-            // 공간 × 음식 교차 추천 버튼
             const crossList = document.getElementById('loc-cross-food-list');
             const menus = Array.isArray(data.recommendedFoods) ? data.recommendedFoods : [];
             crossList.innerHTML = menus.map(m =>
@@ -735,9 +767,6 @@
             document.getElementById('location-result-card').classList.remove('hidden');
         }
 
-        // ==========================================
-        // 3. 이벤트 바인딩 및 앱 초기화
-        // ==========================================
         function initApp() {
             const tabs = {
                 food:     { btn: document.getElementById('tab-food'),     sec: document.getElementById('section-food') },
@@ -812,7 +841,7 @@
             subtabNameBtn.addEventListener('click', () => switchFoodSearchTab('name'));
             subtabImageBtn.addEventListener('click', () => switchFoodSearchTab('image'));
 
-            // 섭취 온도 칩 선택
+            // 섭취 온도 칩
             document.querySelectorAll('.temp-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.temp-chip').forEach(b => {
@@ -858,14 +887,12 @@
                 analyzeFoodBtn.disabled = true;
                 analyzeFoodBtn.textContent = '조회중';
                 try {
-                    const payload = {
+                    const data = await requestAnalyzeAPI({
                         type: 'food',
                         query: text,
                         servingTemp: selectedServingTemp,
                         adjustments
-                    };
-                    lastFoodQueryPayload = payload;
-                    const data = await requestAnalyzeAPI(payload);
+                    });
                     renderFoodResultCard(data);
                     return data;
                 } catch (err) {
@@ -930,14 +957,12 @@
                 analyzePhotoBtn.disabled = true;
                 analyzePhotoBtn.textContent = '재료 분해 및 오행 판독 중...';
                 try {
-                    const payload = {
+                    const data = await requestAnalyzeAPI({
                         type: 'food',
                         imageBase64: uploadedPhotoRawBase64,
                         mimeType: uploadedPhotoMime,
                         servingTemp: selectedServingTemp
-                    };
-                    lastFoodQueryPayload = payload;
-                    const data = await requestAnalyzeAPI(payload);
+                    });
                     if (data.name) addFoodHistoryItem(data.name);
                     renderFoodResultCard(data);
                 } catch (err) {
@@ -948,7 +973,7 @@
                 }
             });
 
-            // 자가 진화 피드백 UI 이벤트
+            // 피드백 UI
             document.getElementById('feedback-up-btn').addEventListener('click', async () => {
                 if (!lastFoodResult) return;
                 try {
@@ -1002,7 +1027,6 @@
                     });
                     renderFoodResultCard(updatedData);
 
-                    // 익명 보정 피드백 비동기 기록
                     requestAnalyzeAPI({
                         type: 'feedback',
                         query: prevResult?.name || updatedData.name,
@@ -1023,23 +1047,12 @@
                 }
             });
 
-            // 위치·공간 환경 칩 선택 및 분석
-            document.querySelectorAll('.loc-env-chip').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.loc-env-chip').forEach(b => {
-                        b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
-                        b.classList.add('border-gray-200', 'bg-white', 'text-gray-600');
-                    });
-                    btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'font-bold');
-                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-600');
-                    selectedEnvType = btn.dataset.env;
-                });
-            });
-
+            // 위치·공간 GPS 및 풍수 v3 분석
             const locInput = document.getElementById('location-input');
             const gpsAlertBox = document.getElementById('gps-accuracy-alert');
             const gpsAlertMsg = document.getElementById('gps-accuracy-msg');
             const gpsManualBtn = document.getElementById('gps-manual-focus-btn');
+            const analyzeLocBtn = document.getElementById('analyze-location-btn');
 
             function hideGpsAlert() {
                 gpsAlertBox.classList.add('hidden');
@@ -1058,10 +1071,38 @@
                 }
             }
 
+            async function runLocationAnalysis() {
+                const rawLocText = locInput.value.trim();
+                if (!rawLocText && !lastGpsCoords) {
+                    showToast('분석할 지역명이나 산·랜드마크를 입력해 주세요.');
+                    return;
+                }
+                const origBtnHtml = analyzeLocBtn.innerHTML;
+                analyzeLocBtn.disabled = true;
+                analyzeLocBtn.innerHTML = `<span>⏳</span> 풍수 3축·실측 지형 분석 중...`;
+
+                try {
+                    const data = await requestAnalyzeAPI({
+                        type: 'location',
+                        query: rawLocText,
+                        lat: lastGpsCoords?.lat ?? null,
+                        lng: lastGpsCoords?.lng ?? null
+                    });
+                    renderLocationResultCard(data);
+                } catch (err) {
+                    showToast(err.message || '위치 분석 중 오류가 발생했습니다.');
+                } finally {
+                    analyzeLocBtn.disabled = false;
+                    analyzeLocBtn.innerHTML = origBtnHtml;
+                }
+            }
+
             locInput.addEventListener('input', () => {
-                // 사용자가 직접 지역명을 고쳐 쓰면 기존 GPS 좌표 초기화
                 lastGpsCoords = null;
                 hideGpsAlert();
+            });
+            locInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); runLocationAnalysis(); }
             });
 
             gpsManualBtn.addEventListener('click', () => {
@@ -1069,7 +1110,7 @@
                 locInput.value = '';
                 hideGpsAlert();
                 locInput.focus();
-                showToast('동네 이름(예: 송파구 가락동)을 입력해 주세요.');
+                showToast('동네 이름(예: 송파구 가락동, 남산)을 입력해 주세요.');
             });
 
             document.getElementById('gps-detect-btn').addEventListener('click', () => {
@@ -1085,7 +1126,6 @@
                         const lng = pos.coords.longitude;
 
                         if (acc >= 1500) {
-                            // PC IP/기지국 기반 광역 추정(1.5km 이상 오차) -> 잘못된 동네 고정 방지
                             lastGpsCoords = null;
                             locInput.value = '';
                             const km = (acc / 1000).toFixed(1);
@@ -1107,42 +1147,26 @@
                     () => {
                         lastGpsCoords = null;
                         locInput.value = '';
-                        showGpsAlert('warn', '위치 권한이 제한되어 있습니다. 분석할 동네명(예: 송파구 가락동)을 직접 입력해 주세요.', true);
+                        showGpsAlert('warn', '위치 권한이 제한되어 있습니다. 분석할 동네명(예: 남산, 송파구 가락동)을 직접 입력해 주세요.', true);
                         showToast('위치 권한이 제한되어 직접 입력 모드로 전환했습니다.');
                     },
-                    {
-                        enableHighAccuracy: true,
-                        timeout: 10000,
-                        maximumAge: 0
-                    }
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                 );
             });
 
-            const analyzeLocBtn = document.getElementById('analyze-location-btn');
-            analyzeLocBtn.addEventListener('click', async () => {
-                const rawLocText = locInput.value.trim();
-                const origBtnHtml = analyzeLocBtn.innerHTML;
-                analyzeLocBtn.disabled = true;
-                analyzeLocBtn.innerHTML = `<span>⏳</span> 8방위 고도·기상·지리 실측 중...`;
+            analyzeLocBtn.addEventListener('click', runLocationAnalysis);
 
-                try {
-                    const data = await requestAnalyzeAPI({
-                        type: 'location',
-                        query: rawLocText,
-                        lat: lastGpsCoords?.lat ?? null,
-                        lng: lastGpsCoords?.lng ?? null,
-                        envType: selectedEnvType
-                    });
-                    renderLocationResultCard(data);
-                } catch (err) {
-                    showToast(err.message || '위치 분석 중 오류가 발생했습니다.');
-                } finally {
-                    analyzeLocBtn.disabled = false;
-                    analyzeLocBtn.innerHTML = origBtnHtml;
-                }
+            // 대표 풍수 지형 빠른 비교 칩
+            document.querySelectorAll('.quick-loc-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    lastGpsCoords = null;
+                    hideGpsAlert();
+                    locInput.value = btn.dataset.loc;
+                    runLocationAnalysis();
+                });
             });
 
-            // 동적 클릭 위임 (검색 이력 칩 & 공간→음식 교차 추천 칩)
+            // 동적 클릭 위임
             document.addEventListener('click', (e) => {
                 const histChip = e.target.closest('.history-chip-btn');
                 if (histChip) {

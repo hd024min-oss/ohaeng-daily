@@ -1,19 +1,18 @@
 /**
- * 오행 데일리 비공개 백엔드 API v2 (Vercel Serverless Function)
+ * 오행 데일리 비공개 백엔드 API v3 (Vercel Serverless Function)
  * ------------------------------------------------------------
- * [음식 엔진 v2]
- *  - 황제내경 육장육부·오행식 단일 기준표(SSOT) 유지
- *  - 조리법(포제) · 섭취 온도 · 사용자 보정 칩 매트릭스 적용
- *  - 상생(相生)·상극(相克) 기반 정밀 궁합 점수 및 원리 태그 산출
- *  - 군신좌사(君臣佐使) 재료 분해 리포트 생성
+ * [음식 엔진 v2 유지]
+ *  - 황제내경 육장육부·오행식 단일 기준표(SSOT)
+ *  - 조리법(포제) · 섭취 온도 · 사용자 보정 칩 매트릭스
+ *  - 상생(相生)·상극(相克) 정밀 궁합 점수 및 군신좌사 분해 리포트
  *  - 사용자 1초 피드백 수집 (Supabase 선택 연동 / 서버 로그 폴백)
  *
- * [위치·공간 엔진 v2]
- *  - 국토교통부 V-World API(용도지역·하천 수계·정확한 행정동) 연동 (환경변수 VWORLD_API_KEY)
- *  - Open-Meteo 8방위 실측 고도 링(17개 좌표) 기반 배산임수·지형 기복 수학 판별 (무료, 키 불필요)
- *  - Open-Meteo 실시간 기상 + 절기 기반 천기(天氣) 결합 (무료, 키 불필요)
- *  - 객관적 물리 팩트(Facts)와 풍수·오행 해석(Interpretation) 분리 반환
- *  - 공간 × 개인 오행 교차 추천 음식 제공
+ * [위치·공간 엔진 v3 — 풍수 본질 중심 + 실측 GIS 보조]
+ *  - '산=무조건 목' 단순 물리 공식 및 환경 칩 왜곡 완전 제거
+ *  - 1계층: 대한민국 주요 명산·권역 풍수 SSOT 기준표 (남산·관악산=화, 북한산=금·화 등)
+ *  - 2계층: 광역 중심축(서울 도성 기준) 거시 방위 자동 산출 (남=주작 화, 동=청룡 목, 서=백호 금, 북=현무 수)
+ *  - 3계층: 미등록 지역은 Gemini 풍수 3축(방위·오성산체·인문물상) 구조화 판독 수행
+ *  - 4계층: Open-Meteo 8방위 실측 고도·기상 + 국토부 V-World를 객관적 팩트 및 15% 미세 보정으로 결합
  */
 
 export const ELEMENT_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
@@ -28,27 +27,27 @@ export const OHAENG_META = {
 
 // 오행 상생(相生) · 상극(相克) 관계표
 const SANGSAENG_PARENT = {
-  wood: 'water', // 수생목
-  fire: 'wood',  // 목생화
-  earth: 'fire', // 화생토
-  metal: 'earth',// 토생금
-  water: 'metal' // 금생수
+  wood: 'water',
+  fire: 'wood',
+  earth: 'fire',
+  metal: 'earth',
+  water: 'metal'
 };
 
 const SANGGEUK_CONTROLLER = {
-  wood: 'metal', // 금극목
-  fire: 'water', // 수극화
-  earth: 'wood', // 목극토
-  metal: 'fire', // 화극금
-  water: 'earth' // 토극수
+  wood: 'metal',
+  fire: 'water',
+  earth: 'wood',
+  metal: 'fire',
+  water: 'earth'
 };
 
 const SANGSAENG_CHILD = {
-  wood: 'fire',  // 목생화 (목 설기)
-  fire: 'earth', // 화생토 (화 설기)
-  earth: 'metal',// 토생금 (토 설기)
-  metal: 'water',// 금생수 (금 설기)
-  water: 'wood'  // 수생목 (수 설기)
+  wood: 'fire',
+  fire: 'earth',
+  earth: 'metal',
+  metal: 'water',
+  water: 'wood'
 };
 
 const PAIR_HINTS = {
@@ -519,18 +518,199 @@ const TEMP_MODIFIERS = {
   cold: { label: '🧊 차갑게 섭취', delta: { wood: 0, fire: -10, earth: -2, metal: 4, water: 8 }, element: 'water', note: '한량 기운 상승' }
 };
 
-// 사용자가 결과 카드에서 '🔧 보정' 칩을 눌렀을 때 즉시 적용되는 보정값
 const USER_ADJUSTMENT_CHIPS = {
   more_broth:    { label: '짠맛·진한 육수(함미)', delta: { wood: -2, fire: -4, earth: 0, metal: -4, water: 10 }, element: 'water' },
   spicier:       { label: '매운맛 강함',          delta: { wood: -4, fire: 6, earth: -4, metal: 12, water: -6 }, element: 'metal' },
-  grilled_fried: { label: '구이·튀김 열기', delta: { wood: -4, fire: 14, earth: 0, metal: -2, water: -8 }, element: 'fire' },
-  cold_served:   { label: '차갑게 섭취',    delta: { wood: 0, fire: -10, earth: -2, metal: 4, water: 8 }, element: 'water' },
-  sour_ferment:  { label: '신맛·발효 강함', delta: { wood: 12, fire: -4, earth: -6, metal: -2, water: 2 }, element: 'wood' },
-  sweeter:       { label: '단맛·고소함 강함', delta: { wood: -4, fire: -2, earth: 12, metal: -4, water: -2 }, element: 'earth' }
+  grilled_fried: { label: '구이·튀김 열기',       delta: { wood: -4, fire: 14, earth: 0, metal: -2, water: -8 }, element: 'fire' },
+  cold_served:   { label: '차갑게 섭취',          delta: { wood: 0, fire: -10, earth: -2, metal: 4, water: 8 }, element: 'water' },
+  sour_ferment:  { label: '신맛·발효 강함',       delta: { wood: 12, fire: -4, earth: -6, metal: -2, water: 2 }, element: 'wood' },
+  sweeter:       { label: '단맛·고소함 강함',     delta: { wood: -4, fire: -2, earth: 12, metal: -4, water: -2 }, element: 'earth' }
 };
 
 // ==========================================
-// 3. 보안 유틸리티 (Rate Limit & Origin 검사)
+// 3. 대한민국 주요 명산·권역 풍수 기준표 (SSOT v3)
+//    - 단순 '산=목' 오류를 없애고 전통 풍수(거시 방위·오성산체·인문 물상)로 정립
+// ==========================================
+const FENGSHUI_LANDMARK_SSOT = [
+  {
+    id: 'namsan',
+    label: '남산 (목멱산 · N서울타워)',
+    kw: ['남산', 'n서울타워', '엔서울타워', '남산타워', '남산공원', '목멱산'],
+    center: { lat: 37.5512, lng: 126.9882, radiusM: 1100 },
+    ratios: { wood: 16, fire: 58, earth: 12, metal: 10, water: 4 },
+    factors: [
+      { axis: '거시 방위', title: '한양 도성 정남방(南 · 주작)', element: 'fire', note: '서울 중심축의 정남향 안산으로 화기(火氣)가 집중됨' },
+      { axis: '인문·물상', title: '봉수대 · N서울타워 첨탑 · 방송전파', element: 'fire', note: '예부터 불을 올리던 봉수대와 현대의 첨탑·조명·전파는 대표적 화(火) 물상' },
+      { axis: '자연 지형', title: '도심 산림 녹지대', element: 'wood', note: '소나무·산림 식생이 목생화(木生火)로 화기를 생조함' }
+    ],
+    summary: '남산은 한양 도성의 정남방(주작)에 자리하고 조선 봉수대와 현대의 N서울타워·방송 전파가 모인 서울 최고의 화(火) 기운 명산입니다. 울창한 산림의 목기(木氣)마저 목생화(木生火)로 밝고 상승하는 양기(火)를 더욱 북돋아 줍니다.'
+  },
+  {
+    id: 'gwanaksan',
+    label: '관악산 (서울 남방 화산)',
+    kw: ['관악산', '연주대', '관악구'],
+    center: { lat: 37.4450, lng: 126.9640, radiusM: 2200 },
+    ratios: { wood: 8, fire: 60, earth: 10, metal: 18, water: 4 },
+    factors: [
+      { axis: '오성산체', title: '화성산체(火星山體 · 불꽃 바위산)', element: 'fire', note: '봉우리가 뾰족하고 기암괴석이 솟구쳐 고전 풍수에서 대표적 화산(火山)으로 판정' },
+      { axis: '거시 방위', title: '서울 최남단 주작 방위', element: 'fire', note: '경복궁 정면에서 마주하는 조산(朝山)으로 화기가 매우 강함' },
+      { axis: '지질·암반', title: '화강암 노출 암반 지세', element: 'metal', note: '단단한 암석 골격이 금(金) 기운을 함께 형성' }
+    ],
+    summary: '관악산은 불꽃처럼 뾰족하게 솟은 전형적인 화성산체(火星山體)이자 서울 정남방의 외안산으로, 조선 시대 경복궁 앞에 해태를 세울 만큼 화(火) 기운이 압도적으로 강한 곳입니다. 단단한 바위 골격(금)이 결합되어 결단력과 추진력이 극대화되는 지세입니다.'
+  },
+  {
+    id: 'bukhansan',
+    label: '북한산 · 도봉산 (삼각산)',
+    kw: ['북한산', '삼각산', '도봉산', '백운대', '인수봉'],
+    center: { lat: 37.6584, lng: 126.9780, radiusM: 2600 },
+    ratios: { wood: 14, fire: 28, earth: 20, metal: 34, water: 4 },
+    factors: [
+      { axis: '오성산체', title: '거대 화강암 봉우리 (금성·화성 복합)', element: 'metal', note: '백운대·인수봉의 웅장한 백색 화강암 암봉은 금(金)과 화(火)의 기상이 강함' },
+      { axis: '형기·지세', title: '한양의 진산(鎭山) 대맥', element: 'earth', note: '수도권을 북쪽에서 든든히 받치는 웅장한 산맥의 토(土) 기반' },
+      { axis: '자연 지형', title: '국립공원 산림대', element: 'wood', note: '사계절 산림 식생이 목(木) 기운을 보조' }
+    ],
+    summary: '북한산(삼각산)은 단순한 숲산이 아니라 거대한 백색 화강암 암봉(인수봉·백운대)이 치솟은 금성(金星)·화성(火星) 복합 산체입니다. 서울을 북쪽에서 지키는 웅장한 지세로, 강직한 금(金)·화(火) 기상과 든든한 토(土)의 무게감이 공존합니다.'
+  },
+  {
+    id: 'inwang_bugak',
+    label: '북악산 · 인왕산 (한양 내사산)',
+    kw: ['인왕산', '북악산', '백악산', '부암동', '평창동'],
+    center: { lat: 37.5890, lng: 126.9680, radiusM: 1200 },
+    ratios: { wood: 18, fire: 12, earth: 30, metal: 32, water: 8 },
+    factors: [
+      { axis: '거시 방위', title: '한양의 현무(북)·우백호(서)', element: 'metal', note: '서쪽 인왕산의 백호 암반과 위엄 있는 산세가 금(金) 기운을 주도' },
+      { axis: '오성산체', title: '도성을 감싸는 주산·안정 구릉', element: 'earth', note: '기운을 모으고 지키는 배산(背山)의 토(土) 기운이 두터움' },
+      { axis: '자연 지형', title: '능선 산림과 계곡', element: 'wood', note: '산림 녹지가 목(木) 기운으로 생기를 더함' }
+    ],
+    summary: '북악산과 인왕산은 한양 도성의 주산(현무)과 우백호 역할을 하는 핵심 내사산으로, 드러난 화강암 바위의 금(金) 기상과 도성을 감싸 안는 토(土)의 안정감이 조화를 이룹니다.'
+  },
+  {
+    id: 'umyeon_bangbae',
+    label: '방배동 · 우면산권',
+    kw: ['우면산', '방배동', '방배', '서리풀'],
+    ratios: { wood: 24, fire: 12, earth: 42, metal: 14, water: 8 },
+    factors: [
+      { axis: '오성산체', title: '소 누운 형상(와우형) 완만한 육산', element: 'earth', note: '바위가 적고 흙이 두터운 우면산·서리풀 구릉은 대표적 토성산체(土星山體)' },
+      { axis: '자연 지형', title: '도심 인접 공원·산림 녹지', element: 'wood', note: '서리풀공원과 우면산 숲이 목(木) 기운을 안정적으로 공급' },
+      { axis: '인문·물상', title: '고급 정주·주거 기반', element: 'earth', note: '오랜 주거 안정성과 차분한 생활권이 토(土) 기운을 강화' }
+    ],
+    summary: '우면산과 서리풀 구릉에 안긴 방배권은 바위보다 흙이 두터운 완만한 육산(토성산체)과 차분한 정주 환경이 어우러져 토(土) 기운이 중심을 이룹니다. 인접한 숲의 목(木) 기운이 부드럽게 순환하는 안정적인 공간입니다.'
+  },
+  {
+    id: 'yeouido',
+    label: '여의도 (금융·한강 수계 중심)',
+    kw: ['여의도', '여의도동', '국회의사당', 'ifc몰', '더현대서울'],
+    center: { lat: 37.5240, lng: 126.9245, radiusM: 1200 },
+    ratios: { wood: 6, fire: 22, earth: 10, metal: 36, water: 26 },
+    factors: [
+      { axis: '인문·물상', title: '대한민국 금융·증권·정치 핵심 (금)', element: 'metal', note: '자본·금융기관·초고층 철골 오피스 밀집은 전형적인 금(金) 물상' },
+      { axis: '자연 지형', title: '한강·샛강으로 둘러싸인 하중도 (수)', element: 'water', note: '사방이 강물로 감싸인 득수 지형으로 금생수(金生水) 재물 순환 형성' },
+      { axis: '거시 방위', title: '서울 서남부 역동 상권·방송', element: 'fire', note: '방송국·복합쇼핑몰·조명이 화(火) 활력을 보강' }
+    ],
+    summary: '여의도는 대한민국 금융·증권과 초고층 오피스의 금(金) 기운이 한강과 샛강의 풍부한 수(水) 기운을 만나 금생수(金生水)로 순환하는 대표적인 재물·결단 공간입니다.'
+  },
+  {
+    id: 'teheran_gangnam',
+    label: '강남 테헤란로 · 역삼 · 삼성 업무지구',
+    kw: ['테헤란로', '강남역', '역삼동', '삼성동', '코엑스', '선릉', '판교테크노밸리', '판교'],
+    ratios: { wood: 6, fire: 36, earth: 12, metal: 40, water: 6 },
+    factors: [
+      { axis: '인문·물상', title: '초고층 철골 오피스·IT·금융 밀집', element: 'metal', note: '강한 경쟁·정밀 시스템·고층 유리/금속 구조가 금(金) 기운 주도' },
+      { axis: '인문·물상', title: '초고밀 상권·교통·열섬 에너지', element: 'fire', note: '밤낮 없는 유동인구와 조명·정보 열기가 화(火) 기운을 극대화' },
+      { axis: '거시 방위', title: '서울 강남권 평탄 업무 축', element: 'earth', note: '대규모 도시 기반이 토(土)로 받쳐주나 녹지·수기는 부족함' }
+    ],
+    summary: '초고층 오피스와 IT·금융·상권이 압축된 테헤란로·판교형 업무지구는 날카로운 금(金) 기운과 뜨거운 화(火) 기운이 가장 강하게 교차하는 역동적 공간입니다. 수(水)·목(木) 기운의 휴식으로 과열을 식혀주는 균형이 중요합니다.'
+  },
+  {
+    id: 'seokchon_jamsil',
+    label: '잠실 · 석촌호수 (수계·초고층 교차)',
+    kw: ['석촌호수', '잠실동', '잠실역', '롯데월드타워', '송파나루'],
+    center: { lat: 37.5085, lng: 127.1025, radiusM: 950 },
+    ratios: { wood: 10, fire: 20, earth: 14, metal: 24, water: 32 },
+    factors: [
+      { axis: '자연 지형', title: '석촌호수 · 한강 수계 인접 (득수)', element: 'water', note: '도심 속 대규모 수면과 한강 물길이 수(水) 기운을 중심으로 형성' },
+      { axis: '인문·물상', title: '초고층 타워·광역 교통·상업 허브', element: 'metal', note: '초고층 첨탑 구조와 대형 상권이 금(金)·화(火) 기운을 강하게 부여' },
+      { axis: '거시 방위', title: '서울 동남권 평탄 대지', element: 'earth', note: '넓은 평지 기반이 토(土)로 수기와 금화를 완충' }
+    ],
+    summary: '잠실·석촌호수 일대는 석촌호수와 한강의 풍부한 수(水) 기운을 중심축으로, 초고층 타워와 대형 상권의 금(金)·화(火) 에너지가 균형 있게 맞물린 역동적인 수변 도심 공간입니다.'
+  },
+  {
+    id: 'garak_songpa',
+    label: '송파 가락동 · 문정권',
+    kw: ['가락동', '가락시장', '경찰병원', '문정동'],
+    ratios: { wood: 14, fire: 12, earth: 36, metal: 16, water: 22 },
+    factors: [
+      { axis: '자연 지형', title: '평탄 대지 · 탄천/성내천 수계 배후', element: 'earth', note: '기복이 적은 안정된 충적 평야 지반으로 토(土) 기운이 두터움' },
+      { axis: '인문·물상', title: '대규모 정주 주거 + 농수산 유통 물상', element: 'water', note: '탄천 수계와 대규모 유통·교역 흐름이 수(水) 순환을 만듦' },
+      { axis: '거시 방위', title: '서울 동남권 청룡·법조 업무축', element: 'metal', note: '동측 생기(목)와 문정 법조·업무지구(금)가 균형 보조' }
+    ],
+    summary: '송파 가락·문정권은 평탄하고 넉넉한 충적 평야 지반의 토(土) 기운이 바탕을 이루고, 탄천 수계와 활발한 유통 흐름의 수(水) 기운이 어우러진 안정적·실용적 공간입니다.'
+  },
+  {
+    id: 'daechi',
+    label: '대치동 (교육·수생목 주거권)',
+    kw: ['대치동', '은마아파트', '대치역', '한티역'],
+    ratios: { wood: 34, fire: 10, earth: 26, metal: 12, water: 18 },
+    factors: [
+      { axis: '인문·물상', title: '대한민국 최대 교육·성장·육성 물상', element: 'wood', note: '배움·성장·인재 육성이 집중된 인문 환경은 대표적 목(木) 기운' },
+      { axis: '자연 지형', title: '양재천 · 탄천 합류 수계 인접', element: 'water', note: '남·동측 하천의 수기가 수생목(水生木)으로 학문·성장을 생조함' },
+      { axis: '지형·주거', title: '평탄 대규모 정주 단지', element: 'earth', note: '평탄한 저지대 대지와 밀집 주거지가 토(土) 기반을 형성' }
+    ],
+    summary: '대치동은 평탄한 주거 지반(토) 위에 양재천·탄천의 수기(수)가 감돌며, 대한민국 최대의 교육·성장 인문 물상(목)을 키워내는 수생목(水生木) 구조의 목(木)·토(土) 중심 공간입니다.'
+  },
+  {
+    id: 'myeongdong_hongdae_seongsu',
+    label: '명동 · 홍대 · 성수 · 이태원 (문화·트렌드 상권)',
+    kw: ['명동', '홍대', '홍익대', '연남동', '성수동', '성수', '이태원', '한남동', '가로수길', '압구정', '청담동'],
+    ratios: { wood: 22, fire: 46, earth: 10, metal: 14, water: 8 },
+    factors: [
+      { axis: '인문·물상', title: '패션·예술·야간 조명·트렌드 발신', element: 'fire', note: '시각적 화려함·표현·문화 확산과 유동 열기는 전형적인 화(火) 물상' },
+      { axis: '인문·물상', title: '창작·브랜드·청년 활력', element: 'wood', note: '새로운 기획과 창작 생태계가 목생화(木生火)로 트렌드를 밀어 올림' },
+      { axis: '도시 기반', title: '세련된 상업·소비 인프라', element: 'metal', note: '트렌드 소비와 결실이 금(金)으로 보조됨' }
+    ],
+    summary: '문화·패션·조명과 젊은 유동 에너지가 집약된 대표 트렌드 상권으로, 표현과 확산의 화(火) 기운이 가장 왕성하며 창작·기획의 목(木) 기운이 이를 밀어 올리는 활기찬 공간입니다.'
+  },
+  {
+    id: 'jongno_gwanghwamun',
+    label: '광화문 · 경복궁 · 종로 (한양 도성 중앙)',
+    kw: ['광화문', '경복궁', '종로', '시청', '서촌', '북촌', '안국', '청와대'],
+    center: { lat: 37.5759, lng: 126.9769, radiusM: 1000 },
+    ratios: { wood: 12, fire: 14, earth: 40, metal: 26, water: 8 },
+    factors: [
+      { axis: '거시 방위', title: '한양 도성 중앙축 (중앙 토)', element: 'earth', note: '사방 내사산이 감싸고 기운이 모이는 대한민국 수도의 중심 토(土) 혈처' },
+      { axis: '인문·물상', title: '행정·관청·역사 권위 중심', element: 'metal', note: '법도·행정·질서를 관장하는 관청가는 금(金) 기운이 뚜렷함' },
+      { axis: '자연 지형', title: '북악 배산 · 청계천 임수', element: 'fire', note: '역사 문화와 정남향 개방축이 조화롭게 어우러짐' }
+    ],
+    summary: '광화문·종로 일대는 북악산을 등지고 청계천을 바라보는 한양 도성의 정중앙으로, 모든 기운을 품고 조율하는 토(土) 기운과 행정·질서의 금(金) 기운이 중심을 잡는 공간입니다.'
+  },
+  {
+    id: 'waterfront_major',
+    label: '한강 · 해운대 · 광안리 · 수변/해안권',
+    kw: ['한강', '반포한강', '뚝섬한강', '망원한강', '해운대', '광안리', '송도해수욕장', '강릉해변', '경포대', '속초해변', '청계천', '양재천'],
+    ratios: { wood: 10, fire: 8, earth: 12, metal: 12, water: 58 },
+    factors: [
+      { axis: '자연 지형', title: '대규모 강·바다·수계 직접 인접', element: 'water', note: '탁 트인 수면과 물길의 순환이 압도적인 수(水) 기운을 형성' },
+      { axis: '천기·미기후', title: '수변 습윤·냉각 및 개방풍', element: 'wood', note: '물 위를 스치는 바람과 수변 산책로가 기운 소통을 도움' },
+      { axis: '지반 특성', title: '수변 평탄·모래 지반', element: 'earth', note: '물가 지반이 수기를 완충해 안정감을 제공' }
+    ],
+    summary: '대규모 물길과 탁 트인 수변에 맞닿아 수(水) 기운이 압도적으로 풍부한 득수(得水) 공간입니다. 막힌 열기를 식히고 유연한 사고와 휴식을 되찾기에 매우 좋습니다.'
+  },
+  {
+    id: 'urban_forest',
+    label: '서울숲 · 올림픽공원 · 수목원 (평지 녹지)',
+    kw: ['서울숲', '올림픽공원', '보라매공원', '수목원', '화담숲', '선유도공원', '어린이대공원'],
+    ratios: { wood: 54, fire: 8, earth: 20, metal: 4, water: 14 },
+    factors: [
+      { axis: '자연 지형', title: '울창한 평지 숲·수목 생태계', element: 'wood', note: '바위산이 아닌 생장·치유 중심의 대규모 녹지로 순수 목(木) 기운이 매우 강함' },
+      { axis: '지형·지반', title: '평탄한 공원 대지', element: 'earth', note: '걷기 좋은 넓은 평지 지반이 토(土)의 편안함을 제공' },
+      { axis: '수계 보조', title: '연못·강변 인접 수분 공급', element: 'water', note: '수생목(水生木)으로 숲의 생명력을 지탱함' }
+    ],
+    summary: '험준한 암산과 달리 평탄한 대지 위에 생명력 있는 수목이 넓게 펼쳐진 공간으로, 간기 소통과 재충전에 최적화된 순수 목(木) 기운이 중심을 이룹니다.'
+  }
+];
+
+// ==========================================
+// 4. 보안 유틸리티 (Rate Limit & Origin 검사)
 // ==========================================
 const ipRequestMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -565,7 +745,7 @@ function isOriginAllowed(req) {
 }
 
 // ==========================================
-// 4. 음식 오행 핵심 연산 엔진 (SSOT + 검증용 export)
+// 5. 음식 오행 핵심 연산 엔진 (SSOT + 검증용 export)
 // ==========================================
 function sanitizeElement(el, fallback) {
   return ELEMENT_KEYS.includes(el) ? el : fallback;
@@ -637,7 +817,6 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
   let matchCount = 0;
   let isExactCompound = false;
 
-  // 1) 대표 복합 요리 매칭
   const matchedDish = COMPOUND_DISH_DB.find(dish => dish.kw.some(k => compactText.includes(k)));
   if (matchedDish) {
     isExactCompound = matchedDish.kw.some(k => compactText === k);
@@ -668,7 +847,6 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
       });
     }
   } else {
-    // 2) 단일·조합 식재료 매칭 (주재료 1.6배 · 부재료 1.0배 가중치)
     INGREDIENT_TOKENS.forEach(group => {
       const hitKw = group.kw.find(k => isKeywordValidMatch(cleanText, k));
       if (hitKw) {
@@ -698,7 +876,6 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
 
   let ratios = normalizeRatios(sum);
 
-  // 3) 조리법(포제) 보정 — 복합 요리 단일 정확 매칭에는 이미 조리법이 녹아있으므로 중복 적용 방지
   if (!isExactCompound) {
     const matchedCook = COOKING_MODIFIERS.find(m => m.regex.test(cleanText));
     if (matchedCook) {
@@ -713,7 +890,6 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
     }
   }
 
-  // 4) 섭취 온도 보정
   const tempMod = TEMP_MODIFIERS[servingTemp];
   if (tempMod && servingTemp !== 'warm') {
     ratios = applyDeltaVector(ratios, tempMod.delta);
@@ -726,7 +902,6 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
     });
   }
 
-  // 5) 사용자 보정 칩 즉시 반영
   if (Array.isArray(adjustments) && adjustments.length > 0) {
     adjustments.forEach(adjKey => {
       const chip = USER_ADJUSTMENT_CHIPS[adjKey];
@@ -750,13 +925,12 @@ export function analyzeFoodTextLocal(text, { servingTemp = 'warm', adjustments =
   };
 }
 
-// 상생(相生)·상극(相克) 정밀 궁합 점수 및 원리 태그 계산
 export function evaluateHarmony(ratios, needEl, excessEl) {
   const needVal = ratios[needEl] || 0;
   const excessVal = ratios[excessEl] || 0;
-  const parentEl = SANGSAENG_PARENT[needEl];       // 희신 (보완 오행을 생해줌)
-  const controllerEl = SANGGEUK_CONTROLLER[excessEl]; // 과잉 오행을 제어
-  const drainEl = SANGSAENG_CHILD[excessEl];       // 과잉 오행을 부드럽게 설기
+  const parentEl = SANGSAENG_PARENT[needEl];
+  const controllerEl = SANGGEUK_CONTROLLER[excessEl];
+  const drainEl = SANGSAENG_CHILD[excessEl];
   const domKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
 
   const parentVal = parentEl !== excessEl ? (ratios[parentEl] || 0) : 0;
@@ -775,7 +949,6 @@ export function evaluateHarmony(ratios, needEl, excessEl) {
 
   const finalScore = Math.max(30, Math.min(98, score));
 
-  // 상생·상극 원리 태그 생성
   const harmonyTags = [];
   if (needVal >= 25) {
     harmonyTags.push(`✨ ${OHAENG_META[needEl].name} 직접 보완 (+${needVal}%)`);
@@ -832,7 +1005,7 @@ function buildFoodResponse({ name, ratios, notes, breakdown, serverTip, needEl, 
 }
 
 // ==========================================
-// 5. 위치·공간 실측 GIS 엔진 (V-World + Open-Meteo)
+// 6. 위치·공간 풍수 v3 엔진 (SSOT + 거시방위 + AI 3축 + GIS 보조)
 // ==========================================
 async function fetchJsonSafe(url, options = {}, timeoutMs = 3500) {
   const controller = new AbortController();
@@ -848,6 +1021,24 @@ async function fetchJsonSafe(url, options = {}, timeoutMs = 3500) {
   }
 }
 
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = deg => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function calcBearingDeg(lat1, lng1, lat2, lng2) {
+  const toRad = deg => (deg * Math.PI) / 180;
+  const toDeg = rad => (rad * 180) / Math.PI;
+  const y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2))
+          - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
 function destinationPoint(lat, lng, distanceMeters, bearingDeg) {
   const rad = (bearingDeg * Math.PI) / 180;
   const dLat = (distanceMeters * Math.cos(rad)) / 111320;
@@ -855,26 +1046,79 @@ function destinationPoint(lat, lng, distanceMeters, bearingDeg) {
   return { lat: lat + dLat, lng: lng + dLng };
 }
 
-// 5-1. 주소 ↔ 좌표 변환 (V-World 우선, Nominatim 무료 폴백)
+// 서울 도성 중심(광화문) 기준 거시 방위 산출
+function calcSeoulMacroDirection(lat, lng) {
+  if (lat === null || lng === null) return null;
+  const SEOUL_CENTER = { lat: 37.5720, lng: 126.9769 };
+  const distM = haversineMeters(SEOUL_CENTER.lat, SEOUL_CENTER.lng, lat, lng);
+  if (distM > 28000) return null; // 수도권 외곽은 거시 서울 방위 미적용
+
+  const km = (distM / 1000).toFixed(1);
+  if (distM <= 1800) {
+    return {
+      dirLabel: '중앙(中央)',
+      element: 'earth',
+      fact: `거시 방위: 서울 도성 중심권 (광화문 반경 ${km}km · 중앙 토기)`
+    };
+  }
+
+  const deg = calcBearingDeg(SEOUL_CENTER.lat, SEOUL_CENTER.lng, lat, lng);
+  if (deg >= 337.5 || deg < 22.5)   return { dirLabel: '정북방(北 · 현무)', element: 'water', fact: `거시 방위: 서울 중심축 기준 정북방 ${km}km (현무 · 수기)` };
+  if (deg >= 22.5 && deg < 67.5)    return { dirLabel: '북동방(東北)',      element: 'wood',  fact: `거시 방위: 서울 중심축 기준 북동방 ${km}km (간방 · 목토)` };
+  if (deg >= 67.5 && deg < 112.5)   return { dirLabel: '정동방(東 · 청룡)', element: 'wood',  fact: `거시 방위: 서울 중심축 기준 정동방 ${km}km (청룡 · 목기)` };
+  if (deg >= 112.5 && deg < 157.5)  return { dirLabel: '남동방(東南)',      element: 'wood',  fact: `거시 방위: 서울 중심축 기준 남동방 ${km}km (손방 · 목화)` };
+  if (deg >= 157.5 && deg < 202.5)  return { dirLabel: '정남방(南 · 주작)', element: 'fire',  fact: `거시 방위: 서울 중심축 기준 정남방 ${km}km (주작 · 화기)` };
+  if (deg >= 202.5 && deg < 247.5)  return { dirLabel: '남서방(西南)',      element: 'earth', fact: `거시 방위: 서울 중심축 기준 남서방 ${km}km (곤방 · 화토)` };
+  if (deg >= 247.5 && deg < 292.5)  return { dirLabel: '정서방(西 · 백호)', element: 'metal', fact: `거시 방위: 서울 중심축 기준 정서방 ${km}km (백호 · 금기)` };
+  return { dirLabel: '북서방(西北)', element: 'metal', fact: `거시 방위: 서울 중심축 기준 북서방 ${km}km (건방 · 금수)` };
+}
+
+// 풍수 SSOT 명산·권역 매칭 (원본 검색어 + 역지오코딩 주소 + GPS 근접 좌표 모두 검사)
+export function matchFengshuiSSOT({ rawQuery, resolvedAddress, lat, lng }) {
+  const combined = `${rawQuery || ''} ${resolvedAddress || ''}`.toLowerCase().replace(/\s+/g, '');
+
+  // 1) 키워드 직접 매칭
+  for (const item of FENGSHUI_LANDMARK_SSOT) {
+    if (item.kw.some(k => combined.includes(k.toLowerCase()))) {
+      return item;
+    }
+  }
+
+  // 2) 대표 명산·랜드마크 GPS 반경 근접 매칭 (예: 남산 정상에서 GPS 클릭 시)
+  if (typeof lat === 'number' && typeof lng === 'number') {
+    for (const item of FENGSHUI_LANDMARK_SSOT) {
+      if (item.center) {
+        const d = haversineMeters(lat, lng, item.center.lat, item.center.lng);
+        if (d <= item.center.radiusM) {
+          return item;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+// 주소 ↔ 좌표 변환 (원본 검색어 보존 + V-World 우선 + Nominatim 폴백)
 async function resolveGeoLocation({ query, lat, lng }) {
   const vworldKey = process.env.VWORLD_API_KEY;
   let resolvedLat = typeof lat === 'number' && !Number.isNaN(lat) ? lat : null;
   let resolvedLng = typeof lng === 'number' && !Number.isNaN(lng) ? lng : null;
-  let placeName = String(query || '').trim();
+  const rawQuery = String(query || '').trim();
+  let adminAddress = '';
   let geoSource = null;
 
-  // A) 텍스트만 입력된 경우 -> 좌표 검색 (Forward Geocoding)
-  if ((resolvedLat === null || resolvedLng === null) && placeName) {
+  // A) 텍스트 입력 시 좌표 검색
+  if ((resolvedLat === null || resolvedLng === null) && rawQuery) {
     if (vworldKey) {
       for (const searchType of ['place', 'district', 'address']) {
         const vwSearch = await fetchJsonSafe(
-          `https://api.vworld.kr/req/search?service=search&request=search&version=2.0&crs=EPSG:4326&size=1&page=1&query=${encodeURIComponent(placeName)}&type=${searchType}&format=json&errorformat=json&key=${vworldKey}`
+          `https://api.vworld.kr/req/search?service=search&request=search&version=2.0&crs=EPSG:4326&size=1&page=1&query=${encodeURIComponent(rawQuery)}&type=${searchType}&format=json&errorformat=json&key=${vworldKey}`
         );
         const item = vwSearch?.response?.result?.items?.[0];
         if (item?.point?.x && item?.point?.y) {
           resolvedLng = Number(item.point.x);
           resolvedLat = Number(item.point.y);
-          placeName = item.address?.parcel || item.title || placeName;
+          adminAddress = item.address?.parcel || item.title || '';
           geoSource = 'V-World 지명검색';
           break;
         }
@@ -882,8 +1126,8 @@ async function resolveGeoLocation({ query, lat, lng }) {
     }
     if (resolvedLat === null || resolvedLng === null) {
       const nom = await fetchJsonSafe(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(placeName)}&countrycodes=kr&limit=1&accept-language=ko`,
-        { headers: { 'User-Agent': 'OhaengDaily/2.0 (ohaeng-daily-app)' } }
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(rawQuery)}&countrycodes=kr&limit=1&accept-language=ko`,
+        { headers: { 'User-Agent': 'OhaengDaily/3.0 (ohaeng-daily-app)' } }
       );
       if (Array.isArray(nom) && nom[0]?.lat && nom[0]?.lon) {
         resolvedLat = Number(nom[0].lat);
@@ -893,7 +1137,7 @@ async function resolveGeoLocation({ query, lat, lng }) {
     }
   }
 
-  // B) 좌표가 있는 경우 -> 정확한 행정동 역지오코딩 (Reverse Geocoding)
+  // B) 좌표 기반 행정동 역지오코딩
   if (resolvedLat !== null && resolvedLng !== null) {
     if (vworldKey) {
       const vwAddr = await fetchJsonSafe(
@@ -902,16 +1146,16 @@ async function resolveGeoLocation({ query, lat, lng }) {
       const result = vwAddr?.response?.result?.[0];
       if (result?.structure) {
         const s = result.structure;
-        const adminAddr = [s.level1, s.level2, s.level4A || s.level4L].filter(Boolean).join(' ');
-        if (adminAddr) {
-          placeName = adminAddr;
+        const addr = [s.level1, s.level2, s.level4A || s.level4L].filter(Boolean).join(' ');
+        if (addr) {
+          adminAddress = addr;
           geoSource = '국토부 V-World 역지오코딩';
         }
       }
-    } else if (!placeName || placeName.startsWith('현재 GPS')) {
+    } else {
       const nomRev = await fetchJsonSafe(
         `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${resolvedLat}&lon=${resolvedLng}&accept-language=ko`,
-        { headers: { 'User-Agent': 'OhaengDaily/2.0 (ohaeng-daily-app)' } }
+        { headers: { 'User-Agent': 'OhaengDaily/3.0 (ohaeng-daily-app)' } }
       );
       if (nomRev?.address) {
         const a = nomRev.address;
@@ -919,37 +1163,44 @@ async function resolveGeoLocation({ query, lat, lng }) {
           .filter(Boolean)
           .join(' ');
         if (composed) {
-          placeName = composed;
+          adminAddress = composed;
           geoSource = 'OSM 역지오코딩';
         }
       }
     }
   }
 
+  // 표시용 장소명: 검색어가 행정동과 다르면(예: '남산' -> '용산구 용산동2가') 둘 다 명확히 표시
+  const isGpsPlaceholder = rawQuery.startsWith('현재 GPS');
+  let displayName = adminAddress || rawQuery || '현재 머무는 공간';
+  if (rawQuery && !isGpsPlaceholder && adminAddress && !adminAddress.includes(rawQuery)) {
+    displayName = `${rawQuery} (${adminAddress})`;
+  } else if (rawQuery && !isGpsPlaceholder && !adminAddress) {
+    displayName = rawQuery;
+  }
+
   return {
     lat: resolvedLat,
     lng: resolvedLng,
-    placeName: placeName || '현재 머무는 공간',
+    rawQuery: isGpsPlaceholder ? '' : rawQuery,
+    adminAddress,
+    displayName,
     geoSource
   };
 }
 
-// 5-2. Open-Meteo 8방위 실측 고도 링 (17개 좌표 1회 호출 -> 배산임수·지형 기복 수학 판별)
+// Open-Meteo 8방위 실측 고도 링
 async function fetchElevationRing(lat, lng) {
   const bearings = [
-    { key: 'N',  label: '북',   deg: 0 },
-    { key: 'NE', label: '북동', deg: 45 },
-    { key: 'E',  label: '동',   deg: 90 },
-    { key: 'SE', label: '남동', deg: 135 },
-    { key: 'S',  label: '남',   deg: 180 },
-    { key: 'SW', label: '남서', deg: 225 },
-    { key: 'W',  label: '서',   deg: 270 },
-    { key: 'NW', label: '북서', deg: 315 }
+    { key: 'N',  deg: 0 },   { key: 'NE', deg: 45 },
+    { key: 'E',  deg: 90 },  { key: 'SE', deg: 135 },
+    { key: 'S',  deg: 180 }, { key: 'SW', deg: 225 },
+    { key: 'W',  deg: 270 }, { key: 'NW', deg: 315 }
   ];
 
-  const points = [{ lat, lng }]; // index 0 = center
-  bearings.forEach(b => points.push(destinationPoint(lat, lng, 500, b.deg)));  // 1..8 (500m)
-  bearings.forEach(b => points.push(destinationPoint(lat, lng, 1500, b.deg))); // 9..16 (1.5km)
+  const points = [{ lat, lng }];
+  bearings.forEach(b => points.push(destinationPoint(lat, lng, 500, b.deg)));
+  bearings.forEach(b => points.push(destinationPoint(lat, lng, 1500, b.deg)));
 
   const lats = points.map(p => p.lat.toFixed(5)).join(',');
   const lngs = points.map(p => p.lng.toFixed(5)).join(',');
@@ -961,19 +1212,16 @@ async function fetchElevationRing(lat, lng) {
   const ring500 = elevs.slice(1, 9);
   const ring1500 = elevs.slice(9, 17);
 
-  // 각 방위별 1.5km 고도차 (중심 대비)
   const dirDeltas = {};
   bearings.forEach((b, i) => {
     dirDeltas[b.key] = Math.round(ring1500[i] - elevs[0]);
   });
 
-  // 표준편차(지형 기복) 계산
   const allVals = [elevs[0], ...ring500, ...ring1500];
   const mean = allVals.reduce((a, b) => a + b, 0) / allVals.length;
   const variance = allVals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / allVals.length;
   const stdDev = Math.round(Math.sqrt(variance));
 
-  // 배산 판별: 북·북서·북동 평균 고도차 vs 남·남동·남서 평균 고도차
   const northAvgDelta = Math.round((dirDeltas.N + dirDeltas.NW + dirDeltas.NE) / 3);
   const southAvgDelta = Math.round((dirDeltas.S + dirDeltas.SE + dirDeltas.SW) / 3);
   const maxDirEntry = Object.entries(dirDeltas).sort((a, b) => b[1] - a[1])[0];
@@ -997,7 +1245,7 @@ async function fetchElevationRing(lat, lng) {
   };
 }
 
-// 5-3. Open-Meteo 실시간 기상 조회 (천기)
+// Open-Meteo 실시간 기상 조회
 async function fetchLiveWeather(lat, lng) {
   const data = await fetchJsonSafe(
     `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&timezone=Asia%2FSeoul`
@@ -1008,7 +1256,7 @@ async function fetchLiveWeather(lat, lng) {
   const code = Number(cur.weather_code || 0);
   let skyLabel = '맑음';
   if (code >= 71 && code <= 86) skyLabel = '눈';
-  else if (code >= 51 && code <= 67 || code >= 80 && code <= 99) skyLabel = '비·소나기';
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 99)) skyLabel = '비·소나기';
   else if (code >= 45 && code <= 48) skyLabel = '안개';
   else if (code >= 2 && code <= 3) skyLabel = '구름 많음·흐림';
 
@@ -1021,7 +1269,7 @@ async function fetchLiveWeather(lat, lng) {
   };
 }
 
-// 5-4. 국토부 V-World 용도지역 & 하천 수계 실측 조회 (VWORLD_API_KEY 설정 시 작동)
+// 국토부 V-World 용도지역 & 하천 수계 실측 조회
 async function fetchVWorldSpatial(lat, lng) {
   const vworldKey = process.env.VWORLD_API_KEY;
   if (!vworldKey) return null;
@@ -1054,139 +1302,116 @@ async function fetchVWorldSpatial(lat, lng) {
   };
 }
 
-// 5-5. 실측 물리 데이터 → 정량 공간 오행 벡터 변환 (지형·방위 80% + 천기 20%, 대비 강화)
-function computeSpatialOhaeng({ placeName, envType, elevation, weather, vworld }) {
+// 실측 물리 팩트 정리 + 천기(날씨·절기) 미세 보정 벡터 계산
+function buildSpatialFactsAndWeather({ elevation, weather, vworld, macroDir }) {
   const facts = [];
   const dataSources = [];
 
-  // [1] 지형·용도 기본 벡터 (평탄화 방지를 위해 기본 깔림을 낮추고 환경 대비 강화)
-  const envDefaults = {
-    city:   { wood: 6,  fire: 34, earth: 16, metal: 30, water: 6 },
-    nature: { wood: 52, fire: 8,  earth: 22, metal: 4,  water: 10 },
-    water:  { wood: 10, fire: 4,  earth: 12, metal: 10, water: 58 }
-  };
-  const geoVec = { ...(envDefaults[envType] || envDefaults.city) };
-
-  // V-World 실측 용도지역 & 수계 반영
-  if (vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby)) {
-    dataSources.push('국토부 V-World 공간정보');
-    // V-World 실측값이 있으면 기본 깔림을 최소화하고 실제 토지 용도 중심으로 산출
-    geoVec.wood = 6; geoVec.fire = 8; geoVec.earth = 10; geoVec.metal = 8; geoVec.water = 6;
-
-    geoVec.earth += vworld.counts.residential * 22;
-    geoVec.fire  += vworld.counts.commercial * 26;
-    geoVec.metal += vworld.counts.commercial * 10 + vworld.counts.industrial * 28;
-    geoVec.wood  += vworld.counts.green * 30;
-
-    if (vworld.zoneNames.length > 0) {
-      facts.push(`용도지역(V-World): ${vworld.zoneNames.join(', ')}`);
-    }
-    if (vworld.hasWaterNearby) {
-      geoVec.water += 42;
-      facts.push(`반경 1km 수계(V-World): ${vworld.riverNames.join(', ')} 인접 (득수 지형)`);
-    }
-  } else {
-    // V-World 키 미설정 시 지명·지형 키워드 보조 반영
-    if (/산|숲|공원|수목원|남산|북한산|우면|관악|청계/.test(placeName)) { geoVec.wood += 26; geoVec.fire = Math.max(4, geoVec.fire - 10); }
-    if (/강|바다|해운대|호수|천|해변|한강|석촌|광안리|포구|나루/.test(placeName)) { geoVec.water += 36; geoVec.fire = Math.max(4, geoVec.fire - 10); }
-    if (/강남|역삼|테헤란|종로|명동|여의도|판교|을지로|삼성동/.test(placeName)) { geoVec.metal += 18; geoVec.fire += 14; }
+  if (macroDir) {
+    facts.push(macroDir.fact);
   }
 
-  // Open-Meteo 8방위 실측 고도 반영 (형기론 오성산체 + 이기론 오방위 지세)
+  if (vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby)) {
+    dataSources.push('국토부 V-World 공간정보');
+    if (vworld.zoneNames.length > 0) facts.push(`용도지역(V-World): ${vworld.zoneNames.join(', ')}`);
+    if (vworld.hasWaterNearby) facts.push(`반경 1km 수계(V-World): ${vworld.riverNames.join(', ')} 인접 (득수 지형)`);
+  }
+
   if (elevation) {
     dataSources.push('Open-Meteo 8방위 실측 고도');
     facts.push(`실측 고도: 해발 ${elevation.centerElev}m (${elevation.terrainType}, 기복 σ=${elevation.stdDev}m)`);
-
-    // 1) 오성산체 지형 기복 반영
-    if (elevation.terrainType === '산악·고지대 지형') {
-      geoVec.wood += 26;
-      geoVec.fire += elevation.stdDev >= 55 ? 14 : 6; // 급경사·험준 지세(화성산체)
-      geoVec.earth += 8;
-    } else if (elevation.terrainType === '구릉·완경사 지형') {
-      geoVec.earth += 22;
-      geoVec.wood += 16;
-    } else {
-      // 평탄 저지대: 안정된 대지(토) + 수계 저지대 특성
-      geoVec.earth += 16;
-      if (elevation.centerElev <= 22) {
-        geoVec.water += 14;
-      }
-    }
-
-    // 2) 오방위(동=목, 남=화, 서=금, 북=수·배산) 실측 고도차 반영
-    const d = elevation.dirDeltas || {};
-    const dirNotes = [];
-    if ((d.E || 0) >= 18 || (d.NE || 0) >= 22) {
-      geoVec.wood += 14;
-      dirNotes.push(`동측 고지(+${Math.max(d.E || 0, d.NE || 0)}m · 목기)`);
-    }
-    if ((d.S || 0) >= 20) {
-      geoVec.fire += 12;
-      dirNotes.push(`남측 고지(+${d.S}m · 화기)`);
-    }
-    if ((d.W || 0) >= 18 || (d.NW || 0) >= 22) {
-      geoVec.metal += 12;
-      dirNotes.push(`서측 고지(+${Math.max(d.W || 0, d.NW || 0)}m · 금기)`);
-    }
-
     if (elevation.isBaesan) {
-      geoVec.earth += 18;
-      geoVec.wood += 10;
-      facts.push(`형기 판별: 북측 1.5km 고도 +${elevation.northAvgDelta}m (실측 배산 지형 · 토목 안정)`);
-    } else if (dirNotes.length > 0) {
-      facts.push(`오방위 지세: ${dirNotes.join(', ')}`);
+      facts.push(`형기 판별: 북측 1.5km 고도 +${elevation.northAvgDelta}m (실측 배산 지형)`);
     } else if (elevation.highestDelta >= 22) {
       const dirKor = { N: '북', NE: '북동', E: '동', SE: '남동', S: '남', SW: '남서', W: '서', NW: '북서' }[elevation.highestDir];
       facts.push(`주변 지세: ${dirKor}쪽 1.5km 지점이 +${elevation.highestDelta}m로 가장 높음`);
     }
   }
 
-  // [2] 실시간 기상 + 절기 천기(天氣) 벡터 (20%)
+  // 천기(실시간 기상 + 절기) 벡터
   const month = new Date().getMonth() + 1;
   const seasonVec =
-    month >= 3 && month <= 5  ? { wood: 44, fire: 18, earth: 18, metal: 10, water: 10, label: '봄(목기 생발)' } :
-    month >= 6 && month <= 8  ? { wood: 14, fire: 48, earth: 18, metal: 10, water: 10, label: '여름(화기 왕성)' } :
+    month >= 3 && month <= 5  ? { wood: 42, fire: 18, earth: 18, metal: 12, water: 10, label: '봄(목기 생발)' } :
+    month >= 6 && month <= 8  ? { wood: 14, fire: 46, earth: 18, metal: 12, water: 10, label: '여름(화기 왕성)' } :
     month >= 9 && month <= 11 ? { wood: 10, fire: 14, earth: 18, metal: 44, water: 14, label: '가을(금기 수렴)' } :
-                                { wood: 10, fire: 8,  earth: 14, metal: 24, water: 44, label: '겨울(수기 응집)' };
+                                { wood: 10, fire: 8,  earth: 16, metal: 24, water: 42, label: '겨울(수기 응집)' };
 
   const weatherVec = { wood: seasonVec.wood, fire: seasonVec.fire, earth: seasonVec.earth, metal: seasonVec.metal, water: seasonVec.water };
 
   if (weather) {
     dataSources.push('Open-Meteo 실시간 기상');
     facts.push(`실시간 천기: ${weather.temp}°C · 습도 ${weather.humidity}% · 풍속 ${weather.windSpeed}m/s (${weather.skyLabel}, ${seasonVec.label})`);
-
-    if (weather.precipitation > 0) weatherVec.water += 26;
-    if (weather.humidity >= 75) { weatherVec.water += 12; weatherVec.earth += 10; }
-    else if (weather.humidity <= 40) { weatherVec.metal += 16; weatherVec.fire += 6; }
-
-    if (weather.temp >= 27) weatherVec.fire += 24;
-    else if (weather.temp <= 4) { weatherVec.water += 18; weatherVec.metal += 8; }
-
-    if (weather.windSpeed >= 5.5) weatherVec.wood += 18;
+    if (weather.precipitation > 0) weatherVec.water += 24;
+    if (weather.humidity >= 75) { weatherVec.water += 10; weatherVec.earth += 10; }
+    else if (weather.humidity <= 40) { weatherVec.metal += 14; weatherVec.fire += 6; }
+    if (weather.temp >= 27) weatherVec.fire += 22;
+    else if (weather.temp <= 4) { weatherVec.water += 16; weatherVec.metal += 8; }
+    if (weather.windSpeed >= 5.5) weatherVec.wood += 16;
   } else {
     facts.push(`절기 기준: ${seasonVec.label}`);
   }
 
-  const normGeo = normalizeRatios(geoVec);
-  const normWeather = normalizeRatios(weatherVec);
-
-  // 지기(80%) + 천기(20%) 합산 후 대비(Contrast) 강화로 지역별 개성 부각
-  const sharpened = {};
-  ELEMENT_KEYS.forEach(k => {
-    const raw = normGeo[k] * 0.8 + normWeather[k] * 0.2;
-    sharpened[k] = Math.pow(Math.max(1, raw), 1.32);
-  });
-
   return {
-    ratios: normalizeRatios(sharpened),
     facts,
-    dataSources: dataSources.length > 0 ? dataSources : ['지형 환경 프로파일'],
+    dataSources,
+    weatherRatios: normalizeRatios(weatherVec),
     hasVWorld: Boolean(vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby))
   };
 }
 
+// 오프라인/AI 미응답 시 사용하는 중립적 풍수 폴백 ('산=목' 편향 완전 제거)
+function buildNeutralFengshuiFallback({ elevation, vworld, macroDir, placeName }) {
+  const vec = { wood: 16, fire: 16, earth: 22, metal: 16, water: 16 };
+  const factors = [];
+
+  if (macroDir) {
+    vec[macroDir.element] += 22;
+    factors.push({ axis: '거시 방위', title: macroDir.dirLabel, element: macroDir.element, note: macroDir.fact });
+  }
+
+  if (vworld && (vworld.zoneNames.length > 0 || vworld.hasWaterNearby)) {
+    vec.earth += vworld.counts.residential * 18;
+    vec.fire  += vworld.counts.commercial * 22;
+    vec.metal += vworld.counts.industrial * 24 + vworld.counts.commercial * 8;
+    vec.wood  += vworld.counts.green * 20;
+    if (vworld.hasWaterNearby) {
+      vec.water += 32;
+      factors.push({ axis: '자연 지형', title: `${vworld.riverNames[0]} 수계 인접`, element: 'water', note: '반경 1km 수계 득수 지형' });
+    }
+    if (vworld.zoneNames.length > 0) {
+      const topZone = vworld.zoneNames[0];
+      const zEl = /상업/.test(topZone) ? 'fire' : /공업/.test(topZone) ? 'metal' : /녹지|공원/.test(topZone) ? 'wood' : 'earth';
+      factors.push({ axis: '인문·물상', title: topZone, element: zEl, note: '국토부 용도지역 기준 도시 기능' });
+    }
+  } else if (/강|바다|호수|천|해변/.test(placeName)) {
+    vec.water += 32;
+    factors.push({ axis: '자연 지형', title: '수변·하천 인접', element: 'water', note: '물길 인접 득수 지형' });
+  }
+
+  if (elevation) {
+    // 오성산체 구분: 급경사 험준 산지(σ>=45)는 화·금, 완만한 구릉은 토, 평탄 저지대는 토·수
+    if (elevation.stdDev >= 45) {
+      vec.fire += 16;
+      vec.metal += 14;
+      factors.push({ axis: '오성산체', title: '고지대·급경사 산체', element: 'fire', note: `해발 ${elevation.centerElev}m, 기복 σ=${elevation.stdDev}m (화·금 기세)` });
+    } else if (elevation.stdDev >= 18) {
+      vec.earth += 20;
+      factors.push({ axis: '오성산체', title: '완만한 구릉 지세', element: 'earth', note: `해발 ${elevation.centerElev}m 완경사 육산(토)` });
+    } else {
+      vec.earth += 16;
+      if (elevation.centerElev <= 22) vec.water += 12;
+      factors.push({ axis: '오성산체', title: '평탄 대지 지세', element: 'earth', note: `해발 ${elevation.centerElev}m 평탄 지반(토)` });
+    }
+  }
+
+  return {
+    ratios: normalizeRatios(vec),
+    factors: factors.slice(0, 3)
+  };
+}
+
 // ==========================================
-// 6. Gemini AI 호출 래퍼 (구조화 추출 & 실측 기반 해설)
+// 7. Gemini AI 호출 래퍼
 // ==========================================
 async function callGeminiJSON(apiKey, parts, temperature = 0.2) {
   const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
@@ -1213,7 +1438,6 @@ async function callGeminiJSON(apiKey, parts, temperature = 0.2) {
   return JSON.parse(cleaned);
 }
 
-// AI가 분해한 재료 리스트를 SSOT 기준표로 검증·재계산
 function calculateFromAIDecomposition(aiRes, servingTemp, adjustments) {
   const items = Array.isArray(aiRes?.ingredients) ? aiRes.ingredients : [];
   if (items.length === 0) return null;
@@ -1269,7 +1493,6 @@ function calculateFromAIDecomposition(aiRes, servingTemp, adjustments) {
   if (activeWeightSum <= 0) return null;
   let ratios = normalizeRatios(totalVec);
 
-  // 조리법 반영
   const cookText = String(aiRes.cookingMethod || aiRes.name || '');
   const matchedCook = COOKING_MODIFIERS.find(m => m.regex.test(cookText));
   if (matchedCook) {
@@ -1282,7 +1505,6 @@ function calculateFromAIDecomposition(aiRes, servingTemp, adjustments) {
     });
   }
 
-  // 온도 및 보정 칩 반영
   const tempMod = TEMP_MODIFIERS[servingTemp];
   if (tempMod && servingTemp !== 'warm') {
     ratios = applyDeltaVector(ratios, tempMod.delta);
@@ -1302,7 +1524,7 @@ function calculateFromAIDecomposition(aiRes, servingTemp, adjustments) {
 }
 
 // ==========================================
-// 7. 사용자 피드백 저장 (Supabase 선택 연동)
+// 8. 사용자 피드백 저장 (Supabase 선택 연동)
 // ==========================================
 async function saveFeedbackRecord(payload) {
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -1331,18 +1553,15 @@ async function saveFeedbackRecord(payload) {
         body: JSON.stringify(record)
       });
       if (res.ok) return { storedInDb: true, record };
-    } catch (_) {
-      // DB 오류 시 로그로 안전 전환
-    }
+    } catch (_) {}
   }
 
-  // Supabase 미연결 시 Vercel Runtime Log에 구조화 JSON 기록
   console.log('[OHAENG_FEEDBACK]', JSON.stringify(record));
   return { storedInDb: false, record };
 }
 
 // ==========================================
-// 8. 메인 핸들러
+// 9. 메인 핸들러
 // ==========================================
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -1365,7 +1584,7 @@ export default async function handler(req, res) {
     const userName = String(body.userName || '나 (본인)').slice(0, 20);
 
     // ---------------------------------------------------------
-    // [C] 사용자 1초 피드백 저장 모드 (자가 진화 루프)
+    // [C] 사용자 1초 피드백 저장 모드
     // ---------------------------------------------------------
     if (type === 'feedback') {
       const { storedInDb } = await saveFeedbackRecord(body);
@@ -1379,15 +1598,16 @@ export default async function handler(req, res) {
     }
 
     // ---------------------------------------------------------
-    // [A] 위치·공간 기운 측정 모드 (V-World + 8방위 고도 + 실시간 날씨)
+    // [A] 위치·공간 풍수 오행 판독 모드 v3
+    //     (풍수 SSOT / 3축 구조화 판독 85% + 실측 천기 15%)
     // ---------------------------------------------------------
     if (type === 'location') {
-      const { query, lat, lng, envType } = body;
+      const { query, lat, lng } = body;
 
-      // 1) 좌표 & 정확한 행정동 확정
+      // 1) 좌표 & 행정동 확정
       const geo = await resolveGeoLocation({ query, lat, lng });
 
-      // 2) 실측 GIS 데이터 병렬 수집 (Open-Meteo 고도 + 날씨 + V-World 용도/수계)
+      // 2) 실측 GIS 데이터 병렬 수집 (보조 팩트 및 천기 보정용)
       let elevation = null;
       let weather = null;
       let vworld = null;
@@ -1400,65 +1620,136 @@ export default async function handler(req, res) {
         ]);
       }
 
-      // 3) 정량 오행 비율 & 객관적 팩트 산출
-      const spatial = computeSpatialOhaeng({
-        placeName: geo.placeName,
-        envType: envType || 'city',
-        elevation,
-        weather,
-        vworld
+      const macroDir = calcSeoulMacroDirection(geo.lat, geo.lng);
+      const spatialMeta = buildSpatialFactsAndWeather({ elevation, weather, vworld, macroDir });
+
+      // 3) 풍수 기준 오행 결정 (1순위: 명산·권역 풍수 SSOT / 2순위: Gemini 풍수 3축 판독 / 3순위: 중립 폴백)
+      const ssotMatch = matchFengshuiSSOT({
+        rawQuery: geo.rawQuery,
+        resolvedAddress: geo.adminAddress,
+        lat: geo.lat,
+        lng: geo.lng
       });
 
-      const ratios = spatial.ratios;
+      let baseRatios = null;
+      let fengshuiFactors = [];
+      let summary = null;
+      let tip = null;
+      const dataSources = [...spatialMeta.dataSources];
+
+      if (ssotMatch) {
+        dataSources.unshift('전통 풍수 권역 기준표(SSOT)');
+        baseRatios = ssotMatch.ratios;
+        fengshuiFactors = ssotMatch.factors;
+        summary = ssotMatch.summary;
+
+        // SSOT가 확정된 경우에도 현재 날씨·사용자 맞춤 팁만 가볍게 생성
+        if (apiKey) {
+          const tipPrompt = `당신은 대한민국 풍수·명리 전문가입니다.
+확정 장소 '${ssotMatch.label}'의 핵심 해석은 "${ssotMatch.summary}"입니다.
+현재 실측 팩트(${spatialMeta.facts.join(' / ')})와 사용자 기준(${userName}님, 보완 오행: ${OHAENG_META[needEl].name}, 주의 오행: ${OHAENG_META[excessEl].name})을 반영해, 이 공간에서 균형을 맞추는 구체적 행동 팁 1문장만 JSON으로 작성하세요.
+{"tip": "1문장 팁"}`;
+          try {
+            const aiTip = await callGeminiJSON(apiKey, [{ text: tipPrompt }], 0.25);
+            if (aiTip?.tip) tip = aiTip.tip;
+          } catch (_) {}
+        }
+      } else if (apiKey) {
+        // 미등록 지역: Gemini가 전통 풍수 3축(거시 방위·오성산체·인문 물상)을 구조화 판독
+        const fengshuiPrompt = `당신은 대한민국 형기풍수(오성산체)·이기론(오방위)·현대 양택풍수 전문가입니다.
+주어진 장소와 실측 지리 팩트를 바탕으로, 이 지역의 고유한 풍수 오행(목·화·토·금·수 합계 100)과 3축 판독 근거를 JSON으로 산출하세요.
+
+[필수 준수 풍수 원칙 — 절대 단순 물리 공식으로 오판하지 마세요]
+1. 산(山)이라고 무조건 목(木)으로 보지 마세요!
+   - 뾰족한 암봉·화산·정남방·봉수대/첨탑(예: 남산·관악산) = 화(火) 주축
+   - 거대 화강암 바위산(예: 북한산·도봉산·인왕산) = 금(金)·화(火) 중심
+   - 흙이 두텁고 완만한 육산·구릉(예: 우면산) = 토(土) 중심
+   - 평지 수목원·도심 숲(예: 서울숲) = 목(木) 주축
+2. 도시 인문 물상을 정확히 반영하세요:
+   - 교육·학원가·대학·창작·성장 = 목(木)
+   - 번화가·문화·조명·방송·타워·트렌드·열기 = 화(火)
+   - 정주 주거지·역사 중심지·평탄 대지 = 토(土)
+   - 금융·대형 오피스·법조·관청·공업·철골 = 금(金)
+   - 강·하천·호수·바다·항구·유통 수변 = 수(水)
+3. 지역별 개성이 뚜렷하게 드러나도록 주축 오행을 명확히(보통 34~55%) 잡으세요. 다섯 오행을 20%씩 비슷하게 평탄화하지 마세요.
+
+[대상 장소] ${geo.displayName}
+[실측 보조 팩트] ${spatialMeta.facts.join(' / ') || '지명 기반 분석'}
+[사용자 기준] ${userName}님 (보완 오행: ${OHAENG_META[needEl].name}, 주의 오행: ${OHAENG_META[excessEl].name})
+
+반드시 아래 JSON 형식으로만 응답하세요:
+{
+  "baseRatios": { "wood": 20, "fire": 20, "earth": 20, "metal": 20, "water": 20 },
+  "factors": [
+    { "axis": "거시 방위", "title": "핵심 방위 특징", "element": "wood|fire|earth|metal|water", "note": "짧은 풍수 근거" },
+    { "axis": "산형·지형", "title": "오성산체 또는 지형/수계 특징", "element": "wood|fire|earth|metal|water", "note": "짧은 풍수 근거" },
+    { "axis": "인문·물상", "title": "지역 고유의 도시·역사 물상", "element": "wood|fire|earth|metal|water", "note": "짧은 풍수 근거" }
+  ],
+  "summary": "이 지역의 풍수 3축 특징과 실측 팩트를 연결한 설득력 있는 해석 2문장",
+  "tip": "이 공간에서 사용자 보완 오행(${OHAENG_META[needEl].name}) 균형을 맞추는 구체적 행동 팁 1문장"
+}`;
+        try {
+          const aiFs = await callGeminiJSON(apiKey, [{ text: fengshuiPrompt }], 0.2);
+          if (aiFs?.baseRatios) {
+            dataSources.unshift('풍수 3축(방위·산형·물상) 분석');
+            baseRatios = normalizeRatios(aiFs.baseRatios);
+            if (Array.isArray(aiFs.factors)) {
+              fengshuiFactors = aiFs.factors.slice(0, 3).map(f => ({
+                axis: String(f.axis || '풍수 근거'),
+                title: String(f.title || ''),
+                element: sanitizeElement(f.element, 'earth'),
+                note: String(f.note || '')
+              }));
+            }
+            summary = aiFs.summary || null;
+            tip = aiFs.tip || null;
+          }
+        } catch (_) {}
+      }
+
+      if (!baseRatios) {
+        dataSources.unshift('풍수 기본 지세 분석');
+        const fb = buildNeutralFengshuiFallback({
+          elevation,
+          vworld,
+          macroDir,
+          placeName: geo.displayName
+        });
+        baseRatios = fb.ratios;
+        fengshuiFactors = fb.factors;
+      }
+
+      // 4) 최종 합산: 땅의 고유 풍수 오행(85%) + 실시간 천기(15%) -> 본질 왜곡 원천 차단
+      const blended = {};
+      ELEMENT_KEYS.forEach(k => {
+        blended[k] = baseRatios[k] * 0.85 + spatialMeta.weatherRatios[k] * 0.15;
+      });
+      const ratios = normalizeRatios(blended);
+
       const dominantKey = Object.entries(ratios).sort((a, b) => b[1] - a[1])[0][0];
       const dominantMeta = OHAENG_META[dominantKey];
       const needMeta = OHAENG_META[needEl];
       const { score: harmonyScore, harmonyTags } = evaluateHarmony(ratios, needEl, excessEl);
 
-      // 4) Gemini는 실측된 팩트와 확정 비율만을 근거로 풍수·생활 해설만 작성 (환각 방지)
-      let summary = null;
-      let tip = null;
+      const displayPlace = ssotMatch
+        ? (geo.adminAddress && !ssotMatch.label.includes(geo.adminAddress) ? `${ssotMatch.label}` : ssotMatch.label)
+        : geo.displayName;
 
-      if (apiKey) {
-        const interpretPrompt = `당신은 대한민국 형기풍수(形氣風水)·지리·오행 전문가입니다.
-아래는 서버가 국토부 지리데이터·8방위 실측 고도·실시간 기상으로 이미 계산 완료한 팩트와 확정 오행 비율입니다.
-숫자나 행정동을 새로 지어내지 말고, 주어진 팩트만을 근거로 자연스럽고 설득력 있는 해석을 작성하세요.
-
-[확정 장소] ${geo.placeName}
-[실측 팩트] ${spatial.facts.join(' / ')}
-[확정 오행 비율] 목 ${ratios.wood}%, 화 ${ratios.fire}%, 토 ${ratios.earth}%, 금 ${ratios.metal}%, 수 ${ratios.water}% (주축: ${dominantMeta.name})
-[사용자 기준] ${userName}님 (보완 오행: ${needMeta.name}, 주의 오행: ${OHAENG_META[excessEl].name})
-
-반드시 아래 JSON으로만 응답하세요:
-{
-  "summary": "실측된 지형(고도/배산/용도지역)과 실시간 날씨를 연결해 이 공간의 기운을 설명하는 2문장",
-  "tip": "이 공간에서 사용자 보완 오행(${needMeta.name}) 균형을 맞추는 구체적인 행동 팁 1문장"
-}`;
-        try {
-          const aiInterp = await callGeminiJSON(apiKey, [{ text: interpretPrompt }], 0.25);
-          if (aiInterp) {
-            summary = aiInterp.summary || null;
-            tip = aiInterp.tip || null;
-          }
-        } catch (_) {
-          // 폴백 문구 사용
-        }
-      }
-
-      // 5) 공간 × 음식 교차 추천 (사용자 보완 오행 우선 + 공간 과잉 억제)
       const crossMenus = RECOMMENDED_MENU_POOL[needEl] || RECOMMENDED_MENU_POOL.water;
 
       return res.status(200).json({
-        place: geo.placeName,
+        place: displayPlace,
+        adminAddress: geo.adminAddress || null,
         coords: geo.lat !== null ? { lat: Number(geo.lat.toFixed(5)), lng: Number(geo.lng.toFixed(5)) } : null,
         ratios,
         dominantKey,
         dominantLabel: `주축: ${dominantMeta.name} (${ratios[dominantKey]}%)`,
         harmonyScore,
         harmonyTags,
-        facts: spatial.facts,
-        dataSources: spatial.dataSources,
-        hasVWorld: spatial.hasVWorld,
+        fengshuiFactors,
+        facts: spatialMeta.facts,
+        dataSources: [...new Set(dataSources)],
+        hasVWorld: spatialMeta.hasVWorld,
         elevationGrid: elevation ? {
           centerElev: elevation.centerElev,
           isBaesan: elevation.isBaesan,
@@ -1466,7 +1757,7 @@ export default async function handler(req, res) {
           dirDeltas: elevation.dirDeltas
         } : null,
         weather,
-        analysisDesc: summary || `'${geo.placeName}' 공간은 실측 지형과 현재 천기 기준으로 ${dominantMeta.name} 기운(${ratios[dominantKey]}%)이 중심을 이룹니다. ${userName}님의 보완 오행(${needMeta.name})과의 상생·균형 흐름을 고려해 머무시는 것이 좋습니다.`,
+        analysisDesc: summary || `'${displayPlace}' 공간은 방위·산형·인문 물상 기준 ${dominantMeta.name} 기운(${ratios[dominantKey]}%)이 중심을 이룹니다. ${userName}님의 보완 오행(${needMeta.name})과의 상생·균형 흐름을 고려해 머무시는 것이 좋습니다.`,
         actionTip: tip
           ? `💡 ${tip}`
           : `💡 추천 개운 행동: ${needMeta.name} 방위(${needMeta.dir})를 향해 잠시 심호흡하거나, ${needMeta.name} 기운을 보충하는 차와 식사를 곁들여 보세요.`,
@@ -1484,7 +1775,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: '음식 이름 또는 사진을 입력해 주세요.' });
     }
 
-    // 1) 텍스트 조회 시 SSOT 로컬 DB 우선 매칭
     if (!imageBase64 && cleanQuery) {
       const localRes = analyzeFoodTextLocal(cleanQuery, { servingTemp, adjustments });
       if (localRes.matched) {
@@ -1502,7 +1792,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2) 이미지 판독 또는 미등록 신메뉴 -> Gemini 구조화 원재료 분해 후 SSOT 결정론적 계산
     if (apiKey) {
       const foodPrompt = `당신은 황제내경 육장육부·오행식 기미론 식재료 분해 전문가입니다.
 제공된 음식 사진(또는 음식명)의 구성 재료를 실제 섭취 비중인 군신좌사(primary: 주재료, sauce: 국물/양념, sub: 부재료)로 정확히 분해하세요.
@@ -1542,7 +1831,6 @@ export default async function handler(req, res) {
         const aiRes = await callGeminiJSON(apiKey, parts, 0.2);
         if (aiRes) {
           const identifiedName = aiRes.name || cleanQuery || '이미지 판독 음식';
-          // 먼저 식별된 이름으로 로컬 SSOT 재조회 (사진으로 '김치찌개'가 인식된 경우 SSOT 일관성 보장)
           const localCheck = analyzeFoodTextLocal(identifiedName, { servingTemp, adjustments });
           if (localCheck.matched && !imageBase64) {
             return res.status(200).json(buildFoodResponse({
@@ -1558,7 +1846,6 @@ export default async function handler(req, res) {
             }));
           }
 
-          // AI가 분해한 원재료 목록을 백엔드 SSOT 공식으로 결정론적 계산
           const decomposed = calculateFromAIDecomposition(aiRes, servingTemp, adjustments);
           if (decomposed) {
             return res.status(200).json(buildFoodResponse({
@@ -1588,12 +1875,9 @@ export default async function handler(req, res) {
             }));
           }
         }
-      } catch (_) {
-        // AI 호출 실패 시 안전 폴백
-      }
+      } catch (_) {}
     }
 
-    // 3) 최종 안전 폴백
     return res.status(200).json(buildFoodResponse({
       name: cleanQuery || '첨부한 식단',
       ratios: { wood: 20, fire: 20, earth: 30, metal: 15, water: 15 },
